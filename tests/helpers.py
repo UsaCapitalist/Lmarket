@@ -395,6 +395,21 @@ def raw_app_txn(sender: Actor, kind: str, app_id: int) -> None:
     transaction.wait_for_confirmation(c, txid, 4)
 
 
+DELETE_FEE = 2_000   # کارمزد تراکنش بیرونی + پرداخت داخلی بستن حساب، که فراخواننده می‌پردازد
+
+
+def delete_app(app_id: int, who: Actor) -> list:
+    """مرحله‌ی 6b: حذف برنامه (DeleteApplication) با کارمزد کافی برای پرداخت داخلی؛ logها را (bytes) برمی‌گرداند."""
+    c = algod_client()
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = DELETE_FEE
+    txn = transaction.ApplicationDeleteTxn(who.address, sp, app_id)
+    txid = c.send_transaction(who.signer.sign_transactions([txn], [0])[0])
+    info = transaction.wait_for_confirmation(c, txid, 4)
+    return [base64.b64decode(x) for x in info.get("logs", [])]
+
+
 # ------------------------------------------------------------------ دلیل رد شدن
 def _message_from_teal(lines: list, idx: int):
     """
