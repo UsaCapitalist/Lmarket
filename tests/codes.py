@@ -1,0 +1,52 @@
+"""
+ابزار مشترک تست‌های پس از قفل: کلید و امضا و پیام مرجع کد تأیید، و قرارداد قفل‌شده با کلیدهای ثبت‌شده.
+(تست‌های 5d نسخه‌ی خودشان را دارند و دست‌نخورده‌اند.)
+"""
+from algosdk import encoding
+from nacl.signing import SigningKey
+
+import config
+import helpers
+import signing_message as sm
+
+DAY = 86_400
+
+
+def keypair():
+    sk = SigningKey.generate()
+    return sk, bytes(sk.verify_key)
+
+
+def sign(sk, msg: bytes) -> bytes:
+    return sk.sign(msg).signature
+
+
+def message_for(app, role):
+    """پیام مرجع از روی حافظه‌ی قرارداد (با تابع خالص، مستقل از متد message)."""
+    s = helpers.read_state(app)
+    return sm.build_message(
+        role, helpers.genesis_hash(), app,
+        encoding.decode_address(s["buyer"]), encoding.decode_address(s["seller"]),
+        s["agreed"], s["due_secs"], s["created_at"], s["activated_at"], s["locked_at"],
+    )
+
+
+def locked_app_with_keys(alice, bob, agreed):
+    """آلیس فروشنده و سازنده، باب خریدار؛ قفل‌شده (هر طرف دقیقاً agreed) و هر دو کلید ثبت‌شده."""
+    app = helpers.deploy(alice, bob.address, alice.address, agreed, 7 * DAY)
+    helpers.activate(app, alice, config.APP_FUND)
+    helpers.deposit(app, bob, agreed)
+    helpers.deposit(app, alice, agreed)
+    sk_b, pk_b = keypair()
+    sk_s, pk_s = keypair()
+    helpers.register_key(app, bob, pk_b)
+    helpers.register_key(app, alice, pk_s)
+    return app, sk_b, sk_s
+
+
+def seller_code(app, sk_s):
+    return sign(sk_s, message_for(app, 1))     # فروشنده: «وجه رسید»؛ توسط خریدار ثبت می‌شود
+
+
+def buyer_code(app, sk_b):
+    return sign(sk_b, message_for(app, 2))     # خریدار: «کالا رسید»؛ توسط فروشنده ثبت می‌شود

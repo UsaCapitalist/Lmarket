@@ -39,7 +39,7 @@ ensure_budget تأمین می‌شود و کارمزد تراکنش‌های ک�
 متد submit_code(role, sig) کد امضاشده‌ی یک طرف را، توسط طرف مقابل، ثبت می‌کند: خریدار کد فروشنده (نقش ۱) و
 فروشنده کد خریدار (نقش ۲) را. امضا با همان بررسی 5c سنجیده می‌شود. هر نقش فقط یک‌بار ثبت می‌شود و فقط
 زمان ثبت می‌ماند (خود امضا نه). ترتیب نسبت به mark_paid و mark_shipped آزاد است. پس از ثبت کد، کلید امضاکننده
-قفل می‌شود (rotate_key رد می‌شود). هنوز هیچ وجهی آزاد نمی‌شود؛ تسویه در 6a می‌آید.
+قفل می‌شود (rotate_key رد می‌شود). با ثبت کد دوم تسویه‌ی خودکار انجام می‌شود (6a).
 
 ===== مرحله‌ی 5f: رکورد ساختاریافته‌ی برداشت =====
 هر withdraw موفق علاوه بر log قبلی، یک رکورد با قالب ثابت log می‌کند (EVENT:withdrawn_v1 + برداشت‌کننده + مبلغ
@@ -49,6 +49,13 @@ ensure_budget تأمین می‌شود و کارمزد تراکنش‌های ک�
 ===== مرحله‌ی 5e: ثبت طرفِ تکمیل‌کننده‌ی قفل =====
 در لحظه‌ی قفل، فرستنده‌ی واریزی که قفل را کامل کرد در locked_by ثبت می‌شود (خریدار یا فروشنده). فقط ثبت است و
 هیچ قاعده‌ی مالی به آن وابسته نیست؛ برای اعتبارسنجی می‌گوید کدام طرف زمان قفل را به تأخیر انداخته است.
+
+===== مرحله‌ی 6a: تسویه‌ی خودکار و رکورد نهایی =====
+در همان تراکنشی که کد دوم ثبت می‌شود (هر دو کد ثبت‌شده)، قرارداد خودش تسویه می‌کند: کل واریزی هر طرف
+(وثیقه‌ی agreed و هر مازاد) به صاحبش برمی‌گردد و رکورد نهایی در حافظه‌ی سراسری و log می‌ماند. متد جداگانه‌ی
+تسویه و متد حذف وجود ندارد: قرارداد تسویه‌شده تا ابد با همه‌ی حافظه‌اش روی زنجیره می‌ماند و از هر نود
+معمولی خواندنی است (بدون نیاز به ایندکسر). اگر یکی از دو کد ثبت نشود، وثیقه‌ها تا ابد قفل می‌مانند
+(طراحی آگاهانه: بدون داور و بدون مدیر). پس از تسویه deposit بسته است.
 
 قاعده‌ها (از توافق پروژه):
   * بدون مدیر و بدون امکان به‌روزرسانی.
@@ -126,6 +133,23 @@ class Lmarket(ARC4Contract):
         # مبلغی که سازنده هنگام ساخت برای سوختن تعیین کرده (microAlgo)؛ ۰ = بدون سوختن.
         # فقط وقتی سوخته شده که activated = 1 باشد (سوختن در activate انجام می‌شود).
         self.burn = GlobalState(UInt64)
+        # ----- 6a: رکورد نهایی و رفتار طرفین (همه در حافظه‌ی سراسری، قابل‌خواندن از هر نود)
+        # ۰ = تسویه نشده، ۱ = تسویه شده (همه‌ی واریزی‌ها برگشته)؛ پس از آن هیچ‌چیز عوض نمی‌شود
+        self.settled = GlobalState(UInt64)
+        self.settled_at = GlobalState(UInt64)
+        # نسخه‌ی قالب رکورد نهایی (اکنون ۱)؛ خواننده‌ی اعتبار بر اساس آن فیلدها را تفسیر می‌کند
+        self.record_version = GlobalState(UInt64)
+        # مبلغ برگشتی به هر طرف در تسویه (microAlgo)؛ تا پیش از تسویه ۰ و پس از آن واریزی‌ها ۰ می‌شوند
+        self.buyer_refund = GlobalState(UInt64)
+        self.seller_refund = GlobalState(UInt64)
+        # تعداد واریزها و برداشت‌های هر طرف و زمان اولین واریز (رفتار طرفین)
+        self.buyer_dep_n = GlobalState(UInt64)
+        self.seller_dep_n = GlobalState(UInt64)
+        self.buyer_wd_n = GlobalState(UInt64)
+        self.seller_wd_n = GlobalState(UInt64)
+        self.first_dep_at = GlobalState(UInt64)
+        # فرستنده‌ی کد دوم (کسی که تسویه را رقم زد)؛ تا پیش از تسویه در حافظه نیست
+        self.settled_by = GlobalState(Account)
 
     @arc4.abimethod(create="require")
     def create(
@@ -170,6 +194,16 @@ class Lmarket(ARC4Contract):
         self.seller_key_n.value = UInt64(0)
         self.seller_code_at.value = UInt64(0)
         self.buyer_code_at.value = UInt64(0)
+        self.settled.value = UInt64(0)
+        self.settled_at.value = UInt64(0)
+        self.record_version.value = UInt64(0)
+        self.buyer_refund.value = UInt64(0)
+        self.seller_refund.value = UInt64(0)
+        self.buyer_dep_n.value = UInt64(0)
+        self.seller_dep_n.value = UInt64(0)
+        self.buyer_wd_n.value = UInt64(0)
+        self.seller_wd_n.value = UInt64(0)
+        self.first_dep_at.value = UInt64(0)
 
         log("EVENT:created")
 
@@ -209,6 +243,7 @@ class Lmarket(ARC4Contract):
         log("EVENT:deposit_attempt")
 
         assert self.activated.value == UInt64(1), "contract not activated"
+        assert self.settled.value == UInt64(0), "already settled"
         assert (
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may deposit"
@@ -218,8 +253,12 @@ class Lmarket(ARC4Contract):
 
         if Txn.sender == self.buyer.value:
             self.buyer_dep.value += pay.amount
+            self.buyer_dep_n.value += UInt64(1)
         else:
             self.seller_dep.value += pay.amount
+            self.seller_dep_n.value += UInt64(1)
+        if self.first_dep_at.value == UInt64(0):
+            self.first_dep_at.value = Global.latest_timestamp
 
         # با رسیدن واریزی هر دو طرف به مبلغ توافقی، دقیقاً agreed از هر طرف قفل می‌شود؛
         # مازاد آزاد می‌ماند (قفل یک پرچم است، نه جابه‌جایی پول)
@@ -260,10 +299,12 @@ class Lmarket(ARC4Contract):
         # ابتدا حالت به‌روز می‌شود، سپس پول فرستاده می‌شود
         if Txn.sender == self.buyer.value:
             self.buyer_dep.value = dep - amount.native
+            self.buyer_wd_n.value += UInt64(1)
             who = Bytes(b"B")
             other_dep = self.seller_dep.value
         else:
             self.seller_dep.value = dep - amount.native
+            self.seller_wd_n.value += UInt64(1)
             who = Bytes(b"S")
             other_dep = self.buyer_dep.value
 
@@ -420,6 +461,65 @@ class Lmarket(ARC4Contract):
 
         assert op.ed25519verify_bare(self._build_message(role), sig, key), "invalid signature"
 
+    @subroutine
+    def _settle(self) -> None:
+        """
+        تسویه (6a): فقط از submit_code و فقط وقتی هر دو کد ثبت شده‌اند. ابتدا حالت و رکورد نهایی نوشته می‌شود،
+        سپس کل واریزی هر طرف به خودش برمی‌گردد (کارمزد تراکنش‌های داخلی صفر؛ فراخواننده می‌پردازد).
+        قالب رکورد log، پس از پیشوند EVENT:settled_v1 (همه‌ی عددها ۸بایتی big-endian):
+        نسخه(1) | app_id | خریدار(32) | فروشنده(32) | سازنده(32) | تکمیل‌کننده‌ی قفل(32) | فرستنده‌ی کد دوم(32) |
+        agreed | burn | due_secs | created_at | activated_at | first_dep_at | locked_at | paid_at | shipped_at |
+        seller_code_at | buyer_code_at | settled_at | buyer_refund | seller_refund |
+        buyer_key_n | seller_key_n | buyer_dep_n | seller_dep_n | buyer_wd_n | seller_wd_n
+        """
+        buyer_refund = self.buyer_dep.value
+        seller_refund = self.seller_dep.value
+
+        self.settled.value = UInt64(1)
+        self.settled_at.value = Global.latest_timestamp
+        self.settled_by.value = Txn.sender
+        self.record_version.value = UInt64(1)
+        self.buyer_refund.value = buyer_refund
+        self.seller_refund.value = seller_refund
+        self.buyer_dep.value = UInt64(0)
+        self.seller_dep.value = UInt64(0)
+
+        log(
+            Bytes(b"EVENT:settled_v1"),
+            op.extract(op.itob(UInt64(1)), UInt64(7), UInt64(1)),
+            op.itob(Global.current_application_id.id),
+            self.buyer.value.bytes,
+            self.seller.value.bytes,
+            self.creator.value.bytes,
+            self.locked_by.value.bytes,
+            self.settled_by.value.bytes,
+            op.itob(self.agreed.value),
+            op.itob(self.burn.value),
+            op.itob(self.due_secs.value),
+            op.itob(self.created_at.value),
+            op.itob(self.activated_at.value),
+            op.itob(self.first_dep_at.value),
+            op.itob(self.locked_at.value),
+            op.itob(self.paid_at.value),
+            op.itob(self.shipped_at.value),
+            op.itob(self.seller_code_at.value),
+            op.itob(self.buyer_code_at.value),
+            op.itob(self.settled_at.value),
+            op.itob(buyer_refund),
+            op.itob(seller_refund),
+            op.itob(self.buyer_key_n.value),
+            op.itob(self.seller_key_n.value),
+            op.itob(self.buyer_dep_n.value),
+            op.itob(self.seller_dep_n.value),
+            op.itob(self.buyer_wd_n.value),
+            op.itob(self.seller_wd_n.value),
+        )
+
+        itxn.Payment(receiver=self.buyer.value, amount=buyer_refund, fee=0).submit()
+        itxn.Payment(receiver=self.seller.value, amount=seller_refund, fee=0).submit()
+
+        log("EVENT:settled")
+
     @arc4.abimethod
     def verify_code(self, role: arc4.UInt8, sig: arc4.DynamicBytes) -> None:
         """
@@ -436,7 +536,8 @@ class Lmarket(ARC4Contract):
     def submit_code(self, role: arc4.UInt8, sig: arc4.DynamicBytes) -> None:
         """
         ثبت کد تأیید (5d): طرف مقابل کد امضاشده را می‌فرستد؛ خریدار کد فروشنده (نقش ۱) و فروشنده کد خریدار (نقش ۲).
-        فقط یک‌بار برای هر نقش، فقط زمان ثبت می‌شود و هیچ پولی جابه‌جا نمی‌شود. کارمزد باید بودجه‌ی اضافی را بپوشاند.
+        فقط یک‌بار برای هر نقش و فقط زمان ثبت می‌شود (خود امضا نه). با ثبت کد دوم، تسویه‌ی خودکار در همین
+        تراکنش انجام می‌شود (6a). کارمزد باید بودجه‌ی اضافی و دو پرداخت داخلی را بپوشاند.
         """
         log("EVENT:submit_code_attempt")
 
@@ -456,3 +557,6 @@ class Lmarket(ARC4Contract):
             self.buyer_code_at.value = Global.latest_timestamp
 
         log("EVENT:code_recorded")
+
+        if self.seller_code_at.value != UInt64(0) and self.buyer_code_at.value != UInt64(0):
+            self._settle()

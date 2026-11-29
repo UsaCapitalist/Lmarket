@@ -170,21 +170,23 @@ def test_code_from_another_contract_is_rejected():
     helpers.submit_code(a, bob, 1, sig_a)                         # شاهد
 
 
-def test_order_is_free_relative_to_declarations_and_nothing_is_released(alice, bob):
+def test_order_is_free_relative_to_declarations_and_funds_move_only_on_second_code(alice, bob):
+    # تغییر در 6a: پیش‌تر «هیچ وجهی جابه‌جا نمی‌شود» حتی پس از دو کد؛ اکنون کد دوم تسویه می‌کند.
     app, sk_b, sk_s = locked_app_with_keys(alice, bob)
     addr = helpers.app_address(app)
     before_bal = helpers.balance(addr)
     helpers.submit_code(app, bob, 1, sign(sk_s, message_for(app, 1)))         # پیش از mark_paid و mark_shipped
-    helpers.submit_code(app, alice, 2, sign(sk_b, message_for(app, 2)))
-    helpers.mark_paid(app, bob)                                   # اعلام‌ها پس از کدها هم کار می‌کنند
-    helpers.mark_shipped(app, alice)
-    s = helpers.read_state(app)
-    assert s["seller_code_at"] > 0 and s["buyer_code_at"] > 0 and s["paid"] == 1 and s["shipped"] == 1
-    assert helpers.balance(addr) == before_bal                    # هیچ وجهی جابه‌جا نشد
+    assert helpers.balance(addr) == before_bal                    # کد اول هیچ وجهی جابه‌جا نمی‌کند
     with rejected("withdraw exceeds free balance"):
-        helpers.withdraw(app, bob, 1)                             # وثیقه‌ها هنوز قفل‌اند (تسویه در 6a)
+        helpers.withdraw(app, bob, 1)                             # وثیقه‌ها هنوز قفل‌اند
     with rejected("withdraw exceeds free balance"):
         helpers.withdraw(app, alice, 1)
+    helpers.mark_paid(app, bob)                                   # اعلام‌ها پس از کد اول هم کار می‌کنند
+    helpers.submit_code(app, alice, 2, sign(sk_b, message_for(app, 2)))       # کد دوم: تسویه
+    helpers.mark_shipped(app, alice)                              # و پس از تسویه هم (فقط اعلام است)
+    s = helpers.read_state(app)
+    assert s["seller_code_at"] > 0 and s["buyer_code_at"] > 0 and s["paid"] == 1 and s["shipped"] == 1
+    assert s["settled"] == 1 and helpers.balance(addr) == config.APP_FUND     # وثیقه‌ها برگشت (جزئیات در 6a)
 
 
 def test_submit_code_changes_no_other_state(alice, bob):
