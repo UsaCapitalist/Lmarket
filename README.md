@@ -48,6 +48,7 @@ lmarket/
 ├── scripts/build.py       # کامپایل با puyapy و چاپ هش TEAL
 ├── tests/                 # test_<شناسه>_….py، helpers.py، signing_message.py (روی localnet)
 ├── docs/PROGRESS.md       # گزارش ادامه‌ی کار و تصمیم‌های باز
+├── docs/FACTORY.md        # طرح کارخانه و رجیستری (6d تا 6h، 7e): رابط‌ها، ریسک‌ها، راهنمای کار موازی
 ├── index.html             # رابط نمایشی؛ هنوز به زنجیره وصل نیست (مرحله‌ی 9)
 ├── build/                 # خروجی puyapy؛ در git نیست
 └── legacy/simulator/      # شبیه‌ساز قدیمی پایتون (فقط آرشیو)
@@ -84,27 +85,36 @@ lmarket/
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی | برنامه‌ریزی‌شده | |
+| `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/FACTORY.md`) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
+| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
+| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
+| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده |  |
+| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده |  |
 | `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | برنامه‌ریزی‌شده |  |
-| `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` در `config.py` | برنامه‌ریزی‌شده |  |
+| `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | برنامه‌ریزی‌شده |  |
+| `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده |  |
 | `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده |  |
-| `8c` | استقرار روی TestNet و تطبیق هش (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده |  |
-| `9a` | رابط: خواندن وضعیت از زنجیره و تطبیق هش برنامه با فهرست نسخه‌های رسمی | برنامه‌ریزی‌شده |  |
+| `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده |  |
+| `9a` | رابط: خواندن وضعیت از زنجیره و تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی» | برنامه‌ریزی‌شده |  |
 | `9b` | رابط: کلیدها و امضا (ساخت پیام جاوااسکریپت = بردار تست 5b) | برنامه‌ریزی‌شده |  |
 | `9c` | رابط: تراکنش‌ها (ساخت، فعال‌سازی، واریز، برداشت، اعلام‌ها، کدها، تسویه) | برنامه‌ریزی‌شده |  |
 | `9d` | رابط: هشدارها و تأیید سه‌بار، گزارش قابل‌صدور از زنجیره و حافظه‌ی محلی | برنامه‌ریزی‌شده |  |
 | `10a` | راهنمای TestNet برای فروشنده (هر دو حالت: ثبت‌کننده و پذیرنده)، فارسی کامل | برنامه‌ریزی‌شده |  |
 | `10b` | راهنمای TestNet برای خریدار (هر دو حالت)، فارسی کامل | برنامه‌ریزی‌شده |  |
-| `11a` | ابزار خواندن اعتبار از indexer: رکوردهای نهایی، تطبیق هش برنامه، معیارها | برنامه‌ریزی‌شده |  |
-| `11b` | رجیستری اختیاری با box برای خواندن مستقیم از گره | پیشنهادی (نیازمند تصمیم) |  |
+| `11a` | ابزار خواندن اعتبار: اول از box رجیستری، سپس از log (indexer)؛ تطبیق کارخانه‌ی رسمی، معیارها | برنامه‌ریزی‌شده |  |
+| `11b` | رجیستری box (تصمیم گرفته شد: ادغام در `6g` و `6h`) | ادغام‌شده |  |
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
+
+**مسیر بعدی (تصمیم ۲۰۲۶-۱۱-۲۹):** `6c` سپس کارخانه و رجیستری `6d` تا `6h` (طرح، رابط‌ها، ریسک‌ها و راهنمای کار موازی: `docs/FACTORY.md`)، سپس `7` و `8`. این طرح فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
 - بدون مدیر، بدون به‌روزرسانی، بدون کلید ناشر. تأیید صحت برنامه با هش TEAL کامپایل‌شده است، نه سورس پایتون.
+  از `6e` به بعد صحت یعنی «برنامه را کارخانه‌ی رسمی ساخته است»؛ هش TEAL کارخانه همچنان با کامپایل‌شده تطبیق داده می‌شود.
 - پیش از قفل، هر طرف هر لحظه واریزی خود را برمی‌دارد. با رسیدن واریزی هر دو طرف به مبلغ توافقی، **دقیقاً همان مبلغ** از هر طرف قفل می‌شود؛ مازاد آزاد و قابل برداشت می‌ماند.
 - هیچ وثیقه‌ای پیش از ثبت **هر دو** کد تأیید آزاد نمی‌شود. مهلت (`due_secs`) فقط اطلاع‌رسانی است و هرگز وجهی را آزاد نمی‌کند.
 - کد تأیید باید امضای Ed25519 طرف مقابل باشد، روی پیامی که به شناسه‌ی قرارداد گره خورده است تا در قرارداد دیگر قابل بازاستفاده نباشد.
@@ -383,6 +393,7 @@ lmarket/
 ├── scripts/build.py       # compile with puyapy and print the TEAL hash
 ├── tests/                 # test_<id>_….py, helpers.py, signing_message.py (on localnet)
 ├── docs/PROGRESS.md       # continuation report and open decisions
+├── docs/FACTORY.md        # factory and registry design (6d-6h, 7e): interfaces, risks, parallel-work guide
 ├── index.html             # demo UI; not yet connected to the chain (stage 9)
 ├── build/                 # puyapy output; not committed
 └── legacy/simulator/      # archived Python simulator
@@ -419,23 +430,31 @@ lmarket/
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits | planned | |
+| `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/FACTORY.md`) | planned (design approved) |  |
+| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
+| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
+| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned |  |
+| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned |  |
 | `7b` | Adversarial: pre-funding the contract address | planned |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned |  |
 | `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | planned |  |
-| `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` in `config.py` | planned |  |
+| `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | planned |  |
+| `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned |  |
 | `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned |  |
-| `8c` | TestNet deployment and hash check (no key stored in files) | planned |  |
-| `9a` | UI: read state from chain and match the program hash against the official list | planned |  |
+| `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned |  |
+| `9a` | UI: read state from chain and check "app creator = official factory" | planned |  |
 | `9b` | UI: keys and signing (JavaScript message = 5b test vector) | planned |  |
 | `9c` | UI: transactions (create, activate, deposit, withdraw, declarations, codes, settle) | planned |  |
 | `9d` | UI: warnings with 3 confirmations, exportable log from chain and local cache | planned |  |
 | `10a` | TestNet guide for the seller (both cases: registering and accepting), full Persian | planned |  |
 | `10b` | TestNet guide for the buyer (both cases), full Persian | planned |  |
-| `11a` | Reputation reader over the indexer: final records, program-hash check, metrics | planned |  |
-| `11b` | Optional box-based registry for direct reads from a node | proposed (needs decision) |  |
+| `11a` | Reputation reader: registry box first, then log (indexer); official-factory check, metrics | planned |  |
+| `11b` | Box registry (decided: merged into `6g` and `6h`) | merged |  |
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
+
+**Next path (decision 2026-11-29):** `6c`, then factory and registry `6d`–`6h` (design, interfaces, risks and parallel-work guide: `docs/FACTORY.md`), then `7` and `8`. The design exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
