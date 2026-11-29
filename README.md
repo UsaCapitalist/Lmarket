@@ -459,6 +459,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 ### Design rules (from the project agreement)
 
 - No admin, no upgrade, no publisher key. Integrity is checked by the hash of the compiled TEAL, not the Python source.
+  From `6e` on, authenticity means "the app was created by the official factory"; the factory's own TEAL hash is still matched against the compiled output.
 - Before lock, each party can withdraw at any time. When both deposits reach the agreed amount, **exactly that amount** is locked from each side; the surplus stays free and withdrawable.
 - No collateral is released before **both** confirmation codes are recorded. The deadline (`due_secs`) is informational and never releases funds.
 - A confirmation code must be the counterparty's Ed25519 signature over a message bound to the app id, so it cannot be replayed in another contract.
