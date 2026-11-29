@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6a` انجام و سبز هستند (۱۷۶ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6b` انجام و سبز هستند (۱۸۵ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -57,7 +57,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی تست‌های مرحله‌های `0` تا `6a` سبز هستند (۱۷۶ تست؛ اجرا با `pytest -q`). هش TEAL تأییدی در آن اجرا: `c9264f4a239dbbc7b615b53495089625bb0905bda37e6016bdda9aff0be36d61`.
+**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی تست‌های مرحله‌های `0` تا `6b` سبز هستند (۱۸۵ تست؛ اجرا با `pytest -q`). هش TEAL تأییدی در آن اجرا: `3db457f6a14558ec8f8af24f538bd37051ef52424ff6521d27ae509552140d2e`.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -82,7 +82,7 @@ lmarket/
 | `5f` | log ساختاریافته‌ی `withdraw` (مبلغ، زمان، وضعیت قفل و واریزی طرف مقابل) | سبز | 8 |
 | `5g` | سوختن به‌اندازه‌ی انتخاب سازنده (`burn`، پیش‌فرض صفر): سازنده هنگام ساخت مقدار را تعیین و هنگام فعال‌سازی می‌پردازد؛ هر چه بیشتر، ارزش قرارداد در اعتبار بیشتر | انجام و سبز | 9 |
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
-| `6b` | `delete`: فقط پس از تسویه؛ بازگرداندن `APP_FUND` به سازنده | برنامه‌ریزی‌شده |  |
+| `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی | برنامه‌ریزی‌شده | |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده |  |
@@ -345,7 +345,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6a` are done and green (176 tests). The full stage list is under "Stages" and the continuation report is `docs/PROGRESS.md`. Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6b` are done and green (185 tests). The full stage list is under "Stages" and the continuation report is `docs/PROGRESS.md`. Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -392,7 +392,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all tests of stages `0` to `6a` are green (176 tests; run with `pytest -q`). Approval TEAL sha256 in that run: `c9264f4a239dbbc7b615b53495089625bb0905bda37e6016bdda9aff0be36d61`.
+**Last verified state:** on Windows with AlgoKit localnet, all tests of stages `0` to `6b` are green (185 tests; run with `pytest -q`). Approval TEAL sha256 in that run: `3db457f6a14558ec8f8af24f538bd37051ef52424ff6521d27ae509552140d2e`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -417,7 +417,7 @@ lmarket/
 | `5f` | Structured `withdraw` log (amount, time, lock state, counterparty deposit) | green | 8 |
 | `5g` | Creator-chosen burn (`burn`, default 0): set at creation, paid at activation; the more burned, the more the contract counts in reputation | done, green | 9 |
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
-| `6b` | `delete`: only after settlement; return `APP_FUND` to the creator | planned |  |
+| `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits | planned | |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned |  |
 | `7b` | Adversarial: pre-funding the contract address | planned |  |
