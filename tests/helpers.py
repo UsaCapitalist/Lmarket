@@ -323,12 +323,15 @@ def verify_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
     atc.execute(c, 4)
 
 
-def submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
-    """مرحله‌ی 5d: ثبت کد تأیید توسط طرف مقابل (آرگومان‌ها: uint8 و byte[])؛ کارمزد ثابت VERIFY_FEE."""
+SUBMIT_FEE = 10_000   # ثبت کد: بودجه‌ی اضافی بررسی امضا + (با کد دوم) دو پرداخت داخلی تسویه؛ مازاد به فراخواننده برنمی‌گردد
+
+
+def _submit(app_id: int, who: Actor, role: int, sig: bytes):
     c = algod_client()
     sp = c.suggested_params()
     sp.flat_fee = True
-    sp.fee = VERIFY_FEE
+    sp.fee = SUBMIT_FEE
+    st = read_state(app_id)
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
@@ -337,8 +340,21 @@ def submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
         sp=sp,
         signer=who.signer,
         method_args=[role, sig],
+        # تسویه به هر دو طرف پرداخت می‌کند؛ هر دو آدرس باید در فهرست حساب‌های تراکنش باشند
+        accounts=[st["buyer"], st["seller"]],
     )
-    atc.execute(c, 4)
+    return atc.execute(c, 4)
+
+
+def submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
+    """مرحله‌ی 5d/6a: ثبت کد تأیید توسط طرف مقابل (آرگومان‌ها: uint8 و byte[])؛ کارمزد ثابت SUBMIT_FEE."""
+    _submit(app_id, who, role, sig)
+
+
+def submit_code_logs(app_id: int, who: Actor, role: int, sig: bytes) -> list:
+    """مثل submit_code ولی logهای تراکنش برنامه را (به‌صورت bytes) برمی‌گرداند."""
+    res = _submit(app_id, who, role, sig)
+    return [base64.b64decode(x) for x in res.abi_results[0].tx_info.get("logs", [])]
 
 
 WITHDRAW_FEE = 2_000   # کارمزد تراکنش بیرونی + تراکنش داخلی، که فراخواننده می‌پردازد

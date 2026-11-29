@@ -31,7 +31,10 @@ def locked_app(alice, bob):
     return app
 
 
-def test_shipped_is_zero_initially(alice, bob):
+def test_shipped_is_zero_initially():
+    # دو قرارداد از یک سازنده؛ با ۱۰ ALGO حداقل موجودی نمی‌رسد (PROGRESS.md بخش ۵)
+    alice = helpers.new_actor("alice", funded=40 * ALGO)
+    bob = helpers.new_actor("bob", funded=40 * ALGO)
     assert helpers.read_state(active_app(alice, bob))["shipped"] == 0
     assert helpers.read_state(locked_app(alice, bob))["shipped"] == 0
 
