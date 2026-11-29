@@ -7,6 +7,7 @@
 """
 import base64
 import contextlib
+import copy
 import logging
 import pathlib
 import re
@@ -31,7 +32,7 @@ import pytest  # noqa: E402
 log = logging.getLogger("lmarket.test")
 
 ALGO = 1_000_000
-CREATE_SIG = "create(address,address,uint64,uint64)void"
+CREATE_SIG = "create(address,address,uint64,uint64,uint64)void"
 
 # پیام خطایی که algod برای رد شدن منطق برنامه برمی‌گرداند
 REJECT_PATTERN = "assert failed|err opcode|logic eval error|rejected by ApprovalProgram"
@@ -134,7 +135,7 @@ def extra_pages_needed(approval: bytes, clear: bytes) -> int:
     return max(0, pages - 1)
 
 
-def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int) -> int:
+def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
     """قرارداد را می‌سازد و app_id را برمی‌گرداند. اگر منطق رد کند AlgodHTTPError می‌دهد."""
     c = algod_client()
     approval, clear = compile_teal("approval"), compile_teal("clear")
@@ -147,7 +148,7 @@ def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int) 
         sender=creator.address,
         sp=c.suggested_params(),
         signer=creator.signer,
-        method_args=[buyer, seller, agreed, due_secs],
+        method_args=[buyer, seller, agreed, due_secs, burn],
         on_complete=transaction.OnComplete.NoOpOC,
         approval_program=approval,
         clear_program=clear,
@@ -172,7 +173,7 @@ def min_balance(addr: str) -> int:
     return algod_client().account_info(addr)["min-balance"]
 
 
-def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = None) -> None:
+def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = None, burn: int = 0) -> None:
     """
     مرحله‌ی ۲: پرداخت به حساب قرارداد + فراخوانی activate در یک گروه.
     receiver پیش‌فرض آدرس قرارداد است؛ برای آزمودن مقصد اشتباه می‌توان عوض کرد.
@@ -180,12 +181,18 @@ def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = No
     c = algod_client()
     sp = c.suggested_params()
     pay = transaction.PaymentTxn(creator.address, sp, receiver or app_address(app_id), amount)
+    call_sp = sp
+    if burn > 0:
+        # تراکنش داخلی سوختن با کارمزد صفر است؛ فراخواننده کارمزد آن را هم می‌پردازد
+        call_sp = copy.copy(sp)
+        call_sp.flat_fee = True
+        call_sp.fee = 2 * sp.min_fee
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
         method=abi.Method.from_signature("activate(pay)void"),
         sender=creator.address,
-        sp=sp,
+        sp=call_sp,
         signer=creator.signer,
         method_args=[TransactionWithSigner(pay, creator.signer)],
     )

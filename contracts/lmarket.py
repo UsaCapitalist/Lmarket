@@ -79,6 +79,7 @@ MIN_AGREED = 100_000        # microAlgo
 MIN_DUE_SECS = 3_600
 MAX_DUE_SECS = 31_536_000
 APP_FUND = 1_200_000        # microAlgo؛ پرداخت فعال‌سازی برای حداقل موجودی حساب قرارداد
+MIN_BURN = 100_000          # microAlgo؛ سوختن یا صفر است یا دست‌کم این مقدار (آدرس صفر حداقل موجودی دارد)
 
 
 class Lmarket(ARC4Contract):
@@ -122,6 +123,9 @@ class Lmarket(ARC4Contract):
         # طرفی که با واریزش قفل را کامل کرد (برای اعتبارسنجی: چه کسی طرف مقابل را در انتظار نگه داشت)؛
         # تا پیش از قفل در حافظه وجود ندارد
         self.locked_by = GlobalState(Account)
+        # مبلغی که سازنده هنگام ساخت برای سوختن تعیین کرده (microAlgo)؛ ۰ = بدون سوختن.
+        # فقط وقتی سوخته شده که activated = 1 باشد (سوختن در activate انجام می‌شود).
+        self.burn = GlobalState(UInt64)
 
     @arc4.abimethod(create="require")
     def create(
@@ -130,6 +134,7 @@ class Lmarket(ARC4Contract):
         seller: arc4.Address,
         agreed: arc4.UInt64,
         due_secs: arc4.UInt64,
+        burn: arc4.UInt64,
     ) -> None:
         log("EVENT:create_attempt")
 
@@ -140,12 +145,14 @@ class Lmarket(ARC4Contract):
         assert agreed.native >= MIN_AGREED, "agreed below minimum"
         assert due_secs.native >= MIN_DUE_SECS, "due_secs below minimum"
         assert due_secs.native <= MAX_DUE_SECS, "due_secs above maximum"
+        assert burn.native == UInt64(0) or burn.native >= MIN_BURN, "burn below minimum"
 
         self.creator.value = Txn.sender
         self.buyer.value = buyer.native
         self.seller.value = seller.native
         self.agreed.value = agreed.native
         self.due_secs.value = due_secs.native
+        self.burn.value = burn.native
         self.created_at.value = Global.latest_timestamp
         self.activated.value = UInt64(0)
         self.buyer_dep.value = UInt64(0)
@@ -169,8 +176,10 @@ class Lmarket(ARC4Contract):
     @arc4.abimethod
     def activate(self, pay: gtxn.PaymentTransaction) -> None:
         """
-        فعال‌سازی: سازنده با پرداختی به‌اندازه‌ی دقیق APP_FUND به حساب قرارداد،
+        فعال‌سازی: سازنده با پرداختی به‌اندازه‌ی دقیق APP_FUND + burn به حساب قرارداد،
         حداقل موجودی لازم برای نگه‌داری حالت سراسری را تأمین می‌کند. فقط یک‌بار.
+        اگر burn > 0 باشد، همان مقدار در همین تراکنش به آدرس صفر فرستاده می‌شود (سوختن)؛
+        کارمزد تراکنش داخلی صفر است و فراخواننده کارمزد دو تراکنش را می‌پردازد.
         """
         log("EVENT:activate_attempt")
 
@@ -178,10 +187,16 @@ class Lmarket(ARC4Contract):
         assert Txn.sender == self.creator.value, "only creator may activate"
         assert pay.sender == self.creator.value, "payment sender must be creator"
         assert pay.receiver == Global.current_application_address, "payment must go to the contract"
-        assert pay.amount == APP_FUND, "activation payment must equal APP_FUND"
+        # دو assert جدا تا جمع APP_FUND + burn هرگز سرریز نکند (burn می‌تواند هر مقدار uint64 باشد)
+        assert pay.amount >= APP_FUND, "activation payment must equal APP_FUND plus burn"
+        assert pay.amount - APP_FUND == self.burn.value, "activation payment must equal APP_FUND plus burn"
 
         self.activated.value = UInt64(1)
         self.activated_at.value = Global.latest_timestamp
+
+        if self.burn.value > UInt64(0):
+            itxn.Payment(receiver=Global.zero_address, amount=self.burn.value, fee=0).submit()
+            log("EVENT:burned")
 
         log("EVENT:activated")
 
