@@ -193,6 +193,8 @@ def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = No
         method=abi.Method.from_signature("activate(pay)void"),
         sender=creator.address,
         sp=call_sp,
+        # سوختن یعنی تراکنش داخلی به آدرس صفر؛ این آدرس باید در فهرست حساب‌های تراکنش باشد (وگرنه «unavailable Account»)
+        accounts=[encoding.encode_address(bytes(32))] if burn > 0 else None,
         signer=creator.signer,
         method_args=[TransactionWithSigner(pay, creator.signer)],
     )
