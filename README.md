@@ -84,7 +84,7 @@ lmarket/
 | `5g` | سوختن به‌اندازه‌ی انتخاب سازنده (`burn`، پیش‌فرض صفر): سازنده هنگام ساخت مقدار را تعیین و هنگام فعال‌سازی می‌پردازد؛ هر چه بیشتر، ارزش قرارداد در اعتبار بیشتر | انجام و سبز | 9 |
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
-| `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی | برنامه‌ریزی‌شده | |
+| `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | کد نوشته شد، منتظر تأیید تست | 11 |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/FACTORY.md`) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
@@ -429,7 +429,7 @@ lmarket/
 | `5g` | Creator-chosen burn (`burn`, default 0): set at creation, paid at activation; the more burned, the more the contract counts in reputation | done, green | 9 |
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
-| `6c` | Clean-up of a contract that never locked and holds no deposits | planned | |
+| `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | code written, awaiting test confirmation | 11 |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/FACTORY.md`) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |

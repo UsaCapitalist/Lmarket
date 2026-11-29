@@ -62,7 +62,13 @@ ensure_budget تأمین می‌شود و کارمزد تراکنش‌های ک�
 پرداخت پراکنده‌ی مستقیم) با close_remainder_to به سازنده برمی‌گردد. وثیقه‌ها از پیش در تسویه بازگردانده شده‌اند
 (واریزی‌ها صفرند)، پس این حذف به پول طرفین دست نمی‌زند. حافظه‌ی سراسری با حذف پاک می‌شود؛ رکورد ماندگار همان
 log نسخه‌دار EVENT:settled_v1 در تراکنش تسویه است. کارمزد دو تراکنش (بیرونی + داخلی) را فراخواننده می‌دهد.
-update و opt-in همچنان وجود ندارند، و حذف پیش از تسویه رد می‌شود (قرارداد تسویه‌نشده هرگز حذف نمی‌شود).
+update و opt-in همچنان وجود ندارند.
+
+===== مرحله‌ی 6c: پاک‌سازی قراردادِ هرگز قفل‌نشده =====
+سازنده می‌تواند قراردادی را که هرگز قفل نشده و واریزی ندارد (هر دو واریزی صفر؛ هر طرف پیش از قفل می‌تواند واریزی
+خودش را بردارد) حذف کند، چه فعال‌شده باشد چه نه. با burn > 0 هم مجاز است: مقدار سوخته برنمی‌گردد و فقط موجودی
+حساب قرارداد به سازنده برمی‌گردد. قرارداد قفل‌شده‌ی تسویه‌نشده هرگز حذف نمی‌شود (رد با «delete requires settlement»).
+قرارداد پاک‌شده رکورد نهایی ندارد (هرگز قفل نشد).
 
 قاعده‌ها (از توافق پروژه):
   * بدون مدیر و بدون امکان به‌روزرسانی.
@@ -571,19 +577,30 @@ class Lmarket(ARC4Contract):
     @arc4.baremethod(allow_actions=["DeleteApplication"])
     def delete(self) -> None:
         """
-        حذف (6b): فقط سازنده، فقط پس از تسویه. کل موجودی حساب قرارداد به سازنده برمی‌گردد.
+        حذف (6b و 6c): فقط سازنده. دو حالت مجاز است:
+          * پس از تسویه (6b)؛
+          * پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (6c)، چه فعال‌شده باشد چه نه، و حتی با burn > 0
+            (مقدار سوخته برنمی‌گردد؛ فقط موجودی حساب قرارداد به سازنده برمی‌گردد).
+        قرارداد قفل‌شده‌ی تسویه‌نشده هرگز حذف نمی‌شود. کل موجودی حساب قرارداد به سازنده می‌رسد.
         کارمزد باید دو تراکنش (بیرونی + داخلی) را بپوشاند؛ تراکنش داخلی کارمزد صفر دارد.
         """
         log("EVENT:delete_attempt")
 
-        assert self.settled.value == UInt64(1), "delete requires settlement"
         assert Txn.sender == self.creator.value, "only creator may delete"
+        if self.settled.value == UInt64(0):
+            assert self.locked.value == UInt64(0), "delete requires settlement"
+            assert (
+                self.buyer_dep.value == UInt64(0) and self.seller_dep.value == UInt64(0)
+            ), "deposits must be withdrawn first"
+            log("EVENT:cleanup")
 
-        itxn.Payment(
-            receiver=self.creator.value,
-            amount=0,
-            close_remainder_to=self.creator.value,
-            fee=0,
-        ).submit()
+        # قرارداد فعال‌نشده حسابی با موجودی صفر دارد؛ پرداخت داخلی برای آن بی‌معنی و ناموفق است
+        if Global.current_application_address.balance > UInt64(0):
+            itxn.Payment(
+                receiver=self.creator.value,
+                amount=0,
+                close_remainder_to=self.creator.value,
+                fee=0,
+            ).submit()
 
         log("EVENT:deleted")

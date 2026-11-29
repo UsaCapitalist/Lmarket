@@ -14,6 +14,7 @@ AGREED = 2 * ALGO
 
 R_UNSETTLED = "delete requires settlement"
 R_CREATOR = "only creator may delete"
+R_DEPOSITS = "deposits must be withdrawn first"
 
 
 def app_balance(app):
@@ -56,12 +57,13 @@ def test_delete_is_rejected_after_only_one_code(alice, bob):
     assert app_balance(app) == config.APP_FUND + 2 * AGREED
 
 
-def test_delete_is_rejected_for_an_unlocked_contract(alice, bob):
+def test_delete_is_rejected_for_an_unlocked_contract_that_holds_deposits(alice, bob):
+    # از 6c پاک‌سازی قرارداد قفل‌نشده مجاز است، ولی فقط بدون واریزی (قدم برگشت کنترل‌شده نسبت به 6b)
     app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * 86_400)
     helpers.activate(app, alice, config.APP_FUND)
     helpers.deposit(app, bob, AGREED)                          # فقط یک طرف واریز کرده؛ قفل نشده
     before = helpers.read_state(app)
-    with rejected(R_UNSETTLED):
+    with rejected(R_DEPOSITS):
         helpers.delete_app(app, alice)
     assert helpers.read_state(app) == before
     assert app_balance(app) == config.APP_FUND + AGREED

@@ -83,7 +83,8 @@ def test_due_boundaries(alice, bob, due, ok, reason):
 
 
 # ---------------------------------------------------------------- تغییرناپذیری
-@pytest.mark.parametrize("kind", ["update", "delete", "optin"])
+# حذف از 6b/6c برای سازنده در شرایط مشخص مجاز است (test_06b و test_06c)؛ به‌روزرسانی و opt-in هرگز
+@pytest.mark.parametrize("kind", ["update", "optin"])
 def test_program_is_immutable(alice, bob, kind):
     app = make(alice, bob, alice)
     with pytest.raises(AlgodHTTPError):
