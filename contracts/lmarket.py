@@ -594,8 +594,10 @@ class Lmarket(ARC4Contract):
             ), "deposits must be withdrawn first"
             log("EVENT:cleanup")
 
-        # قرارداد فعال‌نشده حسابی با موجودی صفر دارد؛ پرداخت داخلی برای آن بی‌معنی و ناموفق است
-        if Global.current_application_address.balance > UInt64(0):
+        # حساب قرارداد فعال‌نشده روی شبکه هنوز وجود ندارد؛ `.balance` روی حساب ناموجود assert می‌شکند،
+        # پس نسخه‌ی بدون assert (مقدار، وجود) را می‌خوانیم و فقط برای حساب موجودِ دارای موجودی می‌پردازیم.
+        app_balance, app_account_exists = op.AcctParams.acct_balance(Global.current_application_address)
+        if app_account_exists and app_balance > UInt64(0):
             itxn.Payment(
                 receiver=self.creator.value,
                 amount=0,
