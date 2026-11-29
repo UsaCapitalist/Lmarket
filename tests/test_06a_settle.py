@@ -125,13 +125,13 @@ def test_codes_cannot_be_submitted_again_after_settlement(alice, bob):
     assert app_balance(app) == config.APP_FUND
 
 
-def test_settled_contract_can_never_be_deleted_or_updated(alice, bob):
+def test_settled_contract_can_never_be_updated(alice, bob):
+    # از 6b حذف پس از تسویه مجاز است (فقط سازنده)؛ به‌روزرسانی همچنان برای همه ناممکن است
     app, sk_b, sk_s = locked_app_with_keys(alice, bob, AGREED)
     settle_by_seller(app, alice, bob, sk_b, sk_s)
-    for kind in ("delete", "update"):
-        for who in (alice, bob):
-            with pytest.raises(helpers.AlgodHTTPError):
-                helpers.raw_app_txn(who, kind, app)
+    for who in (alice, bob):
+        with pytest.raises(helpers.AlgodHTTPError):
+            helpers.raw_app_txn(who, "update", app)
     assert helpers.read_state(app)["settled"] == 1            # حافظه‌ی قرارداد هنوز خواندنی است
 
 
