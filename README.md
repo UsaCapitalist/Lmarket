@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `5e` انجام و سبز هستند (۱۴۷ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `5f` انجام و سبز هستند (۱۵۵ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -121,7 +121,7 @@ lmarket/
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- پس از 4c، حافظه‌ی سراسری ۱۳ uint و ۳ بایت دارد (قبل از آن ۹ uint). پس از 5a2: ۱۷ uint و ۵ بایت (`GLOBAL_UINTS` موقتاً ۲۴). `GLOBAL_UINTS` و `GLOBAL_BYTES` در `config.py` فعلاً بزرگ‌تر از نیاز هستند. در پایان باید با عدد دقیق جایگزین شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد.
+- پس از 4c، حافظه‌ی سراسری ۱۳ uint و ۳ بایت دارد (قبل از آن ۹ uint). پس از 5a2: ۱۷ uint و ۵ بایت؛ پس از 5f: ۱۹ uint و ۶ بایت. `config.py` اکنون `GLOBAL_UINTS = 20` و `GLOBAL_BYTES = 6` دارد (یک اسلات uint حاشیه). هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ در 8a با عدد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی از 5f بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۱۱۵ بایت) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
 - این مخزن حسابرسی امنیتی نشده است. استفاده روی mainnet بدون حسابرسی مستقل ممنوع است.
@@ -456,7 +456,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- After 4c the global state holds 13 uints and 3 byte slices (9 uints before). After 5a2: 17 uints and 5 byte slices (`GLOBAL_UINTS` temporarily 24). `GLOBAL_UINTS` and `GLOBAL_BYTES` in `config.py` are currently larger than needed. At the end, replace them with exact numbers, because every extra slot raises the creator's minimum balance.
+- After 4c the global state holds 13 uints and 3 byte slices (9 uints before). After 5a2: 17 uints and 5 byte slices; after 5f: 19 uints and 6 byte slices. `config.py` now has `GLOBAL_UINTS = 20` and `GLOBAL_BYTES = 6` (one spare uint slot). Every stage that adds fields must raise these numbers (if too small, contract creation fails); stage 8a replaces them with exact values, because every extra slot raises the creator's minimum balance. From 5f the approval program exceeds one 2048-byte page (2115 bytes), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
 - This repository has not been security audited. Do not use it on mainnet without an independent audit.
