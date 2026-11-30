@@ -106,7 +106,7 @@
 
 **اصلاح:** `assert self.settled.value == UInt64(0), "already settled"` در `mark_paid`، `mark_shipped`، `register_key` و `rotate_key`.
 
-**وضعیت:** `mark_paid` و `register_key` تأیید شده‌اند. `mark_shipped` و `rotate_key` مشابه‌اند ولی هنوز وارسی نشده‌اند.
+**وضعیت:** **رفع‌شده.** گارد در هر چهار متد اعمال شد (commit `461f8d4`، تست‌ها در `51375d1` همسو شدند). `test_06c2_settled_guard.py` و دو تست `5d` به‌روز شدند؛ پایه‌ی کامل ۲۰۱ تست سبز شد. هش TEAL پس از این تغییر (`scripts/build.py`): `77979a66c97df6b4e3d1e605ba791edaccb215c7dcff250073ec08f43fdfc5d6`.
 
 **تست:** پس از تسویه هر چهار متد رد شوند و حالت بایت‌به‌بایت ثابت بماند. `test_final_record_log_matches_state` پس از یک `mark_*` دیرهنگام هم سبز بماند.
 
