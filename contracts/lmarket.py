@@ -176,6 +176,10 @@ class Lmarket(ARC4Contract):
         log("EVENT:create_attempt")
 
         assert buyer.native != seller.native, "buyer and seller must differ"
+        assert buyer.native != Global.zero_address, "buyer may not be zero address"
+        assert seller.native != Global.zero_address, "seller may not be zero address"
+        assert buyer.native != Global.current_application_address, "buyer may not be contract"
+        assert seller.native != Global.current_application_address, "seller may not be contract"
         assert (
             Txn.sender == buyer.native or Txn.sender == seller.native
         ), "only buyer or seller may create"
