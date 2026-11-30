@@ -142,6 +142,10 @@
 
 **وضعیت:** در شاخه `stage-6c2-withdraw-guards`. گارد `activated` و `settled` افزوده شد (R-17) و `dep >= agreed` پیش از تفریق پس از قفل (R-18). پیام پیشین پس از تسویه `withdraw exceeds deposit` بود و به `already settled` تغییر کرد؛ تست `06a` همین تغییر را با توجیه ثبت می‌کند. شرط R-18 با ساختار قرارداد همیشه برقرار است و مستقیم آزموده نمی‌شود؛ مرز مازاد در `test_06c2_withdraw_guards.py` پوشش داده شده است.
 
+### R-21: `close_remainder_to` در پرداخت‌های ورودی
+
+**وضعیت:** در شاخه `stage-6c2-close-remainder`. `activate` و `deposit` پرداختی را که `close_remainder_to` دارد با پیام `payment may not close remainder` رد می‌کنند. تست‌ها در `tests/test_06c2_close_remainder.py`. پس از اجرای مالک، هش و شمار تست ثبت می‌شود.
+
 ### R-07: نوع تراکنش `pay`
 
 **وضعیت:** نیازمند تست. در algopy پارامتر `gtxn.PaymentTransaction` نوع زمان کامپایل است. اگر روتر چک `TypeEnum` تولید نکند، یک `AssetTransferTxn` به آدرس قرارداد با `amount = APP_FUND` از `pay.amount` و `pay.receiver` عبور می‌کند.

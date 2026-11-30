@@ -173,14 +173,16 @@ def min_balance(addr: str) -> int:
     return algod_client().account_info(addr)["min-balance"]
 
 
-def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = None, burn: int = 0) -> None:
+def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = None, burn: int = 0,
+             close_to: str | None = None) -> None:
     """
     مرحله‌ی ۲: پرداخت به حساب قرارداد + فراخوانی activate در یک گروه.
     receiver پیش‌فرض آدرس قرارداد است؛ برای آزمودن مقصد اشتباه می‌توان عوض کرد.
     """
     c = algod_client()
     sp = c.suggested_params()
-    pay = transaction.PaymentTxn(creator.address, sp, receiver or app_address(app_id), amount)
+    pay = transaction.PaymentTxn(creator.address, sp, receiver or app_address(app_id), amount,
+                                 close_remainder_to=close_to)
     call_sp = sp
     if burn > 0:
         # تراکنش داخلی سوختن با کارمزد صفر است؛ فراخواننده کارمزد آن را هم می‌پردازد
@@ -202,7 +204,7 @@ def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = No
 
 
 def deposit(app_id: int, who: Actor, amount: int, receiver: str | None = None,
-            pay_from: Actor | None = None) -> None:
+            pay_from: Actor | None = None, close_to: str | None = None) -> None:
     """
     مرحله‌ی 3a: پرداخت + فراخوانی deposit در یک گروه.
     pay_from: پرداخت‌کننده‌ی دیگر (برای آزمودن این‌که فرستنده‌ی پرداخت باید خود فراخواننده باشد).
@@ -210,7 +212,8 @@ def deposit(app_id: int, who: Actor, amount: int, receiver: str | None = None,
     c = algod_client()
     sp = c.suggested_params()
     payer = pay_from or who
-    pay = transaction.PaymentTxn(payer.address, sp, receiver or app_address(app_id), amount)
+    pay = transaction.PaymentTxn(payer.address, sp, receiver or app_address(app_id), amount,
+                                 close_remainder_to=close_to)
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,

@@ -238,6 +238,7 @@ class Lmarket(ARC4Contract):
         assert Txn.sender == self.creator.value, "only creator may activate"
         assert pay.sender == self.creator.value, "payment sender must be creator"
         assert pay.receiver == Global.current_application_address, "payment must go to the contract"
+        assert pay.close_remainder_to == Global.zero_address, "payment may not close remainder"
         # دو assert جدا تا جمع APP_FUND + burn هرگز سرریز نکند (burn می‌تواند هر مقدار uint64 باشد)
         assert pay.amount >= APP_FUND, "activation payment must equal APP_FUND plus burn"
         assert pay.amount - APP_FUND == self.burn.value, "activation payment must equal APP_FUND plus burn"
@@ -266,6 +267,7 @@ class Lmarket(ARC4Contract):
         ), "only buyer or seller may deposit"
         assert pay.sender == Txn.sender, "deposit payment sender must be the caller"
         assert pay.receiver == Global.current_application_address, "deposit must go to the contract"
+        assert pay.close_remainder_to == Global.zero_address, "payment may not close remainder"
         assert pay.amount > UInt64(0), "deposit must be positive"
 
         if Txn.sender == self.buyer.value:
