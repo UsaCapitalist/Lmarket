@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6c` انجام و سبز هستند (۱۹۵ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6c2` انجام و سبز هستند (۲۰۸ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -85,7 +85,7 @@ lmarket/
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
-| `6c2` | سخت‌سازی بدون تغییر رفتار: R-01 (گارد تسویه) و R-06 (رد آدرس صفر و آدرس قرارداد در `create`). R-17 تا R-25 و R-03/R-04 بعداً | انجام و سبز (۲۰۴ تست؛ هش `6cfb8a9d…f371`) | 11 |
+| `6c2` | سخت‌سازی بدون تغییر رفتار: R-01 (گارد تسویه)، R-06 (آدرس صفر و آدرس قرارداد در `create`)، R-17 و R-18 (گاردهای `withdraw`). R-21 تا R-25 و R-03/R-04 بعداً | انجام و سبز (۲۰۸ تست؛ هش `13fdbc04…351d`) | 11 |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/FACTORY.md`) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
@@ -356,7 +356,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c` are done and green (195 tests). The full stage list is under "Stages" and the continuation report is `docs/PROGRESS.md`. Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c2` are done and green (208 tests). The full stage list is under "Stages" and the continuation report is `docs/PROGRESS.md`. Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -431,7 +431,7 @@ lmarket/
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
-| `6c2` | Hardening without behaviour change: R-01 (settled guard) and R-06 (reject zero and contract addresses in `create`). R-17 to R-25 and R-03/R-04 come later | done, green (204 tests; hash `6cfb8a9d…f371`) | 11 |
+| `6c2` | Hardening without behaviour change: R-01 (settled guard), R-06 (zero and contract addresses in `create`), R-17 and R-18 (`withdraw` guards). R-21 to R-25 and R-03/R-04 come later | done, green (208 tests; hash `13fdbc04…351d`) | 11 |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/FACTORY.md`) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
