@@ -1,11 +1,19 @@
 """
 مرحله‌ی 6c2 (R-21): پرداخت‌های ورودی نباید close_remainder_to داشته باشند.
 اگر پرداخت این فیلد را داشته باشد، کل موجودی فرستنده به آدرس دیگری می‌رود و قرارداد آن را نمی‌بیند.
-activate و deposit باید چنین پرداختی را با پیام ثابت رد کنند و حالت و موجودی‌ها بدون تغییر بمانند.
+
+دو مسیر رد شدن وجود دارد:
+- فعال‌سازی: فرستنده‌ی activate همیشه سازنده است و سازنده یک برنامه ساخته؛ شبکه پیش از اجرای قرارداد
+  بستن حساب را رد می‌کند («cannot close: min balance … created apps»). پس بررسی قرارداد در activate
+  دفاع اضافه است و تست مرزی آن ممکن نیست. تست همین رد شدن شبکه‌ای و ثابت ماندن حالت را می‌سنجد.
+- واریز: فرستنده‌ی deposit حساب بدون برنامه است؛ شبکه بستن را می‌پذیرد و فقط بررسی قرارداد جلویش را
+  می‌گیرد. این همان مسیر R-21 است و با پیام قرارداد رد می‌شود.
 """
+import pytest
+
 import config
 import helpers
-from helpers import ALGO, rejected
+from helpers import ALGO, AlgodHTTPError, rejected
 
 DAY = 86_400
 AGREED = 5 * ALGO
@@ -16,14 +24,16 @@ def pending_app(alice, bob):
     return helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
 
 
-def test_activation_with_close_remainder_is_rejected(alice, bob, mallory):
+def test_activation_with_close_remainder_is_rejected_and_nothing_moves(alice, bob, mallory):
     app = pending_app(alice, bob)
-    before, mal_before, alice_before = helpers.read_state(app), helpers.balance(mallory.address), helpers.balance(alice.address)
-    with rejected(R_CLOSE):
+    before = helpers.read_state(app)
+    mal_before, alice_before = helpers.balance(mallory.address), helpers.balance(alice.address)
+    with pytest.raises(AlgodHTTPError) as exc:
         helpers.activate(app, alice, config.APP_FUND, close_to=mallory.address)
+    assert "cannot close: min balance" in str(exc.value)     # رد شدن شبکه‌ای؛ سازنده برنامه ساخته است
     assert helpers.read_state(app) == before
     assert helpers.balance(mallory.address) == mal_before
-    assert helpers.balance(alice.address) == alice_before     # تراکنش گروه کامل برنگشته است
+    assert helpers.balance(alice.address) == alice_before
 
 
 def test_activation_without_close_remainder_still_works(alice, bob):
@@ -32,13 +42,15 @@ def test_activation_without_close_remainder_still_works(alice, bob):
     assert helpers.read_state(app)["activated"] == 1
 
 
-def test_deposit_with_close_remainder_is_rejected(alice, bob, mallory):
+def test_deposit_with_close_remainder_is_rejected_by_the_contract(alice, bob, mallory):
     app = pending_app(alice, bob)
     helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, AGREED)                          # شاهد: واریز عادی
-    before, mal_before, bob_before = helpers.read_state(app), helpers.balance(mallory.address), helpers.balance(bob.address)
+    payer = helpers.new_actor("payer", funded=40 * ALGO)       # پرداخت‌کننده بودجه‌ی کافی دارد
+    helpers.deposit(app, payer, AGREED)                        # شاهد: واریز عادی
+    before = helpers.read_state(app)
+    mal_before, payer_before = helpers.balance(mallory.address), helpers.balance(payer.address)
     with rejected(R_CLOSE):
-        helpers.deposit(app, bob, AGREED, close_to=mallory.address)
+        helpers.deposit(app, payer, AGREED, close_to=mallory.address)
     assert helpers.read_state(app) == before
     assert helpers.balance(mallory.address) == mal_before
-    assert helpers.balance(bob.address) == bob_before
+    assert helpers.balance(payer.address) == payer_before     # تراکنش گروه کامل برنگشته است
