@@ -108,7 +108,8 @@ def test_withdraw_is_impossible_after_settlement(alice, bob):
     helpers.withdraw(app, bob, 1 * ALGO)                      # شاهد: مازاد پیش از تسویه برداشت‌شدنی است
     settle_by_seller(app, alice, bob, sk_b, sk_s)
     for who in (bob, alice):
-        with rejected(R_EXCEEDS_DEP):
+        # R-17: پیام پیشین «withdraw exceeds deposit» گمراه‌کننده بود؛ گارد تسویه زودتر فعال می‌شود
+        with rejected("already settled"):
             helpers.withdraw(app, who, 1)
     assert app_balance(app) == config.APP_FUND
 

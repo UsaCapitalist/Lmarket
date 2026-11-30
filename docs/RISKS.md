@@ -138,6 +138,10 @@
 
 **وضعیت:** **رفع‌شده** در `stage-6c2-zero-address`. دو بررسی صفر اضافه شد و `tests/test_06c2_zero_address.py` سه تست دارد. بررسی برابری با آدرس قرارداد در تست مستقیم قابل‌آزمون نیست (PROGRESS بخش ۶). پس از اجرای مالک: ۲۰۴ تست سبز، هش `6cfb8a9dfd11c614fe5c26bf33bc622cc664ccda0206bfefa590290cba54f371`.
 
+### R-17 و R-18: گاردهای `withdraw`
+
+**وضعیت:** در شاخه `stage-6c2-withdraw-guards`. گارد `activated` و `settled` افزوده شد (R-17) و `dep >= agreed` پیش از تفریق پس از قفل (R-18). پیام پیشین پس از تسویه `withdraw exceeds deposit` بود و به `already settled` تغییر کرد؛ تست `06a` همین تغییر را با توجیه ثبت می‌کند. شرط R-18 با ساختار قرارداد همیشه برقرار است و مستقیم آزموده نمی‌شود؛ مرز مازاد در `test_06c2_withdraw_guards.py` پوشش داده شده است.
+
 ### R-07: نوع تراکنش `pay`
 
 **وضعیت:** نیازمند تست. در algopy پارامتر `gtxn.PaymentTransaction` نوع زمان کامپایل است. اگر روتر چک `TypeEnum` تولید نکند، یک `AssetTransferTxn` به آدرس قرارداد با `amount = APP_FUND` از `pay.amount` و `pay.receiver` عبور می‌کند.

@@ -303,6 +303,8 @@ class Lmarket(ARC4Contract):
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may withdraw"
         assert amount.native > UInt64(0), "withdraw must be positive"
+        assert self.activated.value == UInt64(1), "contract not activated"
+        assert self.settled.value == UInt64(0), "already settled"
 
         if Txn.sender == self.buyer.value:
             dep = self.buyer_dep.value
@@ -311,6 +313,7 @@ class Lmarket(ARC4Contract):
         assert amount.native <= dep, "withdraw exceeds deposit"
         # پس از قفل، فقط مازاد بر agreed آزاد است (dep >= agreed از لحظه‌ی قفل همیشه برقرار است)
         if self.locked.value == UInt64(1):
+            assert dep >= self.agreed.value, "deposit below agreed"
             assert amount.native <= dep - self.agreed.value, "withdraw exceeds free balance"
 
         # ابتدا حالت به‌روز می‌شود، سپس پول فرستاده می‌شود
