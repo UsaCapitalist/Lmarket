@@ -346,6 +346,7 @@ class Lmarket(ARC4Contract):
         log("EVENT:mark_paid_attempt")
 
         assert Txn.sender == self.buyer.value, "only buyer may mark paid"
+        assert self.settled.value == UInt64(0), "already settled"
         assert self.locked.value == UInt64(1), "mark paid requires lock"
         assert self.paid.value == UInt64(0), "already marked paid"
 
@@ -364,6 +365,7 @@ class Lmarket(ARC4Contract):
         log("EVENT:mark_shipped_attempt")
 
         assert Txn.sender == self.seller.value, "only seller may mark shipped"
+        assert self.settled.value == UInt64(0), "already settled"
         assert self.locked.value == UInt64(1), "mark shipped requires lock"
         assert self.shipped.value == UInt64(0), "already marked shipped"
 
@@ -381,6 +383,7 @@ class Lmarket(ARC4Contract):
         log("EVENT:register_key_attempt")
 
         assert self.activated.value == UInt64(1), "contract not activated"
+        assert self.settled.value == UInt64(0), "already settled"
         assert (
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may register key"
@@ -405,6 +408,7 @@ class Lmarket(ARC4Contract):
         """
         log("EVENT:rotate_key_attempt")
 
+        assert self.settled.value == UInt64(0), "already settled"
         assert (
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may rotate key"
