@@ -182,11 +182,14 @@ def test_order_is_free_relative_to_declarations_and_funds_move_only_on_second_co
     with rejected("withdraw exceeds free balance"):
         helpers.withdraw(app, alice, 1)
     helpers.mark_paid(app, bob)                                   # اعلام‌ها پس از کد اول هم کار می‌کنند
+    helpers.mark_shipped(app, alice)                              # ارسال پیش از تسویه ثبت می‌شود
     helpers.submit_code(app, alice, 2, sign(sk_b, message_for(app, 2)))       # کد دوم: تسویه
-    helpers.mark_shipped(app, alice)                              # و پس از تسویه هم (فقط اعلام است)
     s = helpers.read_state(app)
     assert s["seller_code_at"] > 0 and s["buyer_code_at"] > 0 and s["paid"] == 1 and s["shipped"] == 1
     assert s["settled"] == 1 and helpers.balance(addr) == config.APP_FUND     # وثیقه‌ها برگشت (جزئیات در 6a)
+    with rejected("already settled"):
+        helpers.mark_shipped(app, alice)                          # پس از تسویه رد می‌شود (R-01)
+    assert helpers.read_state(app) == s
 
 
 def test_submit_code_changes_no_other_state(alice, bob):
@@ -208,6 +211,8 @@ def test_signer_key_is_frozen_only_after_its_own_code_is_recorded(alice, bob):
     sk_b2, pk_b2 = keypair()
     helpers.rotate_key(app, bob, pk_b2)                           # کلید خریدار هنوز قفل نیست
     helpers.submit_code(app, alice, 2, sign(sk_b2, message_for(app, 2)))
-    with rejected(R_FROZEN):
-        helpers.rotate_key(app, bob, keypair()[1])                # حالا کلید خریدار هم قفل شد
+    with rejected("already settled"):
+        # کد دوم همان لحظه تسویه می‌کند، پس قفل کلید خریدار جدا از تسویه قابل مشاهده نیست؛
+        # رد شدن با «already settled» (R-01) است، نه «key frozen after code».
+        helpers.rotate_key(app, bob, keypair()[1])
     assert helpers.read_state(app)["buyer_key_n"] == 1
