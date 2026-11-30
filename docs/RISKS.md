@@ -134,6 +134,10 @@
 
 **تست:** `test_08x_hash.py`: هش ثبت‌شده = هش بایت‌کد کامپایل‌شده‌ی همان منبع.
 
+### R-06: آدرس صفر و آدرس قرارداد در `create`
+
+**وضعیت:** **رفع‌شده** در `stage-6c2-zero-address`. دو بررسی صفر اضافه شد و `tests/test_06c2_zero_address.py` سه تست دارد. بررسی برابری با آدرس قرارداد در تست مستقیم قابل‌آزمون نیست (PROGRESS بخش ۶). پس از اجرای مالک: ۲۰۴ تست سبز، هش `6cfb8a9dfd11c614fe5c26bf33bc622cc664ccda0206bfefa590290cba54f371`.
+
 ### R-07: نوع تراکنش `pay`
 
 **وضعیت:** نیازمند تست. در algopy پارامتر `gtxn.PaymentTransaction` نوع زمان کامپایل است. اگر روتر چک `TypeEnum` تولید نکند، یک `AssetTransferTxn` به آدرس قرارداد با `amount = APP_FUND` از `pay.amount` و `pay.receiver` عبور می‌کند.
