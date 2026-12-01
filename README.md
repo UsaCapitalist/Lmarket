@@ -58,7 +58,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۱۵ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21 از `6c2`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL در آن اجرا: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
+**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۱۷ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21 از `6c2`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL در آن اجرا: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -85,7 +85,7 @@ lmarket/
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
-| `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24 انجام؛ R-25، R-07 (تست)، R-03/R-04 باقی | در حال انجام (۲۱۲ تست سبز؛ هش `2aaae277…1a20`) | 17 |
+| `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25 انجام؛ R-07 (تست)، R-03/R-04 باقی | در حال انجام (۲۱۲ تست سبز؛ هش `2aaae277…1a20`) | 17 |
 | `6c3` | قدم برگشت کنترل‌شده: schema در `create` (N-01)، R-08، R-20، R-22، R-26 | برنامه‌ریزی‌شده |  |
 | `6c4` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)، R-19 | برنامه‌ریزی‌شده |  |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
@@ -414,7 +414,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all 215 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21 of `6c2`) are green; run with `pytest -q`. Approval TEAL text sha256 in that run: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
+**Last verified state:** on Windows with AlgoKit localnet, all 217 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21 of `6c2`) are green; run with `pytest -q`. Approval TEAL text sha256 in that run: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -441,7 +441,7 @@ lmarket/
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
-| `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21 done; R-25, R-07 (test), R-03/R-04 remain | in progress (215 tests green; hash `2aaae277…1a20`) | 17 |
+| `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25 done; R-07 (test), R-03/R-04 remain | in progress (217 tests green; hash `2aaae277…1a20`) | 17 |
 | `6c3` | Controlled step back: `create` schema (N-01), R-08, R-20, R-22, R-26 | planned |  |
 | `6c4` | Controlled step back: lock only with both keys registered (R-02/N-02), R-19 | planned |  |
 | `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
