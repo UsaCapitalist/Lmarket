@@ -42,15 +42,15 @@ def test_activation_without_close_remainder_still_works(alice, bob):
     assert helpers.read_state(app)["activated"] == 1
 
 
-def test_deposit_with_close_remainder_is_rejected_by_the_contract(alice, bob, mallory):
-    app = pending_app(alice, bob)
+def test_deposit_with_close_remainder_is_rejected_by_the_contract(alice, mallory):
+    buyer = helpers.new_actor("buyer40", funded=40 * ALGO)     # خریدار بودجه‌ی دو واریز را دارد
+    app = helpers.deploy(alice, buyer.address, alice.address, AGREED, 7 * DAY)
     helpers.activate(app, alice, config.APP_FUND)
-    payer = helpers.new_actor("payer", funded=40 * ALGO)       # پرداخت‌کننده بودجه‌ی کافی دارد
-    helpers.deposit(app, payer, AGREED)                        # شاهد: واریز عادی
+    helpers.deposit(app, buyer, AGREED)                        # شاهد: واریز عادی خریدار
     before = helpers.read_state(app)
-    mal_before, payer_before = helpers.balance(mallory.address), helpers.balance(payer.address)
+    mal_before, buyer_before = helpers.balance(mallory.address), helpers.balance(buyer.address)
     with rejected(R_CLOSE):
-        helpers.deposit(app, payer, AGREED, close_to=mallory.address)
+        helpers.deposit(app, buyer, AGREED, close_to=mallory.address)
     assert helpers.read_state(app) == before
     assert helpers.balance(mallory.address) == mal_before
-    assert helpers.balance(payer.address) == payer_before     # تراکنش گروه کامل برنگشته است
+    assert helpers.balance(buyer.address) == buyer_before     # گروه کامل برنگشته است و هیچ پولی نرفته
