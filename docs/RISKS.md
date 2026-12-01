@@ -159,7 +159,7 @@
 
 ### R-21: `close_remainder_to` در پرداخت‌های ورودی
 
-**وضعیت:** در شاخه `stage-6c2-close-remainder`. `activate` و `deposit` پرداختی را که `close_remainder_to` دارد با پیام `payment may not close remainder` رد می‌کنند. تست‌ها در `tests/test_06c2_close_remainder.py`. **یافته:** در `activate` شبکه پیش از قرارداد بستن حساب سازنده را رد می‌کند، پس بررسی آنجا دفاعی است؛ مسیر اصلی `deposit` است. پس از لاگ سبز مالک، هش و شمار تست ثبت می‌شود.
+**وضعیت:** در شاخه `stage-6c2-close-remainder`. `activate` و `deposit` پرداختی را که `close_remainder_to` دارد با پیام `payment may not close remainder` رد می‌کنند. تست‌ها در `tests/test_06c2_close_remainder.py`. **یافته:** در `activate` شبکه پیش از قرارداد بستن حساب سازنده را رد می‌کند، پس بررسی آنجا دفاعی است؛ مسیر اصلی `deposit` است. در `deposit` هم آزمودنِ گارد فقط وقتی ممکن است که کارمزد گروه را شخص دیگری بدهد؛ وگرنه شبکه با `overspend` پیش از قرارداد رد می‌کند (جزئیات: PROGRESS بخش ۴ و ۷). پس از لاگ سبز مالک، هش و شمار تست ثبت می‌شود.
 
 ### R-07: نوع تراکنش `pay`
 

@@ -204,22 +204,38 @@ def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = No
 
 
 def deposit(app_id: int, who: Actor, amount: int, receiver: str | None = None,
-            pay_from: Actor | None = None, close_to: str | None = None) -> None:
+            pay_from: Actor | None = None, close_to: str | None = None,
+            fee_payer: Actor | None = None) -> None:
     """
     مرحله‌ی 3a: پرداخت + فراخوانی deposit در یک گروه.
     pay_from: پرداخت‌کننده‌ی دیگر (برای آزمودن این‌که فرستنده‌ی پرداخت باید خود فراخواننده باشد).
+    fee_payer: کارمزد هر سه تراکنش را شخص دیگری می‌دهد (تراکنش صفر-مقداری پیش از پرداخت، با کارمزد سه برابر؛
+        پرداخت و فراخوانی کارمزد صفر دارند). لازم برای آزمودن close_remainder_to: پرداخت با این فیلد حساب
+        فرستنده را خالی می‌کند و بدون این، کارمزد فراخوانیِ بعدی از همان حساب «overspend» می‌دهد و شبکه
+        پیش از اجرای قرارداد رد می‌کند (R-21؛ بخش ۳ PROGRESS).
     """
     c = algod_client()
     sp = c.suggested_params()
     payer = pay_from or who
-    pay = transaction.PaymentTxn(payer.address, sp, receiver or app_address(app_id), amount,
-                                 close_remainder_to=close_to)
+    pay_sp = call_sp = sp
     atc = AtomicTransactionComposer()
+    if fee_payer is not None:
+        pooled = copy.copy(sp)
+        pooled.flat_fee = True
+        pooled.fee = 3 * sp.min_fee
+        free = copy.copy(sp)
+        free.flat_fee = True
+        free.fee = 0
+        pay_sp = call_sp = free
+        fee_tx = transaction.PaymentTxn(fee_payer.address, pooled, fee_payer.address, 0)
+        atc.add_transaction(TransactionWithSigner(fee_tx, fee_payer.signer))
+    pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(app_id), amount,
+                                 close_remainder_to=close_to)
     atc.add_method_call(
         app_id=app_id,
         method=abi.Method.from_signature("deposit(pay)void"),
         sender=who.address,
-        sp=sp,
+        sp=call_sp,
         signer=who.signer,
         method_args=[TransactionWithSigner(pay, payer.signer)],
     )
