@@ -22,8 +22,9 @@ def _run_rejected(actual_reason: str, expected: str):
 
 
 def test_longer_actual_message_is_not_accepted():
-    # قرمز تا وقتی rejected() زیررشته را می‌پذیرد.
-    with pytest.raises(pytest.fail.Exception):
+    # قرمز تا وقتی rejected() زیررشته را می‌پذیرد (آن‌وقت هیچ استثنایی نمی‌دهد: DID NOT RAISE).
+    # با برابری کامل، rejected() یک AssertionError با پیام «wrong reason» می‌دهد.
+    with pytest.raises(AssertionError, match="rejected for the wrong reason"):
         _run_rejected("agreed below minimum extra", "agreed below minimum")
 
 
