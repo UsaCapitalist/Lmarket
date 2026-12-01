@@ -7,8 +7,9 @@
 دو نکته درباره‌ی این تست:
 - روی ASA لازم است گیرنده opt-in کرده باشد؛ پس تراکنش `axfer` اینجا opt-in خودِ فراخواننده است
   (مقدار صفر، گیرنده = فرستنده). آنچه آزموده می‌شود «نوع تراکنش در جایگاه پرداخت» است، نه ارسال دارایی به قرارداد.
-- پیام رد، بسته به اینکه کامپایلر چک نوع را بسازد یا چک گیرنده زودتر برسد، یکی از دو پیام زیر است.
-  هر دو رد شدنِ درست‌اند؛ هر پیام دیگری یا `None` تست را می‌شکند و پیام واقعی در خروجی چاپ می‌شود.
+- پیام رد `transaction type is pay` است: روتر تولیدشده‌ی puyapy نوع تراکنش را خودش چک می‌کند؛ پس
+  `assert pay.type_enum == ...` در قرارداد لازم نیست (R-07 بدون تغییر قرارداد بسته شد). هر پیام دیگری یا
+  `None` تست را می‌شکند و پیام واقعی در خروجی چاپ می‌شود.
 """
 import helpers
 from algosdk import abi, transaction
@@ -19,9 +20,8 @@ import config
 
 DAY = 86_400
 
-# پیام چک نوع (puyapy) یا پیام چک گیرنده در قرارداد
-ACCEPTED_REASONS = ("transaction type is pay", "payment must go to the contract",
-                    "deposit must go to the contract")
+# پیام چک نوعِ تولیدشده توسط puyapy (مشاهده‌شده روی localnet مالک، ۲۰۲۶-۱۲-۰۱)
+ACCEPTED_REASONS = ("transaction type is pay",)
 
 
 def _make_asset(creator) -> int:
