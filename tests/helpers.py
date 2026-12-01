@@ -470,7 +470,7 @@ def rejected(expected_reason: str):
         yield
     except AlgodHTTPError as e:
         reason = failure_reason(e)
-        assert reason is not None and expected_reason in reason, (
+        assert reason is not None and reason == expected_reason, (
             f"rejected for the wrong reason: got {reason!r}, expected {expected_reason!r}; raw error: {e}")
         log.debug("rejected as expected: %s", reason)
     else:

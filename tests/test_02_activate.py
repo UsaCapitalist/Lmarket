@@ -12,7 +12,7 @@ R_ALREADY = "already activated"
 R_CREATOR = "only creator may activate"
 R_SENDER = "payment sender must be creator"
 R_RECEIVER = "payment must go to the contract"
-R_AMOUNT = "activation payment must equal APP_FUND"
+R_AMOUNT = "activation payment must equal APP_FUND plus burn"
 
 
 def fresh_app(alice, bob):

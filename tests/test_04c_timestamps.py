@@ -12,7 +12,7 @@ from helpers import ALGO, rejected
 DAY = 86_400
 AGREED = 5 * ALGO
 
-R_ACT_AMOUNT = "activation payment must equal APP_FUND"
+R_ACT_AMOUNT = "activation payment must equal APP_FUND plus burn"
 R_BUYER = "only buyer may mark paid"
 R_SELLER = "only seller may mark shipped"
 
