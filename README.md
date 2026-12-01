@@ -10,12 +10,12 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6c2` انجام و سبز هستند (۲۰۸ تست). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار در `docs/PROGRESS.md` است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6c` انجام و سبز هستند و `6c2` (سخت‌سازی بر اساس `docs/RISKS.md`) در حال انجام است (۲۰۸ تست سبز). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار و پلن در `docs/PROGRESS.md` است (منبع حقیقت وضعیت؛ جدول این فایل نسخه‌ی خلاصه است). هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
 - قرارداد هوشمند نیرویی فیزیکی ندارد. امنیت از **انگیزه‌ی اقتصادی** می‌آید: اگر طرفی کار خود را نکند، وثیقه‌ی خودش قفل می‌ماند.
-- قرارداد ارزش کالا، قیمت یا عادلانه بودن معامله را نمی‌سنجد. مبلغ وثیقه را دو طرف تعیین می‌کنند.
+- قرارداد ارزش کالا، قیمت یا عادلانه بودن معامله را نمی‌سنجد. مبلغ توافقی را سازنده تعیین می‌کند و طرف مقابل با واریز همان مبلغ آن را می‌پذیرد.
 - هیچ‌کس با ادعای تنهای خود وثیقه‌ی طرف مقابل را برنمی‌دارد. قرارداد مقصر را تشخیص نمی‌دهد.
 - **مدیر، به‌روزرسانی و کلید ناشر وجود ندارد.** برنامه‌ی قرارداد پس از انتشار تغییرناپذیر است. هر کسی می‌تواند با خواندن برنامه‌ی تأییدشده روی زنجیره، درستیِ آن را بررسی کند.
 
@@ -47,8 +47,8 @@ lmarket/
 ├── contracts/lmarket.py   # قرارداد PuyaPy (مرحله‌به‌مرحله؛ هنوز نهایی نیست)
 ├── scripts/build.py       # کامپایل با puyapy و چاپ هش TEAL
 ├── tests/                 # test_<شناسه>_….py، helpers.py، signing_message.py (روی localnet)
-├── docs/PROGRESS.md       # گزارش ادامه‌ی کار و تصمیم‌های باز
-├── docs/FACTORY.md        # طرح کارخانه و رجیستری (6d تا 6h، 7e): رابط‌ها، ریسک‌ها، راهنمای کار موازی
+├── docs/PROGRESS.md       # مرجع وضعیت و پلن: گذشته، الان، مرحله‌ی بعد، روال کار، طرح کارخانه
+├── docs/RISKS.md          # یافته‌های بررسی‌های مستقل و وضعیت رفع (برای تقویت تست‌ها)
 ├── index.html             # رابط نمایشی؛ هنوز به زنجیره وصل نیست (مرحله‌ی 9)
 ├── build/                 # خروجی puyapy؛ در git نیست
 └── legacy/simulator/      # شبیه‌ساز قدیمی پایتون (فقط آرشیو)
@@ -58,7 +58,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی تست‌های مرحله‌های `0` تا `6c` سبز هستند (۱۹۵ تست؛ اجرا با `pytest -q`). هش TEAL تأییدی در آن اجرا: `568f6c5d8dff7a43c1a742bd9eeda9d4e51ade2108074a262609b4e3de056d95`.
+**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۰۸ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18 از `6c2`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL در آن اجرا: `13fdbc04ef826e9b93b91744a699256c25cb493b767480c2d641cca43bfb351d`.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -85,8 +85,11 @@ lmarket/
 | `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
-| `6c2` | سخت‌سازی بدون تغییر رفتار: R-01 (گارد تسویه)، R-06 (آدرس صفر و آدرس قرارداد در `create`)، R-17 و R-18 (گاردهای `withdraw`). R-21 تا R-25 و R-03/R-04 بعداً | انجام و سبز (۲۰۸ تست؛ هش `13fdbc04…351d`) | 11 |
-| `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/FACTORY.md`) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
+| `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18 انجام؛ R-21 در شاخه (ادغام‌نشده)؛ R-24، R-25، R-07 (تست)، R-03/R-04 باقی | در حال انجام (۲۰۸ تست سبز؛ هش `13fdbc04…351d`) | 13 |
+| `6c3` | قدم برگشت کنترل‌شده: schema در `create` (N-01)، R-08، R-20، R-22، R-26 | برنامه‌ریزی‌شده |  |
+| `6c4` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)، R-19 | برنامه‌ریزی‌شده |  |
+| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
+| `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده |  |
@@ -96,21 +99,26 @@ lmarket/
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده |  |
 | `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | برنامه‌ریزی‌شده |  |
 | `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | برنامه‌ریزی‌شده |  |
+| `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | برنامه‌ریزی‌شده |  |
+| `7g` | تست خصمانه: رفتار پس از تسویه | برنامه‌ریزی‌شده |  |
 | `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده |  |
 | `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده |  |
 | `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده |  |
+| `8d` | بازتولید: ضمیمه‌ی TEAL و بایت‌کد هر ریلیز، تست هش بایت‌کد (R-13، R-03) | برنامه‌ریزی‌شده |  |
 | `9a` | رابط: خواندن وضعیت از زنجیره و تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی» | برنامه‌ریزی‌شده |  |
 | `9b` | رابط: کلیدها و امضا (ساخت پیام جاوااسکریپت = بردار تست 5b) | برنامه‌ریزی‌شده |  |
 | `9c` | رابط: تراکنش‌ها (ساخت، فعال‌سازی، واریز، برداشت، اعلام‌ها، کدها، تسویه) | برنامه‌ریزی‌شده |  |
 | `9d` | رابط: هشدارها و تأیید سه‌بار، گزارش قابل‌صدور از زنجیره و حافظه‌ی محلی | برنامه‌ریزی‌شده |  |
+| `9f` | رابط: سخت‌سازی CSP و بازنشانی کلید ناشر (R-27، R-30) | برنامه‌ریزی‌شده |  |
 | `10a` | راهنمای TestNet برای فروشنده (هر دو حالت: ثبت‌کننده و پذیرنده)، فارسی کامل | برنامه‌ریزی‌شده |  |
 | `10b` | راهنمای TestNet برای خریدار (هر دو حالت)، فارسی کامل | برنامه‌ریزی‌شده |  |
 | `11a` | ابزار خواندن اعتبار: اول از box رجیستری، سپس از log (indexer)؛ تطبیق کارخانه‌ی رسمی، معیارها | برنامه‌ریزی‌شده |  |
 | `11b` | رجیستری box (تصمیم گرفته شد: ادغام در `6g` و `6h`) | ادغام‌شده |  |
+| `12a` | CI و پاک‌سازی مخزن (R-14، R-23) | برنامه‌ریزی‌شده |  |
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر بعدی (تصمیم ۲۰۲۶-۱۱-۲۹):** `6c` سپس کارخانه و رجیستری `6d` تا `6h` (طرح، رابط‌ها، ریسک‌ها و راهنمای کار موازی: `docs/FACTORY.md`)، سپس `7` و `8`. این طرح فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر بعدی:** پایان `6c2`، سپس `6c3` تا `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -129,10 +137,12 @@ lmarket/
 - هر تست رد‌شدن دو چیز را ثابت می‌کند: رد شد، و به همان پیام assert مورد انتظار رد شد (`helpers.rejected`). هر رد‌شدن یک «شاهد موفق» با ورودی درست هم دارد.
 - پیام‌های assert قرارداد انگلیسی‌اند و باید در TEAL به‌صورت کامنت بمانند (تست `test_teal_keeps_assert_messages`).
 - بعد از هر تغییر قرارداد: `python scripts/build.py` و سپس `pytest`. هش جدید را ثبت کنید.
+- روال کامل هر مرحله و رفع باگ بر پایه‌ی تست (تست قرمز، اصلاح، تست سبز با لاگ مالک): `docs/PROGRESS.md` بخش ۲.
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- پس از 4c، حافظه‌ی سراسری ۱۳ uint و ۳ بایت دارد (قبل از آن ۹ uint). پس از 5a2: ۱۷ uint و ۵ بایت؛ پس از 5f: ۱۹ uint و ۶ بایت؛ پس از 5g: ۲۰ uint. `config.py` اکنون `GLOBAL_UINTS = 21` و `GLOBAL_BYTES = 6` دارد (یک اسلات uint حاشیه). هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ در 8a با عدد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی از 5f بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۱۱۵ بایت) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- حافظه‌ی سراسری اکنون **۳۰ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای حاشیه `GLOBAL_UINTS = 31` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابقی که با افزودن فیلد قرمز شود هنوز نیست (R-24 در `6c2`)، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- یافته‌های بررسی‌های مستقل و وضعیت رفع آن‌ها: `docs/RISKS.md`. آیتم‌های برچسب «قبل از 6d» پیش از ساخت کارخانه بسته می‌شوند.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
 - این مخزن حسابرسی امنیتی نشده است. استفاده روی mainnet بدون حسابرسی مستقل ممنوع است.
@@ -356,12 +366,12 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c2` are done and green (208 tests). The full stage list is under "Stages" and the continuation report is `docs/PROGRESS.md`. Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c` are done and green, and `6c2` (hardening from `docs/RISKS.md`) is in progress (208 tests green). The full stage list is under "Stages" and the continuation report and plan is `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
 - A smart contract has no physical power, so security comes from **economic incentives**. If a party does not fulfil its side, its own collateral stays locked.
-- The contract does not judge the value, price, or fairness of a deal. The two parties set the collateral.
+- The contract does not judge the value, price, or fairness of a deal. The creator sets the agreed amount and the counterparty accepts it by depositing the same amount.
 - No one can claim the other's collateral on their own word. The contract does not assign blame.
 - **No admin, no upgrade path, no publisher key.** The approved program is immutable after deployment, and anyone can check its hash on-chain.
 
@@ -393,8 +403,8 @@ lmarket/
 ├── contracts/lmarket.py   # PuyaPy contract (built stage by stage; not final)
 ├── scripts/build.py       # compile with puyapy and print the TEAL hash
 ├── tests/                 # test_<id>_….py, helpers.py, signing_message.py (on localnet)
-├── docs/PROGRESS.md       # continuation report and open decisions
-├── docs/FACTORY.md        # factory and registry design (6d-6h, 7e): interfaces, risks, parallel-work guide
+├── docs/PROGRESS.md       # source of truth: past, present, next stage, workflow, factory design
+├── docs/RISKS.md          # independent-review findings and fix status (to strengthen the tests)
 ├── index.html             # demo UI; not yet connected to the chain (stage 9)
 ├── build/                 # puyapy output; not committed
 └── legacy/simulator/      # archived Python simulator
@@ -404,7 +414,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all tests of stages `0` to `6c` are green (195 tests; run with `pytest -q`). Approval TEAL sha256 in that run: `568f6c5d8dff7a43c1a742bd9eeda9d4e51ade2108074a262609b4e3de056d95`.
+**Last verified state:** on Windows with AlgoKit localnet, all 208 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18 of `6c2`) are green; run with `pytest -q`. Approval TEAL text sha256 in that run: `13fdbc04ef826e9b93b91744a699256c25cb493b767480c2d641cca43bfb351d`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -431,8 +441,11 @@ lmarket/
 | `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
-| `6c2` | Hardening without behaviour change: R-01 (settled guard), R-06 (zero and contract addresses in `create`), R-17 and R-18 (`withdraw` guards). R-21 to R-25 and R-03/R-04 come later | done, green (208 tests; hash `13fdbc04…351d`) | 11 |
-| `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/FACTORY.md`) | planned (design approved) |  |
+| `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18 done; R-21 on a branch (not merged); R-24, R-25, R-07 (test), R-03/R-04 remain | in progress (208 tests green; hash `13fdbc04…351d`) | 13 |
+| `6c3` | Controlled step back: `create` schema (N-01), R-08, R-20, R-22, R-26 | planned |  |
+| `6c4` | Controlled step back: lock only with both keys registered (R-02/N-02), R-19 | planned |  |
+| `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
+| `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned |  |
@@ -442,21 +455,26 @@ lmarket/
 | `7c` | Adversarial: two transactions racing in one block (group) | planned |  |
 | `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | planned |  |
 | `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | planned |  |
+| `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | planned |  |
+| `7g` | Adversarial: behaviour after settlement | planned |  |
 | `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned |  |
 | `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned |  |
 | `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned |  |
+| `8d` | Reproducibility: TEAL and bytecode attached to each release, bytecode-hash test (R-13, R-03) | planned |  |
 | `9a` | UI: read state from chain and check "app creator = official factory" | planned |  |
 | `9b` | UI: keys and signing (JavaScript message = 5b test vector) | planned |  |
 | `9c` | UI: transactions (create, activate, deposit, withdraw, declarations, codes, settle) | planned |  |
 | `9d` | UI: warnings with 3 confirmations, exportable log from chain and local cache | planned |  |
+| `9f` | UI: CSP hardening and publisher-key rotation (R-27, R-30) | planned |  |
 | `10a` | TestNet guide for the seller (both cases: registering and accepting), full Persian | planned |  |
 | `10b` | TestNet guide for the buyer (both cases), full Persian | planned |  |
 | `11a` | Reputation reader: registry box first, then log (indexer); official-factory check, metrics | planned |  |
 | `11b` | Box registry (decided: merged into `6g` and `6h`) | merged |  |
+| `12a` | CI and repository clean-up (R-14, R-23) | planned |  |
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Next path (decision 2026-11-29):** `6c`, then factory and registry `6d`–`6h` (design, interfaces, risks and parallel-work guide: `docs/FACTORY.md`), then `7` and `8`. The design exists on paper only; nothing of it is built yet.
+**Next path:** finish `6c2`, then `6c3`–`6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
@@ -475,10 +493,12 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - Each rejection test proves two things: it was rejected, and for the expected assert message (`helpers.rejected`). Each rejection also has a passing "witness" with valid input.
 - Contract assert messages are English and must survive in the TEAL as comments (`test_teal_keeps_assert_messages`).
 - After every contract change: `python scripts/build.py`, then `pytest`. Record the new hash.
+- Full per-stage workflow and test-first bug fixing (red test, fix, green test with the owner's log): `docs/PROGRESS.md` section 2.
 
 ### Known issues and open work
 
-- After 4c the global state holds 13 uints and 3 byte slices (9 uints before). After 5a2: 17 uints and 5 byte slices; after 5f: 19 uints and 6 byte slices; after 5g: 20 uints. `config.py` now has `GLOBAL_UINTS = 21` and `GLOBAL_BYTES = 6` (one spare uint slot). Every stage that adds fields must raise these numbers (if too small, contract creation fails); stage 8a replaces them with exact values, because every extra slot raises the creator's minimum balance. From 5f the approval program exceeds one 2048-byte page (2115 bytes), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state now has **30 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 31` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). A test that goes red when a field is added does not exist yet (R-24 in `6c2`), and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
 - This repository has not been security audited. Do not use it on mainnet without an independent audit.
