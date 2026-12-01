@@ -160,6 +160,12 @@
 
 **وضعیت:** **رفع‌شده** و ادغام‌شده (۲۱۲ تست سبز، هش `2aaae277…1a20`). `activate` و `deposit` پرداختی را که `close_remainder_to` دارد با پیام `payment may not close remainder` رد می‌کنند. تست‌ها در `tests/test_06c2_close_remainder.py`. **یافته:** در `activate` شبکه پیش از قرارداد بستن حساب سازنده را رد می‌کند، پس بررسی آنجا دفاعی است؛ مسیر اصلی `deposit` است. در `deposit` هم آزمودنِ گارد فقط وقتی ممکن است که کارمزد گروه را شخص دیگری بدهد؛ وگرنه شبکه با `overspend` پیش از قرارداد رد می‌کند (جزئیات: PROGRESS بخش ۴ و ۷). 
 
+### R-24: تطابق `GLOBAL_UINTS/BYTES` با قرارداد
+
+**وضعیت:** **رفع‌شده** و ادغام‌شده (۲۱۵ تست سبز، هش `2aaae277…1a20` بدون تغییر). تست `tests/test_06c2_global_schema.py` شمار فیلدها را از `contracts/lmarket.py` می‌شمارد و `config.py` را با یک اسلات حاشیه مقایسه می‌کند. قرارداد تغییر نکرد.
+
+---
+
 ### R-07: نوع تراکنش `pay`
 
 **وضعیت:** نیازمند تست. در algopy پارامتر `gtxn.PaymentTransaction` نوع زمان کامپایل است. اگر روتر چک `TypeEnum` تولید نکند، یک `AssetTransferTxn` به آدرس قرارداد با `amount = APP_FUND` از `pay.amount` و `pay.receiver` عبور می‌کند.
