@@ -1,0 +1,43 @@
+# ساخت و بازتولید (BUILD)
+
+این سند نسخه‌های دقیقی را ثبت می‌کند که هش‌های ثبت‌شده در `docs/PROGRESS.md` و `README.md` با آن‌ها ساخته شده‌اند (R-03، R-04).
+
+## ابزارهای قفل‌شده
+
+| ابزار | نسخه | منبع |
+|---|---|---|
+| Python | 3.12.10 | `python --version` (ویندوز) |
+| puyapy | 5.10.1 | `constraints.txt` |
+| algorand-python | 4.0.0 | `constraints.txt` |
+| py-algorand-sdk | 2.12.0 | `constraints.txt` |
+| pytest | 9.2.0 | `constraints.txt` |
+| algokit (CLI) | 2.10.2 | `algokit --version` |
+| algod | 5.1.1 (build 1, commit `0cb826e3`) | `GET http://localhost:4001/versions` |
+| شبکه | `dockernet-v1` (AlgoKit localnet) | `genesis_id` در همان پاسخ |
+
+## نصب
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -c constraints.txt -r requirements.txt
+```
+
+## ساخت و هش
+
+```powershell
+python scripts/build.py
+```
+
+خط `approval TEAL sha256` هش **متن** TEAL است. هش بایت‌کد مونتاژشده در مرحله‌ی R-03 به این سند اضافه می‌شود.
+
+## هش‌های ثبت‌شده
+
+| آیتم | مقدار | نسخه‌ها |
+|---|---|---|
+| approval TEAL (متن) sha256 | `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20` | همه‌ی جدول بالا |
+
+## محدودیت‌ها
+
+- `constraints.txt` فقط بسته‌های مستقیم را پین می‌کند. وابستگی‌های غیرمستقیم (`pip freeze`) هنوز ثبت نشده‌اند.
+- نسخه‌ی algod مربوط به AlgoKit localnet روی ویندوز است؛ روی سیستم‌های دیگر ممکن است هش متن TEAL یکسان بماند، ولی هش بایت‌کد (R-03) به نسخه‌ی algod وابسته است.
