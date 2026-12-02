@@ -19,8 +19,10 @@ DAY = 86_400
 
 def test_create_rejects_short_byte_schema(alice, bob, monkeypatch):
     monkeypatch.setattr(config, "GLOBAL_BYTES", config.GLOBAL_BYTES - 1)
-    with pytest.raises(AlgodHTTPError):
+    with pytest.raises(AlgodHTTPError) as exc:
         helpers.deploy(alice, bob.address, alice.address, 5 * ALGO, 7 * DAY)
+    # پیام واقعی رد شدن را ثبت می‌کنیم؛ پس از دیدن آن، در assert زیر پین می‌شود
+    print(f"N-01 rejection message: {exc.value}")
 
 
 def test_create_accepts_full_schema(alice, bob):
