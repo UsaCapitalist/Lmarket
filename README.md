@@ -421,7 +421,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all 226 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`) are green; run with `pytest -q`. Approval TEAL text sha256 in that run: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
+**Last verified state:** on Windows with AlgoKit localnet, all 226 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01 of `6c3`, R-08 of `6c4`) are green; run with `pytest -q`. Approval TEAL text sha256 in that run: `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
