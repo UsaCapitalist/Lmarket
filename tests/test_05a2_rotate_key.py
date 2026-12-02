@@ -23,8 +23,8 @@ def new_key() -> bytes:
     return encoding.decode_address(addr)
 
 
-def as_state(key: bytes) -> str:
-    return encoding.encode_address(key)
+def as_state(key: bytes) -> bytes:
+    return key
 
 
 def active_app(alice, bob):

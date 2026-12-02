@@ -24,8 +24,8 @@ def new_key() -> bytes:
     return encoding.decode_address(addr)
 
 
-def as_state(key: bytes) -> str:
-    return encoding.encode_address(key)           # همان قالبی که read_state برمی‌گرداند
+def as_state(key: bytes) -> bytes:
+    return key           # همان قالبی که read_state برمی‌گرداند
 
 
 def new_app(alice, bob):

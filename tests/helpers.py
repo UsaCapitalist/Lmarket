@@ -478,6 +478,10 @@ def rejected(expected_reason: str):
 
 
 # ------------------------------------------------------------------ خواندن وضعیت
+# فیلدهای حساب (آدرس)؛ بقیه‌ی مقدارهای ۳۲بایتی (کلیدهای Ed25519) بایت خام می‌مانند (R-26)
+ADDRESS_FIELDS = frozenset({"creator", "buyer", "seller", "locked_by", "settled_by"})
+
+
 def read_state(app_id: int) -> dict:
     """حافظه‌ی سراسری قرارداد؛ مقدارهای ۳۲بایتی به آدرس تبدیل می‌شوند."""
     out = {}
@@ -489,7 +493,7 @@ def read_state(app_id: int) -> dict:
             out[key] = v.get("uint", 0)
         else:
             raw = base64.b64decode(v["bytes"])
-            out[key] = encoding.encode_address(raw) if len(raw) == 32 else raw
+            out[key] = encoding.encode_address(raw) if key in ADDRESS_FIELDS else raw
     log.debug("state app=%d %s", app_id, out)
     return out
 
