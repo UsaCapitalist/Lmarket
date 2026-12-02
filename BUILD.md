@@ -35,8 +35,8 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `2aaae2777a0d1752e7e115e7ad0ef2205717ef48b86e57c309f188864a171a20` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `406922f0149b32f72387a6c71a8851b66da5dfc7f730df9924c2c752e90979d6` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
 ## محدودیت‌ها
 
