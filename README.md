@@ -93,7 +93,7 @@ lmarket/
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
 | `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | انجام (ادغام‌شده تا R-03؛ هش `2aaae277…1a20` در آن زمان) | 17 |
-| `6c3` | N-01 (schema در `create`) و R-20 (وجوه اضافی) انجام؛ R-22، R-26 باقی | در حال انجام |  |
+| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | در شاخه، منتظر ادغام |  |
 | `6c4` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)، R-19 | برنامه‌ریزی‌شده |  |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
@@ -125,7 +125,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر بعدی:** پایان `6c3` (R-22، R-26)، سپس `6c4` و `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر بعدی:** `6c4` و `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -137,6 +137,8 @@ lmarket/
 - قرارداد بی‌طرف می‌ماند و حق دخالت ندارد. اعتبار (قراردادهای باز، مدت، سن کیف پول) به بازار سپرده می‌شود و رابط فقط هشدار می‌دهد.
 
 - **وجوه اضافی (R-20):** هر مبلغی که پس از تسویه توسط شخص ثالث به آدرس قرارداد فرستاده شود، هنگام `delete` به سازنده برمی‌گردد؛ خریدار و فروشنده چیزی دریافت نمی‌کنند (تست: `tests/test_06c3_r20_stray_funds_behavior.py`).
+
+- **حساب قرارداد بدون box و بدون دارایی (R-22):** امروز قرارداد هیچ box و هیچ دارایی (ASA) نگه نمی‌دارد، پس `close_remainder_to` همیشه بسته می‌شود. هر کدی که در `6g`/`6h` box یا دارایی اضافه کند باید پیش از ادغام این قاعده و تست حذف را به‌روز کند (تست محافظ: `tests/test_06c3_r22_guard.py`).
 
 ### قواعد کار روی کد
 
@@ -451,7 +453,7 @@ lmarket/
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
 | `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | done (223 tests green at closure; hash `2aaae277…1a20` at that time) | 17 |
-| `6c3` | N-01 (`create` schema) and R-20 (stray funds) done; R-22, R-26 remain | in progress |  |
+| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | in branch, awaiting merge |  |
 | `6c4` | Controlled step back: lock only with both keys registered (R-02/N-02), R-19 | planned |  |
 | `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
@@ -483,7 +485,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Next path:** finish `6c3` (R-22, R-26), then `6c4` and `6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Next path:** `6c4` and `6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
@@ -495,6 +497,8 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - The contract stays neutral and has no right to intervene. Reputation (open contracts, duration, wallet age) is left to the market; the UI only warns.
 
 - **Stray funds (R-20):** any amount sent by a third party to the contract address after settlement returns to the creator on `delete`; the buyer and seller receive nothing (test: `tests/test_06c3_r20_stray_funds_behavior.py`).
+
+- **No box and no asset in the contract account (R-22):** the contract holds no box and no asset (ASA) today, so `close_remainder_to` always closes the account. Any code that adds a box or an asset in `6g`/`6h` must update this rule and the delete test before merging (guard test: `tests/test_06c3_r22_guard.py`).
 
 ### Working rules for the code
 
