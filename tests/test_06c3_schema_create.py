@@ -19,8 +19,11 @@ DAY = 86_400
 
 def test_create_rejects_short_byte_schema(alice, bob, monkeypatch):
     monkeypatch.setattr(config, "GLOBAL_BYTES", config.GLOBAL_BYTES - 1)
-    with pytest.raises(AlgodHTTPError):
+    # پیام واقعی روی localnet مالک: «store bytes count 7 exceeds schema bytes count 6» در app_global_put
+    # برای settled_by؛ یعنی رد شدن در همان create، نه در تسویه.
+    with pytest.raises(AlgodHTTPError) as exc:
         helpers.deploy(alice, bob.address, alice.address, 5 * ALGO, 7 * DAY)
+    assert "exceeds schema bytes count" in str(exc.value), f"rejected for another reason: {exc.value}"
 
 
 def test_create_accepts_full_schema(alice, bob):
