@@ -42,7 +42,7 @@ def active_app(alice, bob):
 def test_no_key_is_registered_initially(alice, bob):
     s = helpers.read_state(active_app(alice, bob))
     assert s["buyer_key_at"] == 0 and s["seller_key_at"] == 0
-    assert "buyer_key" not in s and "seller_key" not in s
+    assert s["buyer_key"] == b"" and s["seller_key"] == b""
 
 
 def test_buyer_registers_own_key_with_time(alice, bob):
@@ -52,7 +52,7 @@ def test_buyer_registers_own_key_with_time(alice, bob):
     s = helpers.read_state(app)
     assert s["buyer_key"] == as_state(k)
     assert s["buyer_key_at"] >= s["activated_at"] > 0
-    assert s["seller_key_at"] == 0 and "seller_key" not in s      # طرف دیگر دست‌نخورده
+    assert s["seller_key_at"] == 0 and s["seller_key"] == b""      # طرف دیگر دست‌نخورده
 
 
 def test_seller_registers_own_key_with_time(alice, bob):
@@ -62,7 +62,7 @@ def test_seller_registers_own_key_with_time(alice, bob):
     s = helpers.read_state(app)
     assert s["seller_key"] == as_state(k)
     assert s["seller_key_at"] >= s["activated_at"] > 0
-    assert s["buyer_key_at"] == 0 and "buyer_key" not in s
+    assert s["buyer_key_at"] == 0 and s["buyer_key"] == b""
 
 
 def test_both_parties_register_independently(alice, bob):

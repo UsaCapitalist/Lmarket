@@ -35,7 +35,7 @@ def test_first_code_does_not_settle_and_collateral_stays_locked(alice, bob):
     app, sk_b, sk_s = locked_app_with_keys(alice, bob, AGREED)
     helpers.submit_code(app, bob, 1, seller_code(app, sk_s))
     s = helpers.read_state(app)
-    assert s["settled"] == 0 and "settled_by" not in s
+    assert s["settled"] == 0 and s["settled_by"] == encoding.encode_address(bytes(32))
     assert s["buyer_dep"] == s["seller_dep"] == AGREED
     assert app_balance(app) == config.APP_FUND + 2 * AGREED
     for who in (bob, alice):                                  # وثیقه هنوز قفل است

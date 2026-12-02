@@ -47,7 +47,7 @@ def test_cannot_rotate_before_registration(alice, bob):
     with rejected(R_NOT_REG):
         helpers.rotate_key(app, bob, new_key())
     s = helpers.read_state(app)
-    assert s["buyer_key_at"] == 0 and s["buyer_key_n"] == 0 and "buyer_key" not in s
+    assert s["buyer_key_at"] == 0 and s["buyer_key_n"] == 0 and s["buyer_key"] == b""
     helpers.register_key(app, bob, new_key())                     # شاهد: پس از ثبت اول تعویض مجاز است
     helpers.rotate_key(app, bob, new_key())
     assert helpers.read_state(app)["buyer_key_n"] == 1
