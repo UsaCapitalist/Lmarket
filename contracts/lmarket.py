@@ -196,6 +196,11 @@ class Lmarket(ARC4Contract):
         self.burn.value = burn.native
         self.created_at.value = Global.latest_timestamp
         self.activated.value = UInt64(0)
+        # N-01: همه‌ی فیلدهای بایتی همین لحظه مقداردهی می‌شوند تا schema کم در create رد شود
+        self.buyer_key.value = Bytes()
+        self.seller_key.value = Bytes()
+        self.locked_by.value = Global.zero_address
+        self.settled_by.value = Global.zero_address
         self.buyer_dep.value = UInt64(0)
         self.seller_dep.value = UInt64(0)
         self.locked.value = UInt64(0)

@@ -3,11 +3,14 @@
 تا پیش از قفل، locked_by اصلاً در حافظه نیست.
 هر رد‌شدن یا نبودن مقدار، شاهد موفق دارد.
 """
+from algosdk import encoding
+
 import config
 import helpers
 from helpers import ALGO
 
 DAY = 86_400
+ZERO = encoding.encode_address(bytes(32))   # مقدار اولیه‌ی locked_by پیش از قفل
 AGREED = 5 * ALGO
 
 
@@ -20,11 +23,11 @@ def active_app(alice, bob):
 
 def test_locked_by_is_absent_before_lock(alice, bob):
     app = active_app(alice, bob)
-    assert "locked_by" not in helpers.read_state(app)
+    assert helpers.read_state(app)["locked_by"] == ZERO
     helpers.deposit(app, bob, AGREED)                             # فقط یک طرف
-    assert "locked_by" not in helpers.read_state(app)
+    assert helpers.read_state(app)["locked_by"] == ZERO
     helpers.deposit(app, alice, AGREED)                           # شاهد: با قفل ثبت می‌شود
-    assert "locked_by" in helpers.read_state(app)
+    assert helpers.read_state(app)["locked_by"] != ZERO
 
 
 def test_second_depositor_is_the_locker_seller_last(alice, bob):
@@ -45,7 +48,7 @@ def test_partial_deposits_the_completing_one_counts(alice, bob):
     app = active_app(alice, bob)
     helpers.deposit(app, bob, 2 * ALGO)                           # ناقص
     helpers.deposit(app, alice, AGREED)
-    assert "locked_by" not in helpers.read_state(app)             # باب هنوز کامل نکرده
+    assert helpers.read_state(app)["locked_by"] == ZERO             # باب هنوز کامل نکرده
     helpers.deposit(app, bob, 3 * ALGO)                           # باب با این واریزی کامل می‌کند
     assert helpers.read_state(app)["locked_by"] == bob.address
 
@@ -53,7 +56,7 @@ def test_partial_deposits_the_completing_one_counts(alice, bob):
 def test_oversized_first_deposit_does_not_make_that_party_the_locker(alice, bob):
     app = active_app(alice, bob)
     helpers.deposit(app, alice, AGREED + 2 * ALGO)                # آلیس مازاد هم واریز می‌کند ولی قفل نیست (موجودی بیشتر از ۷٫۵ ALGO قابل خرج نیست)
-    assert "locked_by" not in helpers.read_state(app)
+    assert helpers.read_state(app)["locked_by"] == ZERO
     helpers.deposit(app, bob, AGREED)
     assert helpers.read_state(app)["locked_by"] == bob.address
 
@@ -63,7 +66,7 @@ def test_withdraw_before_lock_then_redeposit_changes_the_locker(alice, bob):
     helpers.deposit(app, bob, AGREED)
     helpers.withdraw(app, bob, AGREED)                            # باب پس می‌گیرد
     helpers.deposit(app, alice, AGREED)
-    assert "locked_by" not in helpers.read_state(app)
+    assert helpers.read_state(app)["locked_by"] == ZERO
     helpers.deposit(app, bob, AGREED)                             # باب دوباره واریز می‌کند و قفل را کامل می‌کند
     assert helpers.read_state(app)["locked_by"] == bob.address
 
