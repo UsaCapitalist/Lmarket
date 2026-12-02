@@ -140,9 +140,6 @@ lmarket/
 
 - **حساب قرارداد بدون box و بدون دارایی (R-22):** امروز قرارداد هیچ box و هیچ دارایی (ASA) نگه نمی‌دارد، پس `close_remainder_to` همیشه بسته می‌شود. هر کدی که در `6g`/`6h` box یا دارایی اضافه کند باید پیش از ادغام این قاعده و تست حذف را به‌روز کند (تست محافظ: `tests/test_06c3_r22_guard.py`).
 
-- **قفل فقط با کلیدهای ثبت‌شده (R-02/N-02):** `lock` فقط وقتی انجام می‌شود که هر دو واریزی به مبلغ توافقی رسیده و هر دو کلید ثبت شده باشند. پس از قفل `rotate_key` بسته است (تست: `tests/test_06c4_lock_keys.py`).
-- **کلید دو طرف متفاوت (R-19):** کلید خریدار و فروشنده نمی‌توانند یکی باشند (`keys must differ between parties`).
-
 ### قواعد کار روی کد
 
 - **خروجی ترمینال (print، پیام assert تست‌ها، لاگ) باید انگلیسی باشد.** کامنت‌ها، docstringها و مستندات فارسی می‌مانند.
@@ -502,9 +499,6 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - **Stray funds (R-20):** any amount sent by a third party to the contract address after settlement returns to the creator on `delete`; the buyer and seller receive nothing (test: `tests/test_06c3_r20_stray_funds_behavior.py`).
 
 - **No box and no asset in the contract account (R-22):** the contract holds no box and no asset (ASA) today, so `close_remainder_to` always closes the account. Any code that adds a box or an asset in `6g`/`6h` must update this rule and the delete test before merging (guard test: `tests/test_06c3_r22_guard.py`).
-
-- **Lock only with registered keys (R-02/N-02):** `lock` happens only when both deposits reach the agreed amount and both keys are registered. `rotate_key` is closed after the lock (test: `tests/test_06c4_lock_keys.py`).
-- **Distinct keys (R-19):** the buyer and seller keys may not be equal (`keys must differ between parties`).
 
 ### Working rules for the code
 
