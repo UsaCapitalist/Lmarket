@@ -65,7 +65,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۲۸ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04 از `6c2`، N-01 و R-20 از `6c3`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL فعلی: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`؛ هش بایت‌کد: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
+**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۳۲ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04 از `6c2`، N-01، R-20، R-22 و R-26 از `6c3`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL فعلی: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`؛ هش بایت‌کد: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -425,7 +425,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all 228 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01 and R-20 of `6c3`, R-08 of `6c4`) are green; run with `pytest -q`. Current approval TEAL text sha256: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`; bytecode sha256: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
+**Last verified state:** on Windows with AlgoKit localnet, all 232 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01, R-20, R-22 and R-26 of `6c3`, R-08 of `6c4`) are green; run with `pytest -q`. Current approval TEAL text sha256: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`; bytecode sha256: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
