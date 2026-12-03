@@ -7,6 +7,7 @@ from algosdk import encoding
 
 import config
 import helpers
+from codes import keypair
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -123,6 +124,8 @@ def test_burn_does_not_change_deposits_or_locking(alice, bob):
     helpers.activate(app, alice, config.APP_FUND + BURN, burn=BURN)
     s = helpers.read_state(app)
     assert s["buyer_dep"] == 0 and s["seller_dep"] == 0       # سوختن واریزی ثبت نمی‌کند
+    helpers.register_key(app, bob, keypair()[1])       # R-02: کلیدها پیش از واریزی‌ها
+    helpers.register_key(app, alice, keypair()[1])
     helpers.deposit(app, bob, AGREED)
     helpers.deposit(app, alice, AGREED)
     s = helpers.read_state(app)
