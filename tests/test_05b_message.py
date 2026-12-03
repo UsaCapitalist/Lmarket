@@ -7,6 +7,7 @@ from algosdk import encoding
 
 import config
 import helpers
+from codes import lock_app
 import signing_message as sm
 from helpers import ALGO, rejected
 
@@ -27,9 +28,7 @@ VECTOR_HEX = (
 def locked_app(alice, bob, agreed=AGREED, due=7 * DAY):
     app = helpers.deploy(alice, bob.address, alice.address, agreed, due)
     helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, agreed)
-    helpers.deposit(app, alice, agreed)
-    assert helpers.read_state(app)["locked"] == 1
+    lock_app(app, alice, bob, agreed)
     return app
 
 
