@@ -78,16 +78,8 @@ def test_signature_from_the_wrong_key_is_rejected(alice, bob):
     helpers.verify_code(app, bob, 1, sign(sk_s, message_for(app, 1)))     # شاهد
 
 
-def test_role_is_bound_even_when_both_parties_share_one_key(alice, bob):
-    app = locked_app(alice, bob)
-    sk, pk = keypair()
-    helpers.register_key(app, bob, pk)
-    helpers.register_key(app, alice, pk)                          # بدترین حالت: یک کلید برای هر دو نقش
-    sig1 = sign(sk, message_for(app, 1))
-    with rejected(R_SIG):
-        helpers.verify_code(app, bob, 2, sig1)                    # امضای نقش ۱ برای نقش ۲ پذیرفته نمی‌شود
-    helpers.verify_code(app, bob, 1, sig1)                        # شاهد
-    helpers.verify_code(app, bob, 2, sign(sk, message_for(app, 2)))
+# R-19: تست «یک کلید برای هر دو نقش» حذف شد؛ یک کلید برای دو طرف دیگر ثبت نمی‌شود
+# (جایگزین: tests/test_06c4a_distinct_keys.py)
 
 
 def test_code_from_another_contract_is_rejected():
