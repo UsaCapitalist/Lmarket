@@ -7,6 +7,7 @@ import time
 
 import config
 import helpers
+from codes import lock_app
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -27,9 +28,7 @@ def new_app(alice, bob):
 def locked_app(alice, bob):
     app = new_app(alice, bob)
     helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, AGREED)
-    helpers.deposit(app, alice, AGREED)
-    assert helpers.read_state(app)["locked"] == 1
+    lock_app(app, alice, bob, AGREED)
     return app
 
 
