@@ -9,6 +9,7 @@ from nacl.signing import SigningKey
 
 import config
 import helpers
+from codes import lock_app
 import signing_message as sm
 from helpers import ALGO, rejected
 
@@ -56,11 +57,9 @@ def locked_app(alice, bob):
 
 def locked_app_with_keys(alice, bob):
     """آلیس فروشنده، باب خریدار؛ قفل‌شده و هر دو کلید ثبت‌شده."""
-    app = locked_app(alice, bob)
-    sk_b, pk_b = keypair()
-    sk_s, pk_s = keypair()
-    helpers.register_key(app, bob, pk_b)
-    helpers.register_key(app, alice, pk_s)
+    app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
+    helpers.activate(app, alice, config.APP_FUND)
+    sk_b, sk_s = lock_app(app, alice, bob, AGREED)
     return app, sk_b, sk_s
 
 
