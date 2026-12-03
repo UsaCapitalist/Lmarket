@@ -5,6 +5,7 @@
 """
 import config
 import helpers
+from codes import keypair
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -17,6 +18,8 @@ def active_app(alice, bob):
     """آلیس فروشنده و سازنده، باب خریدار؛ agreed = ۵ ALGO."""
     app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
     helpers.activate(app, alice, config.APP_FUND)
+    helpers.register_key(app, bob, keypair()[1])     # R-02: قفل فقط با دو کلید؛ کلیدها پیش از واریزی‌ها
+    helpers.register_key(app, alice, keypair()[1])
     return app
 
 
