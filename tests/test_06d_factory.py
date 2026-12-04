@@ -1,20 +1,20 @@
 """
 Stage 6d: verify the factory embeds the exact compiled Lmarket programs.
 
-The embedded approval and clear programs must be byte-for-byte identical to the
-programs compiled from the current Lmarket TEAL. This prevents the factory from
-creating deals with stale or independently modified source code.
+These tests intentionally import the not-yet-implemented embedded module inside
+each test so pytest reports ordinary failing tests (RED), not a collection error.
 """
 from pathlib import Path
 
 import helpers
-from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
 
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_factory_embeds_current_lmarket_approval_program():
+    from contracts.embedded_lmarket import APPROVAL_PROGRAM
+
     assert isinstance(APPROVAL_PROGRAM, bytes), "embedded approval program must be bytes"
     assert APPROVAL_PROGRAM, "embedded approval program must not be empty"
     assert APPROVAL_PROGRAM == helpers.compile_teal("approval"), (
@@ -23,6 +23,8 @@ def test_factory_embeds_current_lmarket_approval_program():
 
 
 def test_factory_embeds_current_lmarket_clear_program():
+    from contracts.embedded_lmarket import CLEAR_PROGRAM
+
     assert isinstance(CLEAR_PROGRAM, bytes), "embedded clear program must be bytes"
     assert CLEAR_PROGRAM, "embedded clear program must not be empty"
     assert CLEAR_PROGRAM == helpers.compile_teal("clear"), (
