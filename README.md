@@ -100,7 +100,7 @@ lmarket/
 | `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | انجام و سبز | 4 |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | انجام و ادغام‌شده؛ PR #7، ۱ تست اختصاصی و ۲۳۶ تست کامل طبق لاگ مالک |  |
-| `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی بایت‌به‌بایت برنامه‌های معامله و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | در حال انجام؛ شاخه‌ی `stage-6d-factory` و تست‌های اولیه ایجاد شده‌اند |  |
+| `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | پیاده‌سازی روی شاخه‌ی `stage-6d-factory` انجام شده؛ Build و تست مالک باقی است |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** `6c5` (تست شبیه‌سازی مسیر کد دوم و تسویه نوشته شده؛ اجرای localnet و اندازه‌گیری مصرف ≤ ۸۰٪ در انتظار است)، سپس کارخانه و رجیستری `6d` تا `6h` (طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر جاری:** `6c5` بسته و ادغام شده است؛ اکنون `6d` در شاخه‌ی کاری `stage-6d-factory` پیاده‌سازی شده و منتظر Build و تست مالک است، سپس کارخانه و رجیستری `6e` تا `6h` و بعد `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -379,7 +379,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. Stage `6c5` (opcode-budget measurement) has started on the working branch; its settlement-path simulation test is written but has not yet been run on localnet. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c5` are merged. PR #7 records the owner's successful build, 1 dedicated test and full suite result of 236 passed with 6 warnings. Stage `6d` is implemented on working branch `stage-6d-factory`; owner build and test verification is pending. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -430,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, after stage `6c4b` (R-02/N-02) was merged, the full suite passed on 2026-12-04: **235 passed, 6 warnings** in 450.43 seconds. The warnings are `DeprecationWarning`s in `tests/test_06c2_pay_type.py`, not test failures. Stages through `6c4b` are merged. Current approval TEAL and bytecode hashes are maintained only in `BUILD.md` and are refreshed automatically by `python scripts/build.py`.
+**Last recorded owner verification:** after stage `6c5` was merged, PR #7 records a successful `python scripts/build.py`, the dedicated test passing, and **236 passed, 6 warnings** for the full suite. This is the owner's recorded PR result, not a fresh run by this assistant. Stage `6d` is not merged and awaits the owner's local Build and test log. Current approval TEAL and bytecode hashes are maintained only in `BUILD.md` and are refreshed automatically by `python scripts/build.py`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -461,8 +461,8 @@ lmarket/
 | `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
 | `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | done, green | 4 |
-| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | in progress; test written, localnet run pending |  |
-| `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
+| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | done and merged, PR #7; 1 dedicated test and 236 full-suite passes per owner's recorded log |  |
+| `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | implemented on `stage-6d-factory`; owner Build and test verification pending |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** `6c5` (the second-code settlement simulation test is written; localnet measurement against the ≤ 80% target is pending), then factory and registry `6d`–`6h` (design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Current path:** `6c5` is closed and merged; `6d` is implemented on `stage-6d-factory` and awaits the owner's local Build and test verification. Next are factory and registry stages `6e`–`6h`, then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
