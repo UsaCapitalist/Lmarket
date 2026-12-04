@@ -155,11 +155,11 @@ def test_payment_from_other_account_is_rejected(factory, alice, bob, mallory):
 
 
 def test_payment_closing_remainder_is_rejected(factory, alice, bob, mallory):
-    # پرداخت با close_remainder_to حساب فرستنده را خالی می‌کند؛ کارمزد را شخص دیگری می‌دهد (مانند R-21)
+    # پرداخت با close_remainder_to حساب فرستنده را می‌بندد؛ کارمزد گروه روی همان پرداخت جمع می‌شود (helpers.create_deal)
     fa = helpers.app_address(factory)
     fac0 = helpers.balance(fa)
     with rejected(R_CLOSE, program="Factory"):
-        make(factory, alice, bob, alice, close_to=mallory.address, fee_payer=mallory)
+        make(factory, alice, bob, alice, close_to=mallory.address)
     assert helpers.balance(fa) == fac0
 
 

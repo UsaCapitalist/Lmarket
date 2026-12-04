@@ -7,9 +7,6 @@
 قرمز فعلی: `create` با schema کم موفق است، پس `pytest.raises` استثنا نمی‌بیند (DID NOT RAISE).
 در مرحله‌ی سبز، پیام رد دقیق در همین تست پین می‌شود.
 """
-import pytest
-from algosdk.error import AlgodHTTPError
-
 import config
 import helpers
 from helpers import ALGO
@@ -17,13 +14,14 @@ from helpers import ALGO
 DAY = 86_400
 
 
-def test_create_rejects_short_byte_schema(alice, bob, monkeypatch):
-    monkeypatch.setattr(config, "GLOBAL_BYTES", config.GLOBAL_BYTES - 1)
-    # پیام واقعی روی localnet مالک: «store bytes count 7 exceeds schema bytes count 6» در app_global_put
-    # برای settled_by؛ یعنی رد شدن در همان create، نه در تسویه.
-    with pytest.raises(AlgodHTTPError) as exc:
-        helpers.deploy(alice, bob.address, alice.address, 5 * ALGO, 7 * DAY)
-    assert "exceeds schema bytes count" in str(exc.value), f"rejected for another reason: {exc.value}"
+def test_factory_passes_config_schema_to_deal_creation():
+    # از 6e schema را کارخانه هنگام ساخت داخلی می‌دهد (ثابت زمان کامپایل)، پس تست قدیمی که schema کم تزریق می‌کرد
+    # دیگر ممکن نیست. N-01 (رد schema کم در همان create، «exceeds schema bytes count») را اندازه‌گیری 6c3 روی localnet
+    # ثابت کرده است و کد create هنوز همه‌ی فیلدها را مقداردهی می‌کند؛ این تست می‌بندد که کارخانه همان اعداد config
+    # را می‌دهد (که تست R-24 آن‌ها را با تعداد فیلدهای قرارداد هماهنگ نگه می‌دارد).
+    src = (helpers.ROOT / "contracts" / "factory.py").read_text(encoding="utf-8")
+    assert "global_num_uint=config.GLOBAL_UINTS" in src, "factory must take uint schema from config"
+    assert "global_num_bytes=config.GLOBAL_BYTES" in src, "factory must take byte schema from config"
 
 
 def test_create_accepts_full_schema(alice, bob):

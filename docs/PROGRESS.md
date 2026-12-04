@@ -355,7 +355,7 @@ git status -sb
 | `6f` | `reclaim(app_id)`: پس از حذف برنامه‌ی معامله، حداقل موجودی ساخت آن (که پیش‌تر کارخانه پرداخته) به همان کسی که پرداخته برمی‌گردد؛ بررسی نبود برنامه با `app_params_get` | `6e` | `stage-6f-reclaim` / `test_06f_reclaim.py` |
 | `6g` | `record_settled`: `box rep:<wallet>` برای خریدار و فروشنده: تعداد و حجم تسویه، بزرگ‌ترین مبلغ، مجموع سوخت؛ فقط از معامله‌ی ساخته‌شده توسط کارخانه | `6e` | `stage-6g-registry-record` / `test_06g_registry_record.py` |
 | `6h` | `box open:<wallet><app_id>` برای هر طرف در ساخت؛ حذف در `settle` و در پاک‌سازی `6c`؛ شمارش با نام boxها | `6e` (و `6g`) | `stage-6h-registry-open` / `test_06h_registry_open.py` |
-| `7e` | تست خصمانه: کد جعلی به‌جای معامله‌ی رسمی، `record_settled` از برنامه‌ی بیگانه یا غیرساخته‌ی کارخانه، تکرار `reclaim`، `reclaim` پیش از حذف، `create_deal` با پرداخت کم/زیاد یا مقصد اشتباه | `6h` | `stage-7e-factory-attacks` / `test_07e_factory_attacks.py` |
+| `7e` | تست خصمانه: کد جعلی به‌جای معامله‌ی رسمی، `record_settled` از برنامه‌ی بیگانه یا غیرساخته‌ی کارخانه، تکرار `reclaim`، `reclaim` پیش از حذف، `create_deal` با پرداخت کم، مقصد اشتباه یا فرستنده‌ی اشتباه (پرداخت زیاد رد نمی‌شود: مازاد به پرداخت‌کننده برمی‌گردد؛ تصمیم مالک ۲۰۲۶-۱۲-۰۴) | `6h` | `stage-7e-factory-attacks` / `test_07e_factory_attacks.py` |
 
 مراحل `8` تا `11` تغییر شناسه نمی‌دهند ولی محتوایشان عوض می‌شود: `8a` اعداد دقیق **هر دو** قرارداد؛ `8c` ترتیب استقرار (اول کارخانه، سپس هر معامله از طریق کارخانه) و ثبت شناسه‌ی رسمی؛ `9a` تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی»؛ `11a` اول از box سپس از log می‌خواند؛ `11b` ادغام شد (در `6g` و `6h`).
 
@@ -404,11 +404,11 @@ git status -sb
 ## وضعیت مرحله‌ی 6e (پیاده‌سازی؛ راستی‌آزمایی در انتظار مالک)
 
 - شاخه: `stage-6e-create-via-factory`؛ مبنا: `decentralized` در commit `2a0a52c`.
-- پیاده‌سازی افزوده‌شده: bare create برای Factory، متد `create_deal` با پرداخت MBR و بازپرداخت مازاد، ساخت داخلی Lmarket، ثبت `creator` و `factory_id`، box ثبت‌کننده و عبور `helpers.deploy` از Factory.
-- `GLOBAL_UINTS` از 31 به 32 افزایش یافته؛ `MBR_DEAL` طبق فرمول تست به 1,482,500 microAlgo تنظیم شده (مشروط به یک صفحه‌ی اضافه برای برنامه‌ی Lmarket).
-- اصلاح مستقل helper برای سازگاری تست‌های دقیق R-25 نیز در همین شاخه انجام شده است؛ این تغییر علت شکست‌های دو تست `test_06c2_reject_exact.py` را هدف می‌گیرد.
-- **وضعیت Build: اجرا‌نشده در این شاخه. وضعیت تست اختصاصی 6e: اجرا‌نشده. وضعیت مجموعه‌ی کامل: اجرا‌نشده. ادغام: انجام نشده.** تا دریافت لاگ مالک هیچ‌یک سبز محسوب نمی‌شود.
-- مالک باید ابتدا `python scripts/build.py`، سپس `pytest -q tests/test_06d_factory.py tests/test_06e_create_via_factory.py tests/test_06c2_reject_exact.py` و در پایان `pytest -q` را اجرا کند. در صورت شکست، لاگ کامل برای اصلاح بعدی لازم است.
+- قرارداد: bare create برای Factory، متد `create_deal` (پرداخت MBR «کافی یا بیشتر» و بازپرداخت مازاد به پرداخت‌کننده)، ساخت داخلی Lmarket، ثبت `creator` و `factory_id`، box `deal:<app_id>` با آدرس ثبت‌کننده (۳۲ بایت)، و رد ساخت مستقیم با «must be created by factory». مسیر سازگاری امضای پنج‌آرگومانی (`create_legacy`) حذف شد: فقط برای تست اضافه شده بود و بایت‌کد تغییرناپذیر را بی‌دلیل بزرگ می‌کرد؛ تست ساخت مستقیم اکنون با امضای شش‌آرگومانی فعلی انجام می‌شود.
+- `GLOBAL_UINTS` از 31 به 32 افزایش یافته؛ `MBR_DEAL = 1,482,500` µALGO (۰٫۲ ALGO برنامه با یک صفحه‌ی اضافه + ۳۲ uint + ۷ بایت + box) طبق فرمول تست `config.MBR_DEAL == helpers.expected_mbr_deal()`. حداقل موجودی کارخانه برای هر معامله همین‌قدر بالا می‌رود (نه حساب سازنده).
+- قدم برگشت کنترل‌شده در تست‌های قدیمی: `helpers.deploy` از یک کارخانه‌ی مشترک نشست می‌گذرد؛ ردهای کارخانه با `rejected(..., program="Factory")` سنجیده می‌شوند (`test_01_create`). `test_06c4_mbr_doc` اکنون MBR را روی حساب کارخانه می‌سنجد و با README و `config.MBR_DEAL` تطبیق می‌دهد. `test_06c3_schema_create` دیگر نمی‌تواند schema کم تزریق کند (schema ثابت زمان کامپایل کارخانه است)؛ جایگزین آن بررسی می‌کند کارخانه schema را از `config` می‌گیرد.
+- helper: `rejected` برای برنامه‌ی پیش‌فرض همان فراخوانی تک‌آرگومانی `failure_reason(e)` را می‌کند (علت شکست دو تست `test_06c2_reject_exact`)؛ `create_deal(close_to=...)` کارمزد گروه را روی خود پرداخت جمع می‌کند تا گروه پیش از شرط قرارداد با overspend رد نشود.
+- **وضعیت Build، تست اختصاصی 6e و مجموعه‌ی کامل: اجرا‌نشده روی این commit. ادغام: انجام نشده.** تا دریافت لاگ مالک هیچ‌یک سبز محسوب نمی‌شود. دستورها: `python scripts/build.py` سپس `pytest -q tests/test_06d_factory.py tests/test_06e_create_via_factory.py tests/test_06c2_reject_exact.py tests/test_06c3_schema_create.py tests/test_06c4_mbr_doc.py` و در پایان `pytest -q`.
 
 ## ۱۱. کارهای باقی‌مانده و پاک‌سازی
 

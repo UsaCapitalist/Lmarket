@@ -135,34 +135,28 @@ def extra_pages_needed(approval: bytes, clear: bytes) -> int:
     return max(0, pages - 1)
 
 
-def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
-    """قرارداد را می‌سازد و app_id را برمی‌گرداند. اگر منطق رد کند AlgodHTTPError می‌دهد."""
-    c = algod_client()
-    approval, clear = compile_teal("approval"), compile_teal("clear")
-    extra = extra_pages_needed(approval, clear)
-    log.debug("program size approval=%d clear=%d extra_pages=%d", len(approval), len(clear), extra)
-    atc = AtomicTransactionComposer()
-    atc.add_method_call(
-        app_id=0,
-        method=abi.Method.from_signature(CREATE_SIG),
-        sender=creator.address,
-        sp=c.suggested_params(),
-        signer=creator.signer,
-        method_args=[buyer, seller, agreed, due_secs, burn],
-        on_complete=transaction.OnComplete.NoOpOC,
-        approval_program=approval,
-        clear_program=clear,
-        global_schema=transaction.StateSchema(config.GLOBAL_UINTS, config.GLOBAL_BYTES),
-        local_schema=transaction.StateSchema(0, 0),
-        extra_pages=extra,
-    )
-    log.debug("deploy by=%s buyer=%s seller=%s agreed=%d due=%d",
-              creator.name, buyer[:8], seller[:8], agreed, due_secs)
-    result = atc.execute(c, 4)
-    _log_app_logs(result)
-    app_id = c.pending_transaction_info(result.tx_ids[0])["application-index"]
-    log.debug("deployed app_id=%d", app_id)
+_factory_cache: dict = {}
+
+
+def shared_factory() -> int:
+    """کارخانه‌ی مشترک نشست تست (یک‌بار ساخته می‌شود؛ اگر localnet ریست شده باشد دوباره ساخته می‌شود)."""
+    app_id = _factory_cache.get("id")
+    if app_id is not None:
+        try:
+            algod_client().application_info(app_id)
+            return app_id
+        except AlgodHTTPError:
+            pass
+    app_id = deploy_factory(new_actor("factory-deployer"))
+    _factory_cache["id"] = app_id
     return app_id
+
+
+def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
+    """معامله را از طریق کارخانه می‌سازد (create_deal با پرداخت MBR_DEAL) و app_id را برمی‌گرداند.
+    اگر منطق رد کند AlgodHTTPError می‌دهد؛ ردهای کارخانه با program="Factory" سنجیده می‌شوند."""
+    log.debug("deploy by=%s buyer=%s seller=%s agreed=%d due=%d", creator.name, buyer[:8], seller[:8], agreed, due_secs)
+    return create_deal(shared_factory(), creator, buyer, seller, agreed, due_secs, burn)
 
 
 def app_address(app_id: int) -> str:
@@ -496,7 +490,7 @@ def rejected(expected_reason: str, program: str = config.CONTRACT_NAME):
     try:
         yield
     except AlgodHTTPError as e:
-        reason = failure_reason(e, program)
+        reason = failure_reason(e) if program == config.CONTRACT_NAME else failure_reason(e, program)
         assert reason is not None and reason == expected_reason, (
             f"rejected for the wrong reason: got {reason!r}, expected {expected_reason!r}; raw error: {e}")
         log.debug("rejected as expected: %s", reason)
@@ -551,18 +545,21 @@ CREATE_DEAL_FEE = 3_000          # کارمزد ثابت فراخوانی: تر�
 DEAL_BOX_PREFIX = b"deal:"
 
 
+DIRECT_CREATE_SIG = "create(address,address,address,uint64,uint64,uint64)void"
+
+
 def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
-    """ساخت مستقیم Lmarket بدون کارخانه (رفتار قدیمی deploy). فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
+    """ساخت مستقیم Lmarket بدون کارخانه، با امضای شش‌آرگومانی فعلی. فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
     c = algod_client()
     approval, clear = compile_teal("approval"), compile_teal("clear")
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=0,
-        method=abi.Method.from_signature(CREATE_SIG),
+        method=abi.Method.from_signature(DIRECT_CREATE_SIG),
         sender=creator.address,
         sp=c.suggested_params(),
         signer=creator.signer,
-        method_args=[buyer, seller, agreed, due_secs, burn],
+        method_args=[creator.address, buyer, seller, agreed, due_secs, burn],
         on_complete=transaction.OnComplete.NoOpOC,
         approval_program=approval,
         clear_program=clear,
@@ -617,11 +614,12 @@ def deal_box_name(app_id: int) -> bytes:
 
 def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
                 pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
-                close_to: str | None = None, fee_payer: Actor | None = None) -> int:
+                close_to: str | None = None) -> int:
     """
     مرحله‌ی 6e: پرداخت به کارخانه + create_deal در یک گروه؛ app_id معامله را برمی‌گرداند.
     pay_amount پیش‌فرض expected_mbr_deal() است؛ receiver، pay_from و close_to برای آزمودن پرداخت نادرست.
-    fee_payer: مانند deposit، کارمزد گروه را شخص دیگری می‌دهد (برای close_to که حساب فرستنده را خالی می‌کند).
+    close_to: پرداخت حساب فرستنده را می‌بندد؛ پس کل کارمزد گروه روی خود پرداخت جمع می‌شود (fee pooling) و
+    کارمزد فراخوانی صفر است، وگرنه گروه پیش از رسیدن به شرط قرارداد با overspend رد می‌شود.
     """
     c = algod_client()
     sp = c.suggested_params()
@@ -630,8 +628,14 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
     call_sp = copy.copy(sp)
     call_sp.flat_fee = True
     call_sp.fee = CREATE_DEAL_FEE
+    pay_sp = sp
+    if close_to is not None:
+        pay_sp = copy.copy(sp)
+        pay_sp.flat_fee = True
+        pay_sp.fee = sp.min_fee + CREATE_DEAL_FEE
+        call_sp.fee = 0
     atc = AtomicTransactionComposer()
-    pay = transaction.PaymentTxn(payer.address, sp, receiver or app_address(factory_id), amount,
+    pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
                                  close_remainder_to=close_to)
     atc.add_method_call(
         app_id=factory_id,

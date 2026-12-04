@@ -61,9 +61,9 @@ lmarket/
 
 ## هزینه‌ی قرارداد (MBR)
 
-- حداقل موجودی قرارداد (MBR) = `1.4335` ALGO (روی حساب سازنده)
+- حداقل موجودی قرارداد (MBR) = `1.4825` ALGO (روی حساب کارخانه؛ فراخواننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد)
 - حساب خود قرارداد فقط پایه‌ی `0.1` ALGO دارد؛ مبلغ `APP_FUND` (مقدار در `config.py`) به حساب قرارداد واریز می‌شود.
-- با حذف قرارداد (`delete`) MBR روی حساب سازنده آزاد می‌شود.
+- با حذف قرارداد (`delete`) MBR در حساب کارخانه آزاد می‌شود؛ بازگشت آن به ثبت‌کننده در مرحله‌ی `6f` (`reclaim`) می‌آید.
 - عدد MBR با اندازه‌گیری روی localnet بررسی می‌شود (`tests/test_06c4_mbr_doc.py`).
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
@@ -101,7 +101,7 @@ lmarket/
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | تکمیل‌شده؛ تست موفق | 4 |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
-| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | پیاده‌سازی‌شده؛ Build و تست اجرا‌نشده | ۱۷ مورد (اجرا‌نشده) |
+| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | پیاده‌سازی‌شده؛ Build و تست اجرا‌نشده | ۱۶ مورد (اجرا‌نشده) |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -463,7 +463,7 @@ lmarket/
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | complete; tests passed | 4 |
 | `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed |  |
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
-| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | implemented; build and tests not run | 17 cases (not run) |
+| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | implemented; build and tests not run | 16 cases (not run) |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned; tests not run |  |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned; tests not run |  |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
