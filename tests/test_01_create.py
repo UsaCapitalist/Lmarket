@@ -43,7 +43,7 @@ def test_buyer_can_create(alice, bob):
 # ---------------------------------------------------------------- اعتبارسنجی
 def test_outsider_cannot_create(alice, bob, mallory):
     make(alice, bob, alice)                       # شاهد: خود طرف مجاز است
-    with rejected(R_OUTSIDER):
+    with rejected(R_OUTSIDER, program="Factory"):
         make(mallory, bob, alice)
 
 

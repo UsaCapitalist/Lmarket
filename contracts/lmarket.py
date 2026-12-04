@@ -106,6 +106,7 @@ class Lmarket(ARC4Contract):
     def __init__(self) -> None:
         # هویت طرف‌ها
         self.creator = GlobalState(Account)
+        self.factory_id = GlobalState(UInt64)
         self.buyer = GlobalState(Account)
         self.seller = GlobalState(Account)
         # مبلغ توافقی و زمان‌بندی
@@ -167,6 +168,7 @@ class Lmarket(ARC4Contract):
     @arc4.abimethod(create="require")
     def create(
         self,
+        creator: arc4.Address,
         buyer: arc4.Address,
         seller: arc4.Address,
         agreed: arc4.UInt64,
@@ -175,20 +177,22 @@ class Lmarket(ARC4Contract):
     ) -> None:
         log("EVENT:create_attempt")
 
+        assert Global.caller_application_id != UInt64(0), "must be created by factory"
         assert buyer.native != seller.native, "buyer and seller must differ"
         assert buyer.native != Global.zero_address, "buyer may not be zero address"
         assert seller.native != Global.zero_address, "seller may not be zero address"
         assert buyer.native != Global.current_application_address, "buyer may not be contract"
         assert seller.native != Global.current_application_address, "seller may not be contract"
         assert (
-            Txn.sender == buyer.native or Txn.sender == seller.native
+            creator.native == buyer.native or creator.native == seller.native
         ), "only buyer or seller may create"
         assert agreed.native >= MIN_AGREED, "agreed below minimum"
         assert due_secs.native >= MIN_DUE_SECS, "due_secs below minimum"
         assert due_secs.native <= MAX_DUE_SECS, "due_secs above maximum"
         assert burn.native == UInt64(0) or burn.native >= MIN_BURN, "burn below minimum"
 
-        self.creator.value = Txn.sender
+        self.creator.value = creator.native
+        self.factory_id.value = Global.caller_application_id
         self.buyer.value = buyer.native
         self.seller.value = seller.native
         self.agreed.value = agreed.native
