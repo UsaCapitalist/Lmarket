@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مراحل تا `6c4b` تکمیل و ادغام شده‌اند؛ مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با ۲۳۵ تست موفق اجرا شده است. مرحله‌ی بعد `6c5` (اندازه‌گیری بودجه‌ی opcode) است. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مراحل تا `6c4b` تکمیل و ادغام شده‌اند؛ مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با ۲۳۵ تست موفق اجرا شده است. مرحله‌ی `6c5` (اندازه‌گیری بودجه‌ی opcode) روی شاخه‌ی کاری آغاز شده؛ تست شبیه‌سازی مسیر تسویه نوشته شده اما هنوز روی localnet اجرا نشده است. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -99,7 +99,7 @@ lmarket/
 | `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
 | `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | انجام و سبز | 4 |
-| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
+| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | در حال انجام؛ تست نوشته شده، اجرای localnet در انتظار است |  |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر بعدی:** `6c5` (اندازه‌گیری بودجه‌ی opcode با simulate و هدف مصرف ≤ ۸۰٪)، سپس کارخانه و رجیستری `6d` تا `6h` (طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر جاری:** `6c5` (تست شبیه‌سازی مسیر کد دوم و تسویه نوشته شده؛ اجرای localnet و اندازه‌گیری مصرف ≤ ۸۰٪ در انتظار است)، سپس کارخانه و رجیستری `6d` تا `6h` (طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -148,7 +148,7 @@ lmarket/
 
 ### قواعد کار روی کد
 
-- **خروجی ترمینال (print، پیام assert تست‌ها، لاگ) باید انگلیسی باشد.** کامنت‌ها، docstringها و مستندات فارسی می‌مانند.
+- **هیچ کدی نباید متن فارسی چاپ یا log کند.** همه‌ی خروجی‌های زمان اجرا، از جمله `print`، log و پیام assert تست، فقط انگلیسی باشند. کامنت‌ها و docstringهای فارسی استقبال می‌شوند و در صورت نیاز باید چرایی، چگونگی و روش کار را توضیح دهند؛ مستندات می‌توانند فارسی یا انگلیسی باشند.
 - تنظیمات فقط در `config.py` است، نه متغیر محیطی. ثابت‌های بالای `contracts/lmarket.py` باید با `config.py` یکی باشند (تست `test_constants_match` بررسی می‌کند).
 - تماس با py-algorand-sdk فقط در `tests/helpers.py` است تا تغییر نسخه‌ی SDK فقط یک فایل را درگیر کند.
 - هر تست رد‌شدن دو چیز را ثابت می‌کند: رد شد، و به همان پیام assert مورد انتظار رد شد (`helpers.rejected`). هر رد‌شدن یک «شاهد موفق» با ورودی درست هم دارد.
@@ -379,7 +379,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. The next stage is `6c5` (opcode-budget measurement). The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. Stage `6c5` (opcode-budget measurement) has started on the working branch; its settlement-path simulation test is written but has not yet been run on localnet. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -461,7 +461,7 @@ lmarket/
 | `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
 | `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | done, green | 4 |
-| `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
+| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | in progress; test written, localnet run pending |  |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Next path:** `6c5` (opcode-budget measurement with localnet simulate; target consumption ≤ 80%), then factory and registry `6d`–`6h` (design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Current path:** `6c5` (the second-code settlement simulation test is written; localnet measurement against the ≤ 80% target is pending), then factory and registry `6d`–`6h` (design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
@@ -510,7 +510,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Working rules for the code
 
-- **Terminal output (prints, test assertion messages, logs) must be in English.** Comments, docstrings and docs stay Persian.
+- **No code may print or log Persian text.** All runtime output, including `print`, logs, and test assertion messages, must be English only. Persian comments and docstrings are encouraged and should explain why, how, and the method where useful; project documentation may be Persian or English.
 - Settings live only in `config.py`, not environment variables. The constants at the top of `contracts/lmarket.py` must match `config.py` (`test_constants_match` checks this).
 - All py-algorand-sdk calls live in `tests/helpers.py`, so an SDK version change touches one file.
 - Each rejection test proves two things: it was rejected, and for the expected assert message (`helpers.rejected`). Each rejection also has a passing "witness" with valid input.
