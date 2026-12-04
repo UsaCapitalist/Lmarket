@@ -150,7 +150,7 @@ lmarket/
 - تماس با py-algorand-sdk فقط در `tests/helpers.py` است تا تغییر نسخه‌ی SDK فقط یک فایل را درگیر کند.
 - هر تست رد‌شدن دو چیز را ثابت می‌کند: رد شد، و به همان پیام assert مورد انتظار رد شد (`helpers.rejected`). هر رد‌شدن یک «شاهد موفق» با ورودی درست هم دارد.
 - پیام‌های assert قرارداد انگلیسی‌اند و باید در TEAL به‌صورت کامنت بمانند (تست `test_teal_keeps_assert_messages`).
-- بعد از هر تغییر قرارداد: `python scripts/build.py` و سپس `pytest`. هش جدید را ثبت کنید.
+- بعد از هر تغییر قرارداد: `python scripts/build.py` و سپس `pytest`. اسکریپت هر دو هش را خودکار در `BUILD.md` ثبت می‌کند؛ ویرایش دستی لازم نیست.
 - روال کامل هر مرحله و رفع باگ بر پایه‌ی تست (تست قرمز، اصلاح، تست سبز با لاگ مالک): `docs/PROGRESS.md` بخش ۲.
 
 ### مشکلات شناخته‌شده و کارهای باز
@@ -255,13 +255,9 @@ python scripts/build.py
 
 **مهم:** بعد از `activate` باید ابتدای خط فرمان `(.venv)` دیده شود. بدون آن `pytest` و `puyapy` پیدا نمی‌شوند.
 
-**گام ۷ · هش برنامه را ثبت کنید**
+**گام ۷ · ثبت خودکار هش برنامه**
 
-هش برنامه‌ی **کامپایل‌شده** (نه سورس پایتون) تعیین می‌کند چه کدی اجرا می‌شود. آن را ذخیره کنید؛ در مرحله‌ی تأیید رابط به آن نیاز است.
-
-```bash
-python -c "import hashlib,base64,sys; b=open('build/Lmarket.approval.teal','rb').read(); print(hashlib.sha256(b).hexdigest())"
-```
+هش بایت‌کد **کامپایل‌شده** (نه سورس پایتون و نه صرفاً متن TEAL) مبنای شناسایی برنامه است. اجرای `python scripts/build.py` پس از Build، هش متن TEAL و هش بایت‌کد را با `algod` محلی محاسبه و در `BUILD.md` ثبت می‌کند. مقدارها را دستی محاسبه یا ویرایش نکنید.
 
 **گام ۸ · خطاهای کامپایل را بخوانید**
 
@@ -415,7 +411,7 @@ lmarket/
 ├── pytest.ini             # only tests/ is collected
 ├── config.py              # all settings (no environment variables)
 ├── contracts/lmarket.py   # PuyaPy contract (built stage by stage; not final)
-├── scripts/build.py       # compile with puyapy and print the TEAL hash
+├── scripts/build.py       # compile with puyapy and refresh TEAL and bytecode hash anchors
 ├── tests/                 # test_<id>_….py, helpers.py, signing_message.py (on localnet)
 ├── docs/PROGRESS.md       # source of truth: past, present, next stage, workflow, factory design
 ├── docs/RISKS.md          # independent-review findings and fix status (to strengthen the tests)
@@ -513,7 +509,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - All py-algorand-sdk calls live in `tests/helpers.py`, so an SDK version change touches one file.
 - Each rejection test proves two things: it was rejected, and for the expected assert message (`helpers.rejected`). Each rejection also has a passing "witness" with valid input.
 - Contract assert messages are English and must survive in the TEAL as comments (`test_teal_keeps_assert_messages`).
-- After every contract change: `python scripts/build.py`, then `pytest`. Record the new hash.
+- After every contract change: run `python scripts/build.py`, then `pytest`. The script automatically records both hashes in `BUILD.md`; no manual edit is needed.
 - Full per-stage workflow and test-first bug fixing (red test, fix, green test with the owner's log): `docs/PROGRESS.md` section 2.
 
 ### Known issues and open work
@@ -604,11 +600,8 @@ Expected output: `*.approval.teal` and `*.clear.teal` (the TEAL programs), `*.ar
 
 **Important:** after `activate` the prompt must start with `(.venv)`. Without it `pytest` and `puyapy` are not found.
 
-**Step 7 · Record the program hash**
-The hash of the **compiled** program (not the Python source) determines what runs. Save it; the front end will check it against the chain.
-```bash
-python -c "import hashlib; print(hashlib.sha256(open('build/Lmarket.approval.teal','rb').read()).hexdigest())"
-```
+**Step 7 · Automatically record the program hashes**
+The compiled bytecode hash—not the Python source hash or merely the TEAL text hash—is the program fingerprint. Running `python scripts/build.py` compiles the TEAL with the local `algod` and automatically records both the TEAL-text and bytecode hashes in `BUILD.md`. Do not calculate or edit these values manually.
 
 **Step 8 · Read compile errors**
 - `puyapy` errors point to a file, line and column. Look at that line in `contracts/lmarket.py`.
