@@ -1,6 +1,6 @@
 # ریسک‌ها و بک‌لاگ رفع: Lmarket
 
-> **English summary.** Merged register of defects and risks for the Lmarket collateral contract, from two independent code-only reviews at commit `044ad09` (stage 6c). Nothing was compiled or run during review. Items marked **before 6d** must be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Decisions in section "تصمیم‌های گرفته‌شده" are final unless reopened explicitly.
+> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stage 6e has since been implemented and owner-tested; see `docs/PROGRESS.md` for its verification evidence. Decisions in section "تصمیم‌های گرفته‌شده" are final unless reopened explicitly.
 
 **نقش این فایل:** ثبت یافته‌های **بررسی‌های مستقل** پروژه، برای بهتر کردن تست‌ها. تست‌هایی که خودمان می‌نویسیم ممکن است کافی نباشند؛ هر یافته باید به یک تست تبدیل شود و رفع باگ بر پایه‌ی همان تست است (بخش «قواعد این بک‌لاگ»). **گزارش پیشرفت، پلن مرحله‌ها و روال کار در `docs/PROGRESS.md` است** و اینجا نیست (بخش‌های ۲ و ۵ آن).
 
@@ -22,11 +22,12 @@
 
 ---
 
-## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۰۴)
+## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۰۴؛ به‌روزرسانی پس از آزمون مرحله‌ی 6e)
 
 | وضعیت | آیتم‌ها | مرجع |
 |---|---|---|
 | **رفع‌شده** و ادغام‌شده در `decentralized` | R-01، R-02، R-03، R-04، R-06، R-07، R-08، R-17، R-18، R-19، R-20، R-21، R-22، R-24، R-25، R-26، N-01، N-02 | شواهد، تست‌ها و merge commit در `docs/PROGRESS.md` بخش‌های ۳ و ۴ |
+| **مرحله‌ی 6e؛ پیاده‌سازی و آزمون‌شده، ادغام‌نشده** | ساخت معامله فقط از Factory، منشأ `creator`/`factory_id`، MBR و box ثبت‌کننده، بازپرداخت مازاد، رد ساخت مستقیم | PR #10؛ Build موفق و ۲۵۷ تست کامل موفق روی شاخه‌ی مرحله |
 | **رفع‌شده** (در بازبینی مستندات) | R-28 | README |
 | **باز** | سایر آیتم‌ها | ستون «مرحله» در جدول‌های زیر |
 
