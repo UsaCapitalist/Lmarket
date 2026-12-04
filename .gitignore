@@ -13,6 +13,7 @@ __pycache__/
 
 # PuyaPy / AlgoKit build output (regenerate with puyapy)
 build/
+contracts/embedded_lmarket.py
 .algokit/
 
 # Editor/OS

@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مراحل تا `6c4b` تکمیل و ادغام شده‌اند؛ مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با ۲۳۵ تست موفق اجرا شده است. مرحله‌ی `6c5` (اندازه‌گیری بودجه‌ی opcode) روی شاخه‌ی کاری آغاز شده؛ تست شبیه‌سازی مسیر تسویه نوشته شده اما هنوز روی localnet اجرا نشده است. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ی `6c5` در PR #7 ادغام شده است؛ لاگ مالک برای آن Build موفق، یک تست اختصاصی و ۲۳۶ تست کامل موفق با ۶ هشدار را ثبت می‌کند. مرحله‌ی `6d` نیز روی شاخه‌ی `stage-6d-factory` پیاده‌سازی، Build و آزمون شده و با تأیید مالک آماده‌ی ادغام است: Build موفق، هر ۳ آزمون اختصاصی و ۲۳۹ آزمون کامل موفق با ۶ هشدار. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -68,7 +68,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با AlgoKit localnet، پس از ادغام مرحله‌ی `6c4b` (R-02/N-02)، مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با **۲۳۵ passed, ۶ warnings** در ۴۵۰٫۴۳ ثانیه سبز شد؛ هشدارها از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. مراحل تا `6c4b` ادغام شده‌اند. هش متن TEAL و هش بایت‌کد فقط در `BUILD.md` نگهداری و با `python scripts/build.py` به‌صورت خودکار به‌روز می‌شوند؛ مقادیر هش در این README تکرار نمی‌شوند.
+**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۴، مالک روی ویندوز با AlgoKit localnet مرحله‌ی `6d` را تأیید کرد: `python scripts/build.py` موفق، `pytest -q tests/test_06d_factory.py` با **۳ passed** و مجموعه‌ی کامل `pytest -q` با **۲۳۹ passed, ۶ warnings** در ۴۳۶٫۶۶ ثانیه سبز شد. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. هش متن TEAL و هش بایت‌کد Lmarket فقط در `BUILD.md` نگهداری و با `python scripts/build.py` به‌صورت خودکار به‌روز می‌شوند؛ مرحله‌ی `6d` کد قرارداد Lmarket را تغییر نداده و Factory را به‌عنوان قرارداد جداگانه کامپایل می‌کند. مقادیر هش در این README تکرار نمی‌شوند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -99,8 +99,8 @@ lmarket/
 | `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
 | `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | انجام و سبز | 4 |
-| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | در حال انجام؛ تست نوشته شده، اجرای localnet در انتظار است |  |
-| `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
+| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | انجام و ادغام‌شده؛ PR #7، ۱ تست اختصاصی و ۲۳۶ تست کامل طبق لاگ مالک |  |
+| `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | Build و تست مالک موفق؛ آماده‌ی ادغام با تأیید مالک | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** `6c5` (تست شبیه‌سازی مسیر کد دوم و تسویه نوشته شده؛ اجرای localnet و اندازه‌گیری مصرف ≤ ۸۰٪ در انتظار است)، سپس کارخانه و رجیستری `6d` تا `6h` (طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر جاری:** مرحله‌ی `6d` با Build موفق، ۳ آزمون اختصاصی و ۲۳۹ آزمون کامل موفق، با تأیید مالک آماده‌ی ادغام است. پس از ادغام، مرحله‌ی بعد `6e` (ساخت معامله از طریق کارخانه) است؛ سپس `6f` تا `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -379,7 +379,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. Stage `6c5` (opcode-budget measurement) has started on the working branch; its settlement-path simulation test is written but has not yet been run on localnet. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stage `6c5` is merged (PR #7; owner-reported build success, 1 dedicated test and 236 full-suite passes with 6 warnings). Stage `6d` is implemented on `stage-6d-factory` and owner-verified: build succeeded, all 3 dedicated tests passed, and the full suite reported 239 passed with 6 deprecation warnings. The owner approved the stage for merge. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -430,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, after stage `6c4b` (R-02/N-02) was merged, the full suite passed on 2026-12-04: **235 passed, 6 warnings** in 450.43 seconds. The warnings are `DeprecationWarning`s in `tests/test_06c2_pay_type.py`, not test failures. Stages through `6c4b` are merged. Current approval TEAL and bytecode hashes are maintained only in `BUILD.md` and are refreshed automatically by `python scripts/build.py`.
+**Last recorded owner verification:** on 2026-12-04, the owner ran `python scripts/build.py` successfully on `stage-6d-factory`, the dedicated suite reported **3 passed**, and the full suite reported **239 passed, 6 warnings** in 436.66 seconds. The six warnings are deprecations in `tests/test_06c2_pay_type.py`, not test failures. Stage `6d` has owner approval for merge. Lmarket's approval TEAL and bytecode anchors remain in `BUILD.md`; the Factory is compiled separately and its TEAL outputs are checked by the stage tests.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -461,8 +461,8 @@ lmarket/
 | `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
 | `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | done, green | 4 |
-| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | in progress; test written, localnet run pending |  |
-| `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
+| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | done and merged, PR #7; 1 dedicated test and 236 full-suite passes per owner's recorded log |  |
+| `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | owner-verified; Build successful, 3 dedicated tests and 239 full-suite tests passed; approved for merge | 3 |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** `6c5` (the second-code settlement simulation test is written; localnet measurement against the ≤ 80% target is pending), then factory and registry `6d`–`6h` (design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Current path:** stage `6d` is owner-verified and approved for merge (successful build, 3 dedicated tests, 239 full-suite tests; 6 deprecation warnings). Next is `6e`, which moves deal creation through the factory, followed by `6f`–`6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
