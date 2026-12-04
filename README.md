@@ -93,8 +93,8 @@ lmarket/
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
 | `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | انجام (ادغام‌شده تا R-03؛ هش `2aaae277…1a20` در آن زمان) | 17 |
-| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | در شاخه، منتظر ادغام |  |
-| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | در شاخه، منتظر ادغام |  |
+| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
+| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)؛ ۶ تست قدیمی بازنویسی یا حذف می‌شوند | برنامه‌ریزی‌شده |  |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
@@ -456,8 +456,8 @@ lmarket/
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
 | `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | done (223 tests green at closure; hash `2aaae277…1a20` at that time) | 17 |
-| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | in branch, awaiting merge |  |
-| `6c4a` | R-19: buyer and seller keys must differ | in branch, awaiting merge |  |
+| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
+| `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); 6 old tests are rewritten or removed | planned |  |
 | `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
