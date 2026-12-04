@@ -1,9 +1,7 @@
 """
 مرحله‌ی 6c3 · R-03: لنگر اعتماد باید هش بایت‌کد باشد، نه هش متن TEAL.
 
-هش `sha256(base64decode(approval-program))` از `algod.compile` روی متن TEAL ساخته‌شده، باید با
-خط «approval bytecode sha256» در BUILD.md برابر باشد. اگر BUILD.md چنین خطی نداشته باشد، تست قرمز است
-(نشانه‌ی این‌که لنگر هنوز ثبت نشده). سند ثبت‌شده باید با همان کامپایل روی algod بازتولید شود.
+پس از اجرای `scripts/build.py`، هش `sha256(base64decode(approval-program))` از `algod.compile` روی متن TEAL ساخته‌شده باید با خط «approval bytecode sha256» در BUILD.md برابر باشد. Build این لنگر را خودکار ثبت می‌کند؛ این تست بررسی می‌کند مقدار ثبت‌شده با خروجی واقعی algod همان اجرای محلی سازگار باشد.
 """
 import base64
 import hashlib
