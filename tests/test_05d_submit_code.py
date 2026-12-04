@@ -9,6 +9,7 @@ from nacl.signing import SigningKey
 
 import config
 import helpers
+from codes import lock_app, locked_app_with_given_keys
 import signing_message as sm
 from helpers import ALGO, rejected
 
@@ -45,22 +46,11 @@ def message_for(app, role):
     )
 
 
-def locked_app(alice, bob):
-    app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
-    helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, AGREED)
-    helpers.deposit(app, alice, AGREED)
-    assert helpers.read_state(app)["locked"] == 1
-    return app
-
-
 def locked_app_with_keys(alice, bob):
     """آلیس فروشنده، باب خریدار؛ قفل‌شده و هر دو کلید ثبت‌شده."""
-    app = locked_app(alice, bob)
-    sk_b, pk_b = keypair()
-    sk_s, pk_s = keypair()
-    helpers.register_key(app, bob, pk_b)
-    helpers.register_key(app, alice, pk_s)
+    app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
+    helpers.activate(app, alice, config.APP_FUND)
+    sk_b, sk_s = lock_app(app, alice, bob, AGREED)
     return app, sk_b, sk_s
 
 
@@ -129,12 +119,9 @@ def test_invalid_role_is_rejected(alice, bob):
     helpers.submit_code(app, bob, 1, sign(sk_s, message_for(app, 1)))         # شاهد
 
 
-def test_signature_length_and_key_registration_are_required(alice, bob):
-    app = locked_app(alice, bob)
-    with rejected(R_NO_KEY):
-        helpers.submit_code(app, bob, 1, b"\x01" * 64)            # فروشنده کلید ثبت نکرده
-    sk_s, pk_s = keypair()
-    helpers.register_key(app, alice, pk_s)
+# R-02: بخش «کلید ثبت‌نشده» روی قرارداد قفل‌شده دیگر پیش نمی‌آید؛ فقط شرط طول امضا می‌ماند
+def test_signature_length_is_required(alice, bob):
+    app, sk_b, sk_s = locked_app_with_keys(alice, bob)
     good = sign(sk_s, message_for(app, 1))
     for bad in (b"", good[:63], good + b"\x00"):
         with rejected(R_LEN):
@@ -148,6 +135,7 @@ def test_not_available_before_lock(alice, bob):
     helpers.activate(app, alice, config.APP_FUND)
     sk_s, pk_s = keypair()
     helpers.register_key(app, alice, pk_s)
+    helpers.register_key(app, bob, keypair()[1])                  # R-02: هر دو کلید پیش از واریزی‌ها
     helpers.deposit(app, bob, AGREED)                             # فقط یک طرف: قفل نیست
     with rejected(R_LOCK):
         helpers.submit_code(app, bob, 1, b"\x01" * 64)
@@ -160,9 +148,9 @@ def test_code_from_another_contract_is_rejected():
     alice = helpers.new_actor("alice_rich", funded=40 * ALGO)
     bob = helpers.new_actor("bob_rich", funded=40 * ALGO)
     sk_s, pk_s = keypair()
-    a, b = locked_app(alice, bob), locked_app(alice, bob)
-    for app in (a, b):
-        helpers.register_key(app, alice, pk_s)
+    pk_b = keypair()[1]
+    a = locked_app_with_given_keys(alice, bob, AGREED, pk_s, pk_b)
+    b = locked_app_with_given_keys(alice, bob, AGREED, pk_s, pk_b)
     sig_a = sign(sk_s, message_for(a, 1))
     with rejected(R_SIG):
         helpers.submit_code(b, bob, 1, sig_a)                     # کد قرارداد الف در قرارداد ب بی‌اعتبار است
@@ -200,19 +188,6 @@ def test_submit_code_changes_no_other_state(alice, bob):
     assert {k: v for k, v in after.items() if k != "seller_code_at"} == {k: v for k, v in before.items() if k != "seller_code_at"}
 
 
-def test_signer_key_is_frozen_only_after_its_own_code_is_recorded(alice, bob):
-    app, sk_b, sk_s = locked_app_with_keys(alice, bob)
-    sk_new, pk_new = keypair()
-    helpers.rotate_key(app, alice, pk_new)                        # پیش از ثبت کد، تعویض آزاد است (شاهد)
-    helpers.submit_code(app, bob, 1, sign(sk_new, message_for(app, 1)))
-    with rejected(R_FROZEN):
-        helpers.rotate_key(app, alice, keypair()[1])              # کلید فروشنده پس از ثبت کدش قفل است
-    assert helpers.read_state(app)["seller_key_n"] == 1           # فقط همان یک تعویض پیش از قفل
-    sk_b2, pk_b2 = keypair()
-    helpers.rotate_key(app, bob, pk_b2)                           # کلید خریدار هنوز قفل نیست
-    helpers.submit_code(app, alice, 2, sign(sk_b2, message_for(app, 2)))
-    with rejected("already settled"):
-        # کد دوم همان لحظه تسویه می‌کند، پس قفل کلید خریدار جدا از تسویه قابل مشاهده نیست؛
-        # رد شدن با «already settled» (R-01) است، نه «key frozen after code».
-        helpers.rotate_key(app, bob, keypair()[1])
-    assert helpers.read_state(app)["buyer_key_n"] == 1
+# N-02: تعویض کلید پس از قفل بسته است و ثبت کد فقط پس از قفل ممکن است؛ تست «کلید پس از کد قفل می‌شود»
+# حذف شد (پوشش جدید: tests/test_06c4_lock_keys.py::test_rotate_after_lock_is_rejected)
+

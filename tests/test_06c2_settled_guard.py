@@ -5,8 +5,9 @@ mark_paid، mark_shipped، register_key و rotate_key پس از settled = 1 با
 """
 import os
 
+import config
 import helpers
-from codes import buyer_code, locked_app_with_keys, seller_code
+from codes import buyer_code, keypair, locked_app_with_keys, seller_code
 from helpers import ALGO, rejected
 
 AGREED = 2 * ALGO
@@ -23,13 +24,22 @@ def settled_app(alice, bob):
 
 # ---------------------------------------------------------------- شاهد: پیش از تسویه کار می‌کنند
 def test_methods_work_before_settlement(alice, bob):
-    app, _, _ = locked_app_with_keys(alice, bob, AGREED)
+    # rotate_key فقط پیش از قفل مجاز است؛ ثبت کلید دوم و تکمیل واریزی‌ها سپس قفل را ایجاد می‌کند.
+    app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * 86_400)
+    helpers.activate(app, alice, config.APP_FUND)
+    _, buyer_key = keypair()
+    _, seller_key = keypair()
+    helpers.register_key(app, bob, buyer_key)
+    helpers.rotate_key(app, bob, os.urandom(32))
+    assert helpers.read_state(app)["buyer_key_n"] == 1
+    helpers.register_key(app, alice, seller_key)
+    helpers.deposit(app, bob, AGREED)
+    helpers.deposit(app, alice, AGREED)
+    assert helpers.read_state(app)["locked"] == 1
     helpers.mark_paid(app, bob)
     helpers.mark_shipped(app, alice)
     assert helpers.read_state(app)["paid"] == 1
     assert helpers.read_state(app)["shipped"] == 1
-    helpers.rotate_key(app, bob, os.urandom(32))                 # کلید جدید پیش از تسویه مجاز است
-    assert helpers.read_state(app)["buyer_key_n"] == 1
 
 
 # ---------------------------------------------------------------- رد پس از تسویه، بدون تغییر حالت

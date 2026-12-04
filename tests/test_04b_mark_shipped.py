@@ -5,6 +5,7 @@
 """
 import config
 import helpers
+from codes import lock_app, register_keys
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -25,9 +26,7 @@ def active_app(alice, bob):
 
 def locked_app(alice, bob):
     app = active_app(alice, bob)
-    helpers.deposit(app, bob, AGREED)
-    helpers.deposit(app, alice, AGREED)
-    assert helpers.read_state(app)["locked"] == 1
+    lock_app(app, alice, bob, AGREED)
     return app
 
 
@@ -77,6 +76,7 @@ def test_cannot_mark_shipped_before_lock(alice, bob):
     with rejected(R_LOCK):
         helpers.mark_shipped(app, alice)
     assert helpers.read_state(app)["shipped"] == 0
+    register_keys(app, alice, bob)                            # هر دو کلید پیش از تکمیل قفل
     helpers.deposit(app, bob, AGREED)                         # شاهد: پس از قفل مجاز می‌شود
     helpers.mark_shipped(app, alice)
     assert helpers.read_state(app)["shipped"] == 1
@@ -122,6 +122,7 @@ def test_both_marks_do_not_release_locked_collateral(alice, bob):
 
 def test_surplus_stays_withdrawable_after_mark_shipped(alice, bob):
     app = active_app(alice, bob)
+    register_keys(app, alice, bob)
     helpers.deposit(app, alice, 7 * ALGO)                     # ۲ ALGO مازاد برای فروشنده
     helpers.deposit(app, bob, AGREED)
     helpers.mark_shipped(app, alice)

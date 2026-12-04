@@ -7,6 +7,7 @@ from algosdk import encoding
 
 import config
 import helpers
+from codes import lock_app, register_keys
 import signing_message as sm
 from helpers import ALGO, rejected
 
@@ -27,9 +28,7 @@ VECTOR_HEX = (
 def locked_app(alice, bob, agreed=AGREED, due=7 * DAY):
     app = helpers.deploy(alice, bob.address, alice.address, agreed, due)
     helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, agreed)
-    helpers.deposit(app, alice, agreed)
-    assert helpers.read_state(app)["locked"] == 1
+    lock_app(app, alice, bob, agreed)
     return app
 
 
@@ -72,6 +71,7 @@ def test_roles_differ_only_in_the_role_byte(alice, bob):
 def test_message_is_not_defined_before_lock(alice, bob):
     app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
     helpers.activate(app, alice, config.APP_FUND)
+    register_keys(app, alice, bob)
     helpers.deposit(app, bob, AGREED)                             # فقط یک طرف: قفل نیست
     with rejected(R_LOCK):
         helpers.message(app, bob, 1)
