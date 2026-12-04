@@ -7,7 +7,7 @@ import time
 
 import config
 import helpers
-from codes import lock_app
+from codes import lock_app, register_keys
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -54,6 +54,7 @@ def test_activate_records_time_and_only_that_time(alice, bob):
 def test_lock_time_is_recorded_only_when_lock_happens(alice, bob):
     app = new_app(alice, bob)
     helpers.activate(app, alice, config.APP_FUND)
+    register_keys(app, alice, bob)
     helpers.deposit(app, bob, AGREED)                         # فقط یک طرف: قفل نیست
     assert helpers.read_state(app)["locked_at"] == 0
     helpers.deposit(app, alice, AGREED)                       # شاهد: با واریز طرف دوم قفل می‌شود
