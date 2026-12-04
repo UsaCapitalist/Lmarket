@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ها تا `6c` انجام و سبز هستند و `6c2` (سخت‌سازی بر اساس `docs/RISKS.md`) در حال انجام است (۲۰۸ تست سبز). فهرست کامل مرحله‌ها در «مرحله‌ها» و گزارش ادامه‌ی کار و پلن در `docs/PROGRESS.md` است (منبع حقیقت وضعیت؛ جدول این فایل نسخه‌ی خلاصه است). هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مراحل تا `6c4b` تکمیل و ادغام شده‌اند؛ مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با ۲۳۵ تست موفق اجرا شده است. مرحله‌ی بعد `6c5` (اندازه‌گیری بودجه‌ی opcode) است. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -24,12 +24,15 @@
 | مرحله | خریدار (Bob) | فروشنده (Alice) |
 |---|---|---|
 | ۱. ساخت و فعال‌سازی | قرارداد را می‌سازد یا فعال می‌کند | قرارداد را می‌سازد یا فعال می‌کند |
-| ۲. واریز وثیقه | مبلغ توافقی را واریز می‌کند | مبلغ توافقی را واریز می‌کند |
-| ۳. قفل | با رسیدن هر دو واریزی، هر دو وثیقه قفل می‌شوند | |
-| ۴. پرداخت و ارسال (بیرون از زنجیره) | وجه را پرداخت می‌کند و ثبت می‌زند | کالا را می‌فرستد و ثبت می‌زند |
-| ۵. تأیید دریافت وجه | کد فروشنده را وارد می‌کند | کد تأیید دریافت وجه را می‌سازد |
-| ۶. تأیید دریافت کالا | کد تأیید دریافت کالا را می‌سازد | کد خریدار را وارد می‌کند |
-| ۷. تسویه | با ثبت هر دو کد، وثیقه‌ها به صاحبانشان برمی‌گردد | |
+| ۲. ثبت کلیدها | کلید عمومی Ed25519 خود را ثبت می‌کند | کلید عمومی Ed25519 خود را ثبت می‌کند |
+| ۳. واریز وثیقه | مبلغ توافقی را واریز می‌کند | مبلغ توافقی را واریز می‌کند |
+| ۴. قفل | فقط پس از تکمیل هر دو واریزی و ثبت هر دو کلید، هر دو وثیقه قفل می‌شوند | |
+| ۵. پرداخت و ارسال (بیرون از زنجیره) | وجه را پرداخت می‌کند و ثبت می‌زند | کالا را می‌فرستد و ثبت می‌زند |
+| ۶. تأیید دریافت وجه | کد فروشنده را وارد می‌کند | کد تأیید دریافت وجه را می‌سازد |
+| ۷. تأیید دریافت کالا | کد تأیید دریافت کالا را می‌سازد | کد خریدار را وارد می‌کند |
+| ۸. تسویه | با ثبت هر دو کد، وثیقه‌ها به صاحبانشان برمی‌گردد | |
+
+ترتیب ثبت کلیدها و واریز وثیقه‌ها اجباری نیست؛ هرکدام از این دو رویداد که آخرین شرط لازم را کامل کند، قفل را فعال می‌کند.
 
 - اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **مهلت خودکار وجود ندارد و این عمدی است.**
 - مهلت اعلام‌شده فقط نشانه‌ی اعتبار است؛ هیچ وجهی را آزاد نمی‌کند.
@@ -65,7 +68,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۳۴ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04 از `6c2`، N-01، R-20، R-22 و R-26 از `6c3`، R-08 از `6c4`، R-19 از `6c4a`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL و هش بایت‌کد به‌صورت خودکار هنگام اجرای `python scripts/build.py` در جدول «هش‌های ثبت‌شده» فایل `BUILD.md` نگهداری می‌شوند؛ از تکرار مقادیر هش در README خودداری می‌شود.
+**آخرین وضعیت تأییدشده:** روی ویندوز با AlgoKit localnet، پس از ادغام مرحله‌ی `6c4b` (R-02/N-02)، مجموعه‌ی کامل تست‌ها در ۲۰۲۶-۱۲-۰۴ با **۲۳۵ passed, ۶ warnings** در ۴۵۰٫۴۳ ثانیه سبز شد؛ هشدارها از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. مراحل تا `6c4b` ادغام شده‌اند. هش متن TEAL و هش بایت‌کد فقط در `BUILD.md` نگهداری و با `python scripts/build.py` به‌صورت خودکار به‌روز می‌شوند؛ مقادیر هش در این README تکرار نمی‌شوند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -95,7 +98,7 @@ lmarket/
 | `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | انجام (ادغام‌شده تا R-03؛ هش `2aaae277…1a20` در آن زمان) | 17 |
 | `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
 | `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
-| `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)؛ ۶ تست قدیمی بازنویسی یا حذف می‌شوند | برنامه‌ریزی‌شده |  |
+| `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | انجام و سبز | 4 |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
@@ -126,13 +129,13 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر بعدی:** `6c4b` و `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر بعدی:** `6c5` (اندازه‌گیری بودجه‌ی opcode با simulate و هدف مصرف ≤ ۸۰٪)، سپس کارخانه و رجیستری `6d` تا `6h` (طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
 - بدون مدیر، بدون به‌روزرسانی، بدون کلید ناشر. تأیید صحت برنامه با هش TEAL کامپایل‌شده است، نه سورس پایتون.
   از `6e` به بعد صحت یعنی «برنامه را کارخانه‌ی رسمی ساخته است»؛ هش TEAL کارخانه همچنان با کامپایل‌شده تطبیق داده می‌شود.
-- پیش از قفل، هر طرف هر لحظه واریزی خود را برمی‌دارد. با رسیدن واریزی هر دو طرف به مبلغ توافقی، **دقیقاً همان مبلغ** از هر طرف قفل می‌شود؛ مازاد آزاد و قابل برداشت می‌ماند.
+- پیش از قفل، هر طرف هر لحظه واریزی خود را برمی‌دارد. قفل فقط وقتی انجام می‌شود که واریزی هر دو طرف به مبلغ توافقی رسیده و کلید عمومی هر دو طرف ثبت شده باشد (`buyer_key_at != 0` و `seller_key_at != 0`). در آن لحظه **دقیقاً همان مبلغ** از هر طرف قفل می‌شود؛ مازاد آزاد و قابل برداشت می‌ماند. ثبت کلید دوم یا تکمیل واریزی دوم می‌تواند شرط نهایی قفل را کامل کند.
 - هیچ وثیقه‌ای پیش از ثبت **هر دو** کد تأیید آزاد نمی‌شود. مهلت (`due_secs`) فقط اطلاع‌رسانی است و هرگز وجهی را آزاد نمی‌کند.
 - کد تأیید باید امضای Ed25519 طرف مقابل باشد، روی پیامی که به شناسه‌ی قرارداد گره خورده است تا در قرارداد دیگر قابل بازاستفاده نباشد.
 - قرارداد بی‌طرف می‌ماند و حق دخالت ندارد. اعتبار (قراردادهای باز، مدت، سن کیف پول) به بازار سپرده می‌شود و رابط فقط هشدار می‌دهد.
@@ -376,7 +379,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c` are done and green, and `6c2` (hardening from `docs/RISKS.md`) is in progress (208 tests green). The full stage list is under "Stages" and the continuation report and plan is `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. The next stage is `6c5` (opcode-budget measurement). The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -390,12 +393,15 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 | Step | Buyer (Bob) | Seller (Alice) |
 |---|---|---|
 | 1. Create and activate | Creates or activates the contract | Creates or activates the contract |
-| 2. Deposit collateral | Deposits the agreed amount | Deposits the agreed amount |
-| 3. Lock | Both collaterals lock once both deposits reach the amount | |
-| 4. Pay and ship (off-chain) | Pays and records it | Ships and records it |
-| 5. Confirm payment | Enters the seller's code | Generates the payment code |
-| 6. Confirm delivery | Generates the delivery code | Enters the buyer's code |
-| 7. Settlement | Both collaterals return once both codes are recorded | |
+| 2. Register keys | Registers their Ed25519 public key | Registers their Ed25519 public key |
+| 3. Deposit collateral | Deposits the agreed amount | Deposits the agreed amount |
+| 4. Lock | Both collaterals lock only after both deposits reach the amount and both keys are registered | |
+| 5. Pay and ship (off-chain) | Pays and records it | Ships and records it |
+| 6. Confirm payment | Enters the seller's code | Generates the payment code |
+| 7. Confirm delivery | Generates the delivery code | Enters the buyer's code |
+| 8. Settlement | Both collaterals return once both codes are recorded | |
+
+Key registration and deposits do not have a required order; whichever event satisfies the final lock condition triggers the lock.
 
 - If one party does not confirm, both collaterals stay locked. **There is no automatic timeout, by design.**
 - A stated deadline is a reputation signal only; it never releases funds.
@@ -424,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all 234 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01, R-20, R-22 and R-26 of `6c3`, R-08 of `6c4`, R-19 of `6c4a`) are green; run with `pytest -q`. Current approval TEAL text sha256: `1b03b8e45fd54b08d5d1dd6e4eb2ffd45252dc4b056ff02cb564b8f61a7d867b`; bytecode sha256: `79f114632568b46b31eb446f5accf4e8c45baad81cefd1542fd0d5a6abd1f792`.
+**Last verified state:** on Windows with AlgoKit localnet, after stage `6c4b` (R-02/N-02) was merged, the full suite passed on 2026-12-04: **235 passed, 6 warnings** in 450.43 seconds. The warnings are `DeprecationWarning`s in `tests/test_06c2_pay_type.py`, not test failures. Stages through `6c4b` are merged. Current approval TEAL and bytecode hashes are maintained only in `BUILD.md` and are refreshed automatically by `python scripts/build.py`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -454,7 +460,7 @@ lmarket/
 | `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | done (223 tests green at closure; hash `2aaae277…1a20` at that time) | 17 |
 | `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
 | `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
-| `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); 6 old tests are rewritten or removed | planned |  |
+| `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | done, green | 4 |
 | `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
@@ -485,13 +491,13 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Next path:** `6c4b` and `6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Next path:** `6c5` (opcode-budget measurement with localnet simulate; target consumption ≤ 80%), then factory and registry `6d`–`6h` (design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
 - No admin, no upgrade, no publisher key. Integrity is checked by the hash of the compiled TEAL, not the Python source.
   From `6e` on, authenticity means "the app was created by the official factory"; the factory's own TEAL hash is still matched against the compiled output.
-- Before lock, each party can withdraw at any time. When both deposits reach the agreed amount, **exactly that amount** is locked from each side; the surplus stays free and withdrawable.
+- Before lock, each party can withdraw at any time. Lock occurs only when both deposits have reached the agreed amount and both public keys are registered (`buyer_key_at != 0` and `seller_key_at != 0`). At that point **exactly the agreed amount** is locked from each side; the surplus stays free and withdrawable. Either the second completed deposit or the second key registration may satisfy the final lock condition.
 - No collateral is released before **both** confirmation codes are recorded. The deadline (`due_secs`) is informational and never releases funds.
 - A confirmation code must be the counterparty's Ed25519 signature over a message bound to the app id, so it cannot be replayed in another contract.
 - The contract stays neutral and has no right to intervene. Reputation (open contracts, duration, wallet age) is left to the market; the UI only warns.

@@ -35,8 +35,10 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `1b03b8e45fd54b08d5d1dd6e4eb2ffd45252dc4b056ff02cb564b8f61a7d867b` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `79f114632568b46b31eb446f5accf4e8c45baad81cefd1542fd0d5a6abd1f792` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `ddb3c10dba72c54fffb1e592c6ceed3d7dafe35ce8e2fb3a5cd0585f21fc8a59` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `fcfdc9a02c50d1597b9f0620053ea9e9e06e1444252920ee27d30a185fdcb0d2` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+
+**آخرین بازتولید تأییدشده (۲۰۲۶-۱۲-۰۴):** پس از ادغام مرحله‌ی `6c4b` در `decentralized`، اجرای `python scripts/build.py` این دو مقدار را ثبت کرد. مرجع commit ادغام: `2e4c2604552265a75381f29073d7062d45166651`.
 
 ## محدودیت‌ها
 
