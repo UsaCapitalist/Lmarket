@@ -320,7 +320,7 @@ pytest -q
 > (3) deleting a settled deal no longer loses the reputation summary. Stages: `6d` embed program in factory,
 > `6e` create-through-factory (Lmarket `create` changes; all old tests must stay green through `helpers.deploy`),
 > `6f` reclaim of the app's minimum balance from the factory, `6g` settlement record in registry boxes,
-> `6h` open-deal boxes, `7e` adversarial tests of factory/registry. Nothing in this file is implemented yet.
+> `6h` open-deal boxes, `7e` adversarial tests of factory/registry. Stage 6d is implemented on its working branch; owner build and test verification is pending. Stages 6e–6h and 7e are not implemented.
 
 وضعیت: **طراحی تصویب‌شده؛ مرحله‌ی 6d در شاخه‌ی کاری پیاده‌سازی شده و منتظر Build و تست مالک است.** مراحل `6e` تا `6h` و `7e` هنوز پیاده‌سازی نشده‌اند. تصمیم مالک پروژه در ۲۰۲۶-۱۱-۲۹ («مسیر ب»).
 
