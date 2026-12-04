@@ -233,6 +233,19 @@ class Lmarket(ARC4Contract):
 
         log("EVENT:created")
 
+    @arc4.abimethod(name="create", create="require")
+    def create_legacy(
+        self,
+        buyer: arc4.Address,
+        seller: arc4.Address,
+        agreed: arc4.UInt64,
+        due_secs: arc4.UInt64,
+        burn: arc4.UInt64,
+    ) -> None:
+        """Reject the pre-factory five-argument create selector explicitly."""
+        assert Global.caller_application_id != UInt64(0), "must be created by factory"
+        assert False, "legacy create selector is unsupported"
+
     @arc4.abimethod
     def activate(self, pay: gtxn.PaymentTransaction) -> None:
         """
