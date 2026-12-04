@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`decentralized`):** قرارداد PuyaPy مرحله‌به‌مرحله ساخته می‌شود و هنوز **قرارداد نهایی ندارد**. مرحله‌ی `6c5` در PR #7 ادغام شده است؛ لاگ مالک برای آن Build موفق، یک تست اختصاصی و ۲۳۶ تست کامل موفق با ۶ هشدار را ثبت می‌کند. مرحله‌ی `6d` نیز روی شاخه‌ی `stage-6d-factory` پیاده‌سازی، Build و آزمون شد و در PR #8 ادغام شده است: Build موفق، هر ۳ آزمون اختصاصی و ۲۳۹ آزمون کامل موفق با ۶ هشدار. فهرست کامل مرحله‌ها و گزارش وضعیت در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`stage-6e-create-via-factory`):** مرحله‌ی `6e` ساخت معامله از مسیر Factory را پیاده‌سازی کرده است. مالک در ۲۰۲۶-۱۲-۰۴ Build را با موفقیت اجرا و پس از اصلاح مسیر تأمین کارمزد گروه فعال‌سازی، مجموعه‌ی کامل را با **۲۵۷ passed و ۶ هشدار** سبز کرده است. این شاخه هنوز در `decentralized` ادغام نشده است؛ PR #10 برای ادغام باز است. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -68,7 +68,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۴، مالک روی ویندوز با AlgoKit localnet مرحله‌ی `6d` را تأیید کرد: `python scripts/build.py` موفق، `pytest -q tests/test_06d_factory.py` با **۳ passed** و مجموعه‌ی کامل `pytest -q` با **۲۳۹ passed, ۶ warnings** در ۴۳۶٫۶۶ ثانیه سبز شد. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. هش متن TEAL و هش بایت‌کد Lmarket فقط در `BUILD.md` نگهداری و با `python scripts/build.py` به‌صورت خودکار به‌روز می‌شوند؛ مرحله‌ی `6d` کد قرارداد Lmarket را تغییر نداده و Factory را به‌عنوان قرارداد جداگانه کامپایل می‌کند. مقادیر هش در این README تکرار نمی‌شوند.
+**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۴، مالک روی ویندوز و AlgoKit localnet، `python scripts/build.py` را روی commit `230bc9a` با موفقیت اجرا کرد. پنج فایل آزمون متمرکز در مجموع **۲۵ passed** شدند؛ سپس پس از اصلاح helper فعال‌سازی و آزمون مربوط به `close_remainder_to` در commit `0b74f84`، تست اختصاصی `tests/test_06c2_close_remainder.py` با **۵ passed** و مجموعه‌ی کامل `pytest -q` با **۲۵۷ passed, ۶ warnings** در ۶۱۱٫۳۸ ثانیه سبز شد. تغییرات بین دو commit به کد قرارداد یا ورودی‌های Build دست نزدند. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. هش TEAL و بایت‌کد در `BUILD.md` ثبت شده‌اند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -101,7 +101,7 @@ lmarket/
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | تکمیل‌شده؛ تست موفق | 4 |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
-| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | پیاده‌سازی‌شده؛ Build و تست اجرا‌نشده | ۱۶ مورد (اجرا‌نشده) |
+| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6d` با Build موفق، ۳ آزمون اختصاصی و ۲۳۹ آزمون کامل موفق در PR #8 ادغام شده است. مرحله‌ی بعد `6e` (ساخت معامله از طریق کارخانه) است؛ سپس `6f` تا `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌ی `6d` در PR #8 ادغام شده و مرحله‌ی `6e` روی این شاخه Build و آزمون شده است (۲۵۷ تست کامل موفق). PR #10 برای ادغام `6e` در انتظار است؛ پس از ادغام، مرحله‌های `6f` تا `6h` و مراحل خصمانه‌ی `7` ادامه می‌یابند. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -158,7 +158,7 @@ lmarket/
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- حافظه‌ی سراسری اکنون **۳۰ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای حاشیه `GLOBAL_UINTS = 31` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) با افزودن فیلدِ بدون بالا بردن `config.py` قرمز می‌شود، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- حافظه‌ی سراسری اکنون **۳۱ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای یک اسلات حاشیه `GLOBAL_UINTS = 32` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) با افزودن فیلدِ بدون بالا بردن `config.py` قرمز می‌شود، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
 - یافته‌های بررسی‌های مستقل و وضعیت رفع آن‌ها: `docs/RISKS.md`. آیتم‌های برچسب «قبل از 6d» پیش از ساخت کارخانه بسته می‌شوند.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
@@ -430,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last recorded owner verification:** on 2026-12-04, the owner ran `python scripts/build.py` successfully on `stage-6d-factory`, the dedicated suite reported **3 passed**, and the full suite reported **239 passed, 6 warnings** in 436.66 seconds. The six warnings are deprecations in `tests/test_06c2_pay_type.py`, not test failures. Stage `6d` was merged in PR #8. Lmarket's approval TEAL and bytecode anchors remain in `BUILD.md`; the Factory is compiled separately and its TEAL outputs are checked by the stage tests.
+**Last recorded owner verification:** on 2026-12-04, the owner successfully ran `python scripts/build.py` on commit `230bc9a` using Windows and AlgoKit localnet. The five focused test files reported **25 passed**. After the helper and `close_remainder_to` test adjustment in commit `0b74f84`, `tests/test_06c2_close_remainder.py` reported **5 passed** and the full suite reported **257 passed, 6 warnings** in 611.38 seconds. The changes between those commits did not alter contract source or build inputs. The six warnings are deprecations in `tests/test_06c2_pay_type.py`, not test failures. Stage `6e` is not yet merged; PR #10 is open. Lmarket's approval TEAL and bytecode anchors are recorded in `BUILD.md`; the Factory is compiled separately.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -463,7 +463,7 @@ lmarket/
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | complete; tests passed | 4 |
 | `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed |  |
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
-| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | implemented; build and tests not run | 16 cases (not run) |
+| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned; tests not run |  |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned; tests not run |  |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6d` is closed and merged in PR #8 (successful build, 3 dedicated tests, 239 full-suite tests; 6 deprecation warnings). Next is `6e`, which moves deal creation through the factory, followed by `6f`–`6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
+**Current path:** stage `6d` is merged in PR #8. Stage `6e` has now passed its build and full suite on `stage-6e-create-via-factory` (257 passed); PR #10 is open for merging it into `decentralized`. Next are `6f`–`6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
@@ -520,7 +520,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- The global state now has **30 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 31` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) goes red when a field is added without raising `config.py`, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state now has **31 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 32` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) goes red when a field is added without raising `config.py`, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
