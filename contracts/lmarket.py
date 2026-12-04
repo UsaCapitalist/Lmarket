@@ -244,7 +244,7 @@ class Lmarket(ARC4Contract):
     ) -> None:
         """Reject the pre-factory five-argument create selector explicitly."""
         assert Global.caller_application_id != UInt64(0), "must be created by factory"
-        assert False, "legacy create selector is unsupported"
+        assert Txn.sender == Global.zero_address, "legacy create selector is unsupported"
 
     @arc4.abimethod
     def activate(self, pay: gtxn.PaymentTransaction) -> None:
