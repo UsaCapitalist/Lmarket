@@ -2,20 +2,18 @@
 مرحله‌ی 6c2 (R-21): پرداخت‌های ورودی نباید close_remainder_to داشته باشند.
 اگر پرداخت این فیلد را داشته باشد، کل موجودی فرستنده به آدرس دیگری می‌رود و قرارداد آن را نمی‌بیند.
 
-دو مسیر رد شدن وجود دارد:
-- فعال‌سازی: فرستنده‌ی activate همیشه سازنده است و سازنده یک برنامه ساخته؛ شبکه پیش از اجرای قرارداد
-  بستن حساب را رد می‌کند («cannot close: min balance … created apps»). پس بررسی قرارداد در activate
-  دفاع اضافه است و تست مرزی آن ممکن نیست. تست همین رد شدن شبکه‌ای و ثابت ماندن حالت را می‌سنجد.
+هر دو مسیر اکنون به خود قرارداد می‌رسند و با پیام قرارداد رد می‌شوند:
+- فعال‌سازی: تا 6d فرستنده‌ی activate سازنده‌ی برنامه بود و شبکه بستن حسابش را پیش از قرارداد رد می‌کرد
+  («cannot close: min balance … created apps»). از 6e برنامه را کارخانه می‌سازد، پس حساب سازنده بسته‌شدنی است
+  و فقط بررسی قرارداد جلویش را می‌گیرد؛ دفاع قرارداد اکنون قابل آزمودن است (helpers.activate(fee_payer=...)).
 - واریز: فرستنده‌ی deposit حساب بدون برنامه است؛ شبکه بستن را می‌پذیرد و فقط بررسی قرارداد جلویش را
   می‌گیرد. این همان مسیر R-21 است و با پیام قرارداد رد می‌شود.
   نکته: پرداخت با close_remainder_to حساب فرستنده را خالی می‌کند؛ اگر کارمزد فراخوانیِ همان گروه هم از همان حساب باشد،
   شبکه «overspend» می‌دهد و قرارداد دیده نمی‌شود. پس کارمزد گروه را شخص دیگری می‌دهد (helpers.deposit(fee_payer=...)).
 """
-import pytest
-
 import config
 import helpers
-from helpers import ALGO, AlgodHTTPError, rejected
+from helpers import ALGO, rejected
 
 DAY = 86_400
 AGREED = 5 * ALGO
@@ -30,12 +28,18 @@ def test_activation_with_close_remainder_is_rejected_and_nothing_moves(alice, bo
     app = pending_app(alice, bob)
     before = helpers.read_state(app)
     mal_before, alice_before = helpers.balance(mallory.address), helpers.balance(alice.address)
-    with pytest.raises(AlgodHTTPError) as exc:
-        helpers.activate(app, alice, config.APP_FUND, close_to=mallory.address)
-    assert "cannot close: min balance" in str(exc.value)     # رد شدن شبکه‌ای؛ سازنده برنامه ساخته است
+    with rejected(R_CLOSE):
+        helpers.activate(app, alice, config.APP_FUND, close_to=mallory.address, fee_payer=bob)
     assert helpers.read_state(app) == before
     assert helpers.balance(mallory.address) == mal_before
     assert helpers.balance(alice.address) == alice_before
+
+
+def test_fee_pooled_activation_without_close_remainder_works(alice, bob):
+    """شاهد: روش کارمزد-مشترک خودش فعال‌سازی عادی را خراب نمی‌کند (تست بالا به آن نیاز دارد)."""
+    app = pending_app(alice, bob)
+    helpers.activate(app, alice, config.APP_FUND, fee_payer=bob)
+    assert helpers.read_state(app)["activated"] == 1
 
 
 def test_activation_without_close_remainder_still_works(alice, bob):

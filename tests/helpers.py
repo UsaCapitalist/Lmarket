@@ -168,14 +168,29 @@ def min_balance(addr: str) -> int:
 
 
 def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = None, burn: int = 0,
-             close_to: str | None = None) -> None:
+             close_to: str | None = None, fee_payer: Actor | None = None) -> None:
     """
     مرحله‌ی ۲: پرداخت به حساب قرارداد + فراخوانی activate در یک گروه.
     receiver پیش‌فرض آدرس قرارداد است؛ برای آزمودن مقصد اشتباه می‌توان عوض کرد.
+    fee_payer: مثل deposit، کارمزد گروه را شخص دیگری می‌دهد (لازم برای close_to: از 6e سازنده‌ی برنامه نیست،
+        پس شبکه بستن حسابش را می‌پذیرد و بدون این، کارمزد فراخوانی «overspend» می‌دهد). فقط با burn=0.
     """
     c = algod_client()
     sp = c.suggested_params()
-    pay = transaction.PaymentTxn(creator.address, sp, receiver or app_address(app_id), amount,
+    atc = AtomicTransactionComposer()
+    pay_sp = sp
+    if fee_payer is not None:
+        assert burn == 0, "fee_payer is supported only without burn"
+        pooled = copy.copy(sp)
+        pooled.flat_fee = True
+        pooled.fee = 3 * sp.min_fee
+        free = copy.copy(sp)
+        free.flat_fee = True
+        free.fee = 0
+        pay_sp = sp = free
+        fee_tx = transaction.PaymentTxn(fee_payer.address, pooled, fee_payer.address, 0)
+        atc.add_transaction(TransactionWithSigner(fee_tx, fee_payer.signer))
+    pay = transaction.PaymentTxn(creator.address, pay_sp, receiver or app_address(app_id), amount,
                                  close_remainder_to=close_to)
     call_sp = sp
     if burn > 0:
@@ -183,7 +198,6 @@ def activate(app_id: int, creator: Actor, amount: int, receiver: str | None = No
         call_sp = copy.copy(sp)
         call_sp.flat_fee = True
         call_sp.fee = 2 * sp.min_fee
-    atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
         method=abi.Method.from_signature("activate(pay)void"),
