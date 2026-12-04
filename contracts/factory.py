@@ -10,7 +10,7 @@ from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
 
 
 class Factory(ARC4Contract):
-    @arc4.abimethod()
+    @arc4.abimethod(readonly=True)
     def official(self) -> arc4.DynamicBytes:
         """Return SHA-256(approval) || SHA-256(clear) for the embedded deal programs."""
         return arc4.DynamicBytes(
