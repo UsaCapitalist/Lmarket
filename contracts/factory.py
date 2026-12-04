@@ -53,7 +53,6 @@ class Factory(ARC4Contract):
         )
         assert pay.amount >= config.MBR_DEAL, "payment below MBR_DEAL"
 
-        extra_pages = config.EXTRA_PROGRAM_PAGES
         created = itxn.ApplicationCall(
             app_id=0,
             on_completion=OnCompleteAction.NoOp,
@@ -63,7 +62,9 @@ class Factory(ARC4Contract):
             global_num_bytes=config.GLOBAL_BYTES,
             local_num_uint=0,
             local_num_bytes=0,
-            extra_program_pages=extra_pages,
+            # PuyaPy requires this inner-create field to be a compile-time literal.
+            # Keep synchronized with config.EXTRA_PROGRAM_PAGES and config.MBR_DEAL.
+            extra_program_pages=1,
             app_args=(
                 arc4.arc4_signature(CREATE_SIGNATURE),
                 Txn.sender.bytes,
