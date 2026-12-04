@@ -76,56 +76,56 @@ lmarket/
 
 | شناسه | محتوا | وضعیت | تست‌ها |
 |---|---|---|---|
-| `0` | سلامت ابزارها (algod، حساب‌ها، کامپایل TEAL) | انجام و سبز | 8 |
-| `1` | `create` و اعتبارسنجی ورودی‌ها، تغییرناپذیری برنامه | انجام و سبز | 16 |
-| `2` | `activate` با پرداخت `APP_FUND` | انجام و سبز | 8 |
-| `3a` | `deposit` و `withdraw` پیش از قفل، دیدن واریزی طرف مقابل | انجام و سبز | 14 |
-| `3b` | قفل دقیقِ `agreed` از هر طرف؛ مازاد آزاد و قابل برداشت | انجام و سبز | 12 |
-| `4a` | `mark_paid` (خریدار؛ فقط اعلام) | انجام و سبز | 10 |
-| `4b` | `mark_shipped` (فروشنده؛ فقط اعلام) | انجام و سبز | 11 |
-| `4c` | زمان رویدادها: `activated_at`، `locked_at`، `paid_at`، `shipped_at` | انجام و سبز | 7 |
-| `5a` | `register_key`: کلید عمومی Ed25519 هر طرف، یک‌بار و با زمان | انجام و سبز | 10 |
-| `5a2` | `rotate_key`: تعویض کلید با زمان و شمارنده (فقط چون پس از 5a اضافه شد این نام را دارد) | انجام و سبز | 11 |
-| `5b` | `message(role)`: پیام امضای ۱۵۵ بایتی با قالب ثابت و بردار تست | انجام و سبز | 9 |
-| `5c` | `verify_code`: بررسی امضا با `ed25519verify_bare` (چیزی ثبت نمی‌کند) | انجام و سبز | 11 |
-| `5d` | `submit_code`: ثبت کد هر طرف با زمان، یک‌بار برای هر نقش؛ پس از ثبت، کلید امضاکننده قفل می‌شود | انجام و سبز | 12 |
-| `5e` | ثبت اینکه کدام طرف قفل را کامل کرد (`locked_by`) برای اعتبارسنجی | انجام و سبز | 8 |
-| `5f` | log ساختاریافته‌ی `withdraw` (مبلغ، زمان، وضعیت قفل و واریزی طرف مقابل) | سبز | 8 |
-| `5g` | سوختن به‌اندازه‌ی انتخاب سازنده (`burn`، پیش‌فرض صفر): سازنده هنگام ساخت مقدار را تعیین و هنگام فعال‌سازی می‌پردازد؛ هر چه بیشتر، ارزش قرارداد در اعتبار بیشتر | انجام و سبز | 9 |
-| `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | انجام و سبز | 12 |
-| `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
-| `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
-| `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | انجام (ادغام‌شده تا R-03؛ هش `2aaae277…1a20` در آن زمان) | 17 |
-| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
-| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
-| `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | انجام و سبز | 4 |
-| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | انجام و ادغام‌شده؛ PR #7، ۱ تست اختصاصی و ۲۳۶ تست کامل طبق لاگ مالک |  |
-| `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | انجام و سبز؛ ادغام‌شده در PR #8 | 3 |
-| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
-| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده |  |
-| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده |  |
-| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده |  |
-| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده |  |
-| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده |  |
-| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده |  |
-| `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | برنامه‌ریزی‌شده |  |
-| `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | برنامه‌ریزی‌شده |  |
-| `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | برنامه‌ریزی‌شده |  |
-| `7g` | تست خصمانه: رفتار پس از تسویه | برنامه‌ریزی‌شده |  |
-| `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده |  |
-| `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده |  |
-| `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده |  |
-| `8d` | بازتولید: ضمیمه‌ی TEAL و بایت‌کد هر ریلیز، تست هش بایت‌کد (R-13؛ تست R-03 در `6c2` ادغام شد) | برنامه‌ریزی‌شده |  |
-| `9a` | رابط: خواندن وضعیت از زنجیره و تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی» | برنامه‌ریزی‌شده |  |
-| `9b` | رابط: کلیدها و امضا (ساخت پیام جاوااسکریپت = بردار تست 5b) | برنامه‌ریزی‌شده |  |
-| `9c` | رابط: تراکنش‌ها (ساخت، فعال‌سازی، واریز، برداشت، اعلام‌ها، کدها، تسویه) | برنامه‌ریزی‌شده |  |
-| `9d` | رابط: هشدارها و تأیید سه‌بار، گزارش قابل‌صدور از زنجیره و حافظه‌ی محلی | برنامه‌ریزی‌شده |  |
-| `9f` | رابط: سخت‌سازی CSP و بازنشانی کلید ناشر (R-27، R-30) | برنامه‌ریزی‌شده |  |
-| `10a` | راهنمای TestNet برای فروشنده (هر دو حالت: ثبت‌کننده و پذیرنده)، فارسی کامل | برنامه‌ریزی‌شده |  |
-| `10b` | راهنمای TestNet برای خریدار (هر دو حالت)، فارسی کامل | برنامه‌ریزی‌شده |  |
-| `11a` | ابزار خواندن اعتبار: اول از box رجیستری، سپس از log (indexer)؛ تطبیق کارخانه‌ی رسمی، معیارها | برنامه‌ریزی‌شده |  |
+| `0` | سلامت ابزارها (algod، حساب‌ها، کامپایل TEAL) | تکمیل‌شده؛ تست سبز | 8 |
+| `1` | `create` و اعتبارسنجی ورودی‌ها، تغییرناپذیری برنامه | تکمیل‌شده؛ تست سبز | 16 |
+| `2` | `activate` با پرداخت `APP_FUND` | تکمیل‌شده؛ تست سبز | 8 |
+| `3a` | `deposit` و `withdraw` پیش از قفل، دیدن واریزی طرف مقابل | تکمیل‌شده؛ تست سبز | 14 |
+| `3b` | قفل دقیقِ `agreed` از هر طرف؛ مازاد آزاد و قابل برداشت | تکمیل‌شده؛ تست سبز | 12 |
+| `4a` | `mark_paid` (خریدار؛ فقط اعلام) | تکمیل‌شده؛ تست سبز | 10 |
+| `4b` | `mark_shipped` (فروشنده؛ فقط اعلام) | تکمیل‌شده؛ تست سبز | 11 |
+| `4c` | زمان رویدادها: `activated_at`، `locked_at`، `paid_at`، `shipped_at` | تکمیل‌شده؛ تست سبز | 7 |
+| `5a` | `register_key`: کلید عمومی Ed25519 هر طرف، یک‌بار و با زمان | تکمیل‌شده؛ تست سبز | 10 |
+| `5a2` | `rotate_key`: تعویض کلید با زمان و شمارنده (فقط چون پس از 5a اضافه شد این نام را دارد) | تکمیل‌شده؛ تست سبز | 11 |
+| `5b` | `message(role)`: پیام امضای ۱۵۵ بایتی با قالب ثابت و بردار تست | تکمیل‌شده؛ تست سبز | 9 |
+| `5c` | `verify_code`: بررسی امضا با `ed25519verify_bare` (چیزی ثبت نمی‌کند) | تکمیل‌شده؛ تست سبز | 11 |
+| `5d` | `submit_code`: ثبت کد هر طرف با زمان، یک‌بار برای هر نقش؛ پس از ثبت، کلید امضاکننده قفل می‌شود | تکمیل‌شده؛ تست سبز | 12 |
+| `5e` | ثبت اینکه کدام طرف قفل را کامل کرد (`locked_by`) برای اعتبارسنجی | تکمیل‌شده؛ تست سبز | 8 |
+| `5f` | log ساختاریافته‌ی `withdraw` (مبلغ، زمان، وضعیت قفل و واریزی طرف مقابل) | تکمیل‌شده؛ تست سبز | 8 |
+| `5g` | سوختن به‌اندازه‌ی انتخاب سازنده (`burn`، پیش‌فرض صفر): سازنده هنگام ساخت مقدار را تعیین و هنگام فعال‌سازی می‌پردازد؛ هر چه بیشتر، ارزش قرارداد در اعتبار بیشتر | تکمیل‌شده؛ تست سبز | 9 |
+| `6a` | `settle`: پس از ثبت هر دو کد، بازگشت وثیقه‌ها و ثبت رکورد نهایی نسخه‌دار در log | تکمیل‌شده؛ تست سبز | 12 |
+| `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | تکمیل‌شده؛ تست سبز | 9 |
+| `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | تکمیل‌شده؛ تست سبز | 11 |
+| `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | تکمیل‌شده؛ ۲۲۳ تست موفق در زمان بستن مرحله | 17 |
+| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | تکمیل‌شده؛ نتیجهٔ تست ثبت نشده |  |
+| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | تکمیل‌شده؛ نتیجهٔ تست ثبت نشده |  |
+| `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | تکمیل‌شده؛ تست سبز | 4 |
+| `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست سبز (۱ اختصاصی، ۲۳۶ کامل) |  |
+| `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست سبز (۳ اختصاصی، ۲۳۹ کامل) | 3 |
+| `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `7g` | تست خصمانه: رفتار پس از تسویه | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `8d` | بازتولید: ضمیمه‌ی TEAL و بایت‌کد هر ریلیز، تست هش بایت‌کد (R-13؛ تست R-03 در `6c2` ادغام شد) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `9a` | رابط: خواندن وضعیت از زنجیره و تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی» | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `9b` | رابط: کلیدها و امضا (ساخت پیام جاوااسکریپت = بردار تست 5b) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `9c` | رابط: تراکنش‌ها (ساخت، فعال‌سازی، واریز، برداشت، اعلام‌ها، کدها، تسویه) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `9d` | رابط: هشدارها و تأیید سه‌بار، گزارش قابل‌صدور از زنجیره و حافظه‌ی محلی | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `9f` | رابط: سخت‌سازی CSP و بازنشانی کلید ناشر (R-27، R-30) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `10a` | راهنمای TestNet برای فروشنده (هر دو حالت: ثبت‌کننده و پذیرنده)، فارسی کامل | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `10b` | راهنمای TestNet برای خریدار (هر دو حالت)، فارسی کامل | برنامه‌ریزی‌شده؛ اجرا نشده |  |
+| `11a` | ابزار خواندن اعتبار: اول از box رجیستری، سپس از log (indexer)؛ تطبیق کارخانه‌ی رسمی، معیارها | برنامه‌ریزی‌شده؛ اجرا نشده |  |
 | `11b` | رجیستری box (تصمیم گرفته شد: ادغام در `6g` و `6h`) | ادغام‌شده |  |
-| `12a` | CI و پاک‌سازی مخزن (R-14، R-23) | برنامه‌ریزی‌شده |  |
+| `12a` | CI و پاک‌سازی مخزن (R-14، R-23) | برنامه‌ریزی‌شده؛ اجرا نشده |  |
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
@@ -438,56 +438,56 @@ lmarket/
 
 | ID | Content | Status | Tests |
 |---|---|---|---|
-| `0` | Tooling health (algod, accounts, TEAL compile) | done, green | 8 |
-| `1` | `create`, input validation, immutable program | done, green | 16 |
-| `2` | `activate` with the `APP_FUND` payment | done, green | 8 |
-| `3a` | `deposit` and `withdraw` before lock, counterparty deposit visible | done, green | 14 |
-| `3b` | Exact `agreed` lock per party; surplus stays free and withdrawable | done, green | 12 |
-| `4a` | `mark_paid` (buyer; declaration only) | done, green | 10 |
-| `4b` | `mark_shipped` (seller; declaration only) | done, green | 11 |
-| `4c` | Event times: `activated_at`, `locked_at`, `paid_at`, `shipped_at` | done, green | 7 |
-| `5a` | `register_key`: each party's Ed25519 public key, once, with time | done, green | 10 |
-| `5a2` | `rotate_key`: replace a key, with time and counter (named 5a2 only because it was inserted after 5a) | done, green | 11 |
-| `5b` | `message(role)`: 155-byte signing message, fixed layout and test vector | done, green | 9 |
-| `5c` | `verify_code`: `ed25519verify_bare` check (records nothing) | done, green | 11 |
-| `5d` | `submit_code`: record each party's code with time, once per role; the signer's key freezes afterwards | done, green | 12 |
-| `5e` | Record which party completed the lock (`locked_by`) for reputation | done, green | 8 |
-| `5f` | Structured `withdraw` log (amount, time, lock state, counterparty deposit) | green | 8 |
-| `5g` | Creator-chosen burn (`burn`, default 0): set at creation, paid at activation; the more burned, the more the contract counts in reputation | done, green | 9 |
-| `6a` | `settle`: after both codes, return collateral and log a versioned final record | done, green | 12 |
-| `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
-| `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
-| `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | done (223 tests green at closure; hash `2aaae277…1a20` at that time) | 17 |
-| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
-| `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
-| `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | done, green | 4 |
-| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | done and merged, PR #7; 1 dedicated test and 236 full-suite passes per owner's recorded log |  |
-| `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | done and merged in PR #8; owner-verified, 3 dedicated tests and 239 full-suite tests passed | 3 |
-| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
-| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned |  |
-| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned |  |
-| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned |  |
-| `7a` | Adversarial: forged code and code from another contract, end to end | planned |  |
-| `7b` | Adversarial: pre-funding the contract address | planned |  |
-| `7c` | Adversarial: two transactions racing in one block (group) | planned |  |
-| `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | planned |  |
-| `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | planned |  |
-| `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | planned |  |
-| `7g` | Adversarial: behaviour after settlement | planned |  |
-| `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned |  |
-| `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned |  |
-| `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned |  |
-| `8d` | Reproducibility: TEAL and bytecode attached to each release, bytecode-hash test (R-13; R-03 test already merged in `6c2`) | planned |  |
-| `9a` | UI: read state from chain and check "app creator = official factory" | planned |  |
-| `9b` | UI: keys and signing (JavaScript message = 5b test vector) | planned |  |
-| `9c` | UI: transactions (create, activate, deposit, withdraw, declarations, codes, settle) | planned |  |
-| `9d` | UI: warnings with 3 confirmations, exportable log from chain and local cache | planned |  |
-| `9f` | UI: CSP hardening and publisher-key rotation (R-27, R-30) | planned |  |
-| `10a` | TestNet guide for the seller (both cases: registering and accepting), full Persian | planned |  |
-| `10b` | TestNet guide for the buyer (both cases), full Persian | planned |  |
-| `11a` | Reputation reader: registry box first, then log (indexer); official-factory check, metrics | planned |  |
+| `0` | Tooling health (algod, accounts, TEAL compile) | complete; tests passed | 8 |
+| `1` | `create`, input validation, immutable program | complete; tests passed | 16 |
+| `2` | `activate` with the `APP_FUND` payment | complete; tests passed | 8 |
+| `3a` | `deposit` and `withdraw` before lock, counterparty deposit visible | complete; tests passed | 14 |
+| `3b` | Exact `agreed` lock per party; surplus stays free and withdrawable | complete; tests passed | 12 |
+| `4a` | `mark_paid` (buyer; declaration only) | complete; tests passed | 10 |
+| `4b` | `mark_shipped` (seller; declaration only) | complete; tests passed | 11 |
+| `4c` | Event times: `activated_at`, `locked_at`, `paid_at`, `shipped_at` | complete; tests passed | 7 |
+| `5a` | `register_key`: each party's Ed25519 public key, once, with time | complete; tests passed | 10 |
+| `5a2` | `rotate_key`: replace a key, with time and counter (named 5a2 only because it was inserted after 5a) | complete; tests passed | 11 |
+| `5b` | `message(role)`: 155-byte signing message, fixed layout and test vector | complete; tests passed | 9 |
+| `5c` | `verify_code`: `ed25519verify_bare` check (records nothing) | complete; tests passed | 11 |
+| `5d` | `submit_code`: record each party's code with time, once per role; the signer's key freezes afterwards | complete; tests passed | 12 |
+| `5e` | Record which party completed the lock (`locked_by`) for reputation | complete; tests passed | 8 |
+| `5f` | Structured `withdraw` log (amount, time, lock state, counterparty deposit) | complete; tests passed | 8 |
+| `5g` | Creator-chosen burn (`burn`, default 0): set at creation, paid at activation; the more burned, the more the contract counts in reputation | complete; tests passed | 9 |
+| `6a` | `settle`: after both codes, return collateral and log a versioned final record | complete; tests passed | 12 |
+| `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | complete; tests passed | 9 |
+| `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | complete; tests passed | 11 |
+| `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | complete; 223 tests passed at stage closure | 17 |
+| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | complete; tests passed |  |
+| `6c4a` | R-19: buyer and seller keys must differ | complete; tests passed |  |
+| `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | complete; tests passed | 4 |
+| `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed (1 dedicated, 236 full suite) |  |
+| `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed (3 dedicated, 239 full suite) | 3 |
+| `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned; not run |  |
+| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | planned; not run |  |
+| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned; not run |  |
+| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; not run |  |
+| `7a` | Adversarial: forged code and code from another contract, end to end | planned; not run |  |
+| `7b` | Adversarial: pre-funding the contract address | planned; not run |  |
+| `7c` | Adversarial: two transactions racing in one block (group) | planned; not run |  |
+| `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | planned; not run |  |
+| `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | planned; not run |  |
+| `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | planned; not run |  |
+| `7g` | Adversarial: behaviour after settlement | planned; not run |  |
+| `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned; not run |  |
+| `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned; not run |  |
+| `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned; not run |  |
+| `8d` | Reproducibility: TEAL and bytecode attached to each release, bytecode-hash test (R-13; R-03 test already merged in `6c2`) | planned; not run |  |
+| `9a` | UI: read state from chain and check "app creator = official factory" | planned; not run |  |
+| `9b` | UI: keys and signing (JavaScript message = 5b test vector) | planned; not run |  |
+| `9c` | UI: transactions (create, activate, deposit, withdraw, declarations, codes, settle) | planned; not run |  |
+| `9d` | UI: warnings with 3 confirmations, exportable log from chain and local cache | planned; not run |  |
+| `9f` | UI: CSP hardening and publisher-key rotation (R-27, R-30) | planned; not run |  |
+| `10a` | TestNet guide for the seller (both cases: registering and accepting), full Persian | planned; not run |  |
+| `10b` | TestNet guide for the buyer (both cases), full Persian | planned; not run |  |
+| `11a` | Reputation reader: registry box first, then log (indexer); official-factory check, metrics | planned; not run |  |
 | `11b` | Box registry (decided: merged into `6g` and `6h`) | merged |  |
-| `12a` | CI and repository clean-up (R-14, R-23) | planned |  |
+| `12a` | CI and repository clean-up (R-14, R-23) | planned; not run |  |
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
