@@ -110,15 +110,19 @@ def main() -> int:
         return 1
 
     # Pass 2: compile the factory against the freshly generated embedded programs.
+    factory_outputs = (
+        ROOT / config.BUILD_DIR / "Factory.approval.teal",
+        ROOT / config.BUILD_DIR / "Factory.clear.teal",
+    )
+    # Do not let stale output files make a failed or incomplete Factory build look successful.
+    for path in factory_outputs:
+        path.unlink(missing_ok=True)
+
     rc = _compile_contract(exe, "contracts/factory.py")
     if rc != 0:
         print("[build] Factory compile failed.")
         return rc
 
-    factory_outputs = (
-        ROOT / config.BUILD_DIR / "Factory.approval.teal",
-        ROOT / config.BUILD_DIR / "Factory.clear.teal",
-    )
     missing = [str(path) for path in factory_outputs if not path.is_file()]
     if missing:
         print("[build] Factory TEAL output missing:", ", ".join(missing))
