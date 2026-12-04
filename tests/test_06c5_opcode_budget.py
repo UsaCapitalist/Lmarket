@@ -15,9 +15,6 @@
 
 این تست قرارداد را تغییر نمی‌دهد و تست قبلی را بازنویسی نمی‌کند. اگر نسبت مصرف از آستانه بیشتر باشد، شکست تست نتیجه‌ی مورد انتظارِ مرحله‌ی قرمز است و باید پیش از کارخانه درباره‌ی بهینه‌سازی تصمیم گرفت.
 """
-from algosdk import abi
-from algosdk.atomic_transaction_composer import AtomicTransactionComposer
-
 import helpers
 from codes import buyer_code, locked_app_with_keys, seller_code
 from helpers import ALGO
