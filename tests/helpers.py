@@ -32,7 +32,7 @@ import pytest  # noqa: E402
 log = logging.getLogger("lmarket.test")
 
 ALGO = 1_000_000
-CREATE_SIG = "create(address,address,uint64,uint64,uint64)void"
+CREATE_SIG = "create(address,address,address,uint64,uint64,uint64)void"
 
 # پیام خطایی که algod برای رد شدن منطق برنامه برمی‌گرداند
 REJECT_PATTERN = "assert failed|err opcode|logic eval error|rejected by ApprovalProgram"
@@ -136,33 +136,9 @@ def extra_pages_needed(approval: bytes, clear: bytes) -> int:
 
 
 def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
-    """قرارداد را می‌سازد و app_id را برمی‌گرداند. اگر منطق رد کند AlgodHTTPError می‌دهد."""
-    c = algod_client()
-    approval, clear = compile_teal("approval"), compile_teal("clear")
-    extra = extra_pages_needed(approval, clear)
-    log.debug("program size approval=%d clear=%d extra_pages=%d", len(approval), len(clear), extra)
-    atc = AtomicTransactionComposer()
-    atc.add_method_call(
-        app_id=0,
-        method=abi.Method.from_signature(CREATE_SIG),
-        sender=creator.address,
-        sp=c.suggested_params(),
-        signer=creator.signer,
-        method_args=[buyer, seller, agreed, due_secs, burn],
-        on_complete=transaction.OnComplete.NoOpOC,
-        approval_program=approval,
-        clear_program=clear,
-        global_schema=transaction.StateSchema(config.GLOBAL_UINTS, config.GLOBAL_BYTES),
-        local_schema=transaction.StateSchema(0, 0),
-        extra_pages=extra,
-    )
-    log.debug("deploy by=%s buyer=%s seller=%s agreed=%d due=%d",
-              creator.name, buyer[:8], seller[:8], agreed, due_secs)
-    result = atc.execute(c, 4)
-    _log_app_logs(result)
-    app_id = c.pending_transaction_info(result.tx_ids[0])["application-index"]
-    log.debug("deployed app_id=%d", app_id)
-    return app_id
+    """Create the immutable factory, then create the deal through it (stage 6e)."""
+    factory_id = deploy_factory(creator)
+    return create_deal(factory_id, creator, buyer, seller, agreed, due_secs, burn)
 
 
 def app_address(app_id: int) -> str:
@@ -496,7 +472,7 @@ def rejected(expected_reason: str, program: str = config.CONTRACT_NAME):
     try:
         yield
     except AlgodHTTPError as e:
-        reason = failure_reason(e, program)
+        reason = failure_reason(e) if program == config.CONTRACT_NAME else failure_reason(e, program)
         assert reason is not None and reason == expected_reason, (
             f"rejected for the wrong reason: got {reason!r}, expected {expected_reason!r}; raw error: {e}")
         log.debug("rejected as expected: %s", reason)
@@ -562,7 +538,7 @@ def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs
         sender=creator.address,
         sp=c.suggested_params(),
         signer=creator.signer,
-        method_args=[buyer, seller, agreed, due_secs, burn],
+        method_args=[creator.address, buyer, seller, agreed, due_secs, burn],
         on_complete=transaction.OnComplete.NoOpOC,
         approval_program=approval,
         clear_program=clear,
