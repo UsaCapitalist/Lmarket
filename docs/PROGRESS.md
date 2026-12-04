@@ -2,7 +2,7 @@
 
 مخزن: https://github.com/UsaCapitalist/Lmarket — شاخه‌ی اصلی کار: `decentralized`
 
-> **English summary.** This is the single source of truth for project state and plan; the former `docs/FACTORY.md` is merged into section 10. It answers three questions: what happened (sections 3 and 7), where we are (sections 4 and 8), what comes next (section 5). `docs/RISKS.md` is the register of independent reviews, used to strengthen the tests; `README.md` is the public introduction and keeps only a copy of the stage table. A stage closes only on the developer's own build and test log plus explicit approval; a model without puyapy or localnet writes code and tests but cannot claim green. Bug fixes are test-first.
+> **English summary.** This is the single source of truth for project state and plan; the former `docs/FACTORY.md` is merged into section 10. It answers three questions: what happened (sections 3 and 7), where we are (sections 4 and 8), what comes next (section 5). `docs/RISKS.md` is the register of independent reviews, used to strengthen the tests; `README.md` is the public introduction and keeps only a copy of the stage table. A stage closes only after the assistant's real Build and Test runs, review of their complete output by the project owner, and the owner's explicit approval. If the assistant cannot execute locally, the status remains not run. Bug fixes are test-first.
 
 ## ۰. این فایل برای چیست
 
@@ -116,6 +116,21 @@ git status -sb
 ```
 دو دستور آخر قرارداد را به حالت شاخه برمی‌گردانند؛ `git status -sb` باید فایل تغییریافته نشان ندهد. بعد از روش ۱ برای سبز روش ۲ را اجرا کنید.
 قرمز **معتبر** یعنی تست‌های مربوط به اصلاح قرمز شوند و دلیلشان همان رفتار معیوب باشد («call was accepted but should have been rejected» یا پیام assert قدیمی). `overspend` یا `only buyer or seller may deposit` یعنی خطا در خودِ تست است و قرمز معتبر نیست.
+
+
+### قواعد الزام‌آور اعتبارسنجی و وضعیت مخزن
+
+1. **وضعیت زنده‌ی GitHub معیار است.** پیش از هر تصمیم، شاخه‌ی remote موردکار و `decentralized`، commitهای واقعی، اختلاف شاخه‌ها و وضعیت PR از GitHub بررسی می‌شوند. خلاصه‌ها و اطلاعات جلسات قبلی صرفاً سرنخ‌اند و منبع حقیقت نیستند.
+2. **تست متناسب با دامنه‌ی مرحله است.** تست‌ها باید رفتارها، مرزها، مسیرهای خطا و ناورداهای مرتبط با همان دامنه را پوشش دهند. صرف وجود یا اضافه‌شدن تست، شاهد اجرای موفق نیست.
+3. **وضعیت تست صریح است.** برای هر مرحله و هر مجموعه‌ی مرتبط، فقط یکی از وضعیت‌های «انجام‌شده و موفق»، «انجام‌شده و ناموفق» یا «اجرا‌نشده» ثبت می‌شود. تعداد تست و جزئیات شکست فقط از خروجی واقعی اجرا گزارش می‌شوند.
+4. **مسئولیت مستندات تفکیک‌شده است.** `PROGRESS.md` چرخه‌ی کاری، تصمیم‌ها، شواهد و وضعیت هر مرحله را نگه می‌دارد؛ `RISKS.md` فقط یافته‌ها و ریسک‌های امنیتی/فنی کشف‌شده در بررسی‌های مستقل هکرها و وضعیت رسیدگی به آن‌ها را ثبت می‌کند؛ `README.md` معرفی و وضعیت پروژه را به فارسی و انگلیسی برای توسعه‌دهندگان ارائه می‌کند. یک موضوع در فایل مناسب خودش ثبت می‌شود و متن‌های خلاصه با منبع اصلی همگام می‌مانند.
+5. **اجرای Build و Test بر عهده‌ی دستیار است.** دستیار باید در محیط محلیِ در دسترس، فرمان‌های واقعی Build و تست‌های متناسب را اجرا و خروجی کامل را نگهداری کند. مالک پروژه خروجی واقعی را بررسی می‌کند و نتیجه‌گیری/تأیید نهایی را انجام می‌دهد. اگر محیط اجرا در دسترس نیست یا اجرا واقعاً انجام نشده، وضعیت «اجرا‌نشده» ثبت می‌شود؛ اجرای محلی مالک را نباید به‌عنوان اجرای دستیار جا زد.
+6. **ادعا فقط با شاهد.** هیچ موفقیت Build، تست یا آمادگی ادغام بدون خروجی واقعی، commit مبنا و دامنه‌ی دقیق اجرا اعلام نمی‌شود. نتیجه‌ی یک مجموعه‌ی متمرکز، موفقیت کل suite را ثابت نمی‌کند.
+7. **PR مجوز ادغام نیست.** ایجاد، بازبودن یا آماده‌بودن ظاهری PR به‌معنی تأیید ادغام نیست. ادغام فقط پس از بررسی شواهد و تأیید صریح مالک انجام می‌شود.
+
+### قالب ثبت وضعیت تست در جدول‌ها
+
+برای ستون وضعیت، از این برچسب‌ها استفاده شود: `انجام‌شده و موفق`، `انجام‌شده و ناموفق`، `اجرا‌نشده`. اگر مرحله پیاده‌سازی شده اما هنوز اجرا نشده، همان «اجرا‌نشده» ثبت می‌شود؛ «تکمیل‌شده» یا «موفق» جایگزین وضعیت تست نیست. در README همین سه حالت به انگلیسی با عبارات `Implemented — passing`, `Implemented — failing`, `Not run` نمایش داده می‌شوند.
 
 ## ۳. گذشته: مرحله‌ها، تست‌ها و باگ‌ها
 
