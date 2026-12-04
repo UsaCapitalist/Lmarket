@@ -46,6 +46,6 @@ def test_factory_contract_build_outputs_exist():
 
     # Both program constants must be referenced by the compiled Factory approval program.
     opcodes = [line.strip() for line in approval_teal.read_text(encoding="utf-8").splitlines()]
-    assert opcodes.count("sha256") >= 2, (
+    assert sum(line.startswith("sha256") for line in opcodes) >= 2, (
         "factory approval TEAL must hash both embedded Lmarket programs"
     )
