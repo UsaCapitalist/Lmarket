@@ -35,10 +35,10 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `ddb3c10dba72c54fffb1e592c6ceed3d7dafe35ce8e2fb3a5cd0585f21fc8a59` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `fcfdc9a02c50d1597b9f0620053ea9e9e06e1444252920ee27d30a185fdcb0d2` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
-**آخرین بازتولید تأییدشده (۲۰۲۶-۱۲-۰۴):** مالک در شاخه‌ی `stage-6d-factory`، commit `87e946e`، `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و آزمون‌ها تأیید کردند خروجی‌های Factory وجود دارند و متد `official()` هش هر دو برنامه‌ی جاسازی‌شده را بازمی‌گرداند. هش‌های لنگر Lmarket در جدول بالا تغییر نکردند، زیرا `contracts/lmarket.py` تغییر نکرده است. مجموعه‌ی کامل آزمون‌ها: **۲۳۹ passed, ۶ warnings**. این هش‌ها متعلق به برنامه‌ی Lmarket هستند، نه Factory؛ Factory در این مرحله هش مستقل ثبت‌شده‌ای در این سند ندارد. مرحله‌ی `6d` پس از تأیید مالک در PR #8 ادغام شد؛ merge commit: `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0`.
+**آخرین بازتولید تأییدشده (۲۰۲۶-۱۲-۰۴):** مالک در شاخه‌ی `stage-6e-create-via-factory`، commit `230bc9a`، `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و TEAL کارخانه تولید شد. هش‌های تازه‌ی لنگر Lmarket در جدول بالا از خروجی همان Build ثبت شده‌اند. سپس در commit `0b74f84` (بدون تغییر سورس قرارداد یا ورودی‌های Build)، مالک `tests/test_06c2_close_remainder.py` را با **۵ passed** و مجموعه‌ی کامل را با **۲۵۷ passed, ۶ warnings** در ۶۱۱٫۳۸ ثانیه اجرا کرد. شش هشدار، deprecation در `tests/test_06c2_pay_type.py` هستند. این هش‌ها متعلق به برنامه‌ی Lmarket هستند، نه Factory؛ Factory در این مرحله هش مستقل ثبت‌شده‌ای در این سند ندارد. مرحله‌ی `6d` در PR #8 ادغام شده است؛ مرحله‌ی `6e` در PR #10 برای ادغام قرار دارد.
 
 ## محدودیت‌ها
 
