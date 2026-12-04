@@ -148,6 +148,14 @@ lmarket/
 
 ### قواعد کار روی کد
 
+### قواعد وضعیت و گزارش تست‌ها
+
+- وضعیت هر مرحله در جدول باید دقیقاً یکی از این سه حالت را روشن کند: **انجام‌شده و موفق**، **انجام‌شده و ناموفق**، یا **اجرا‌نشده**. اضافه‌شدن فایل تست یا نوشته‌شدن تست، به‌تنهایی به معنی اجرای موفق آن نیست.
+- تعداد تست فقط همراه با نتیجه‌ی اجرای واقعی گزارش می‌شود؛ تست ناموفق یا اجرا‌نشده نباید به‌صورت موفق یا تکمیل‌شده نمایش داده شود.
+- وضعیت این شاخه و ادغام آن باید از وضعیت زنده‌ی GitHub بررسی شود. شاخه‌ی `decentralized` و تاریخچه‌ی واقعی مخزن مبنای مقایسه‌اند؛ یادداشت جلسات قبلی جایگزین بررسی remote نیست.
+- Build و Test باید در محیط محلی قابل‌اجرا توسط دستیار اجرا و خروجی کامل و واقعی آن ثبت شود. مالک پروژه خروجی واقعی را بررسی و درباره‌ی نتیجه‌گیری و بستن مرحله تصمیم می‌گیرد. اگر دستیار به محیط اجرای لازم دسترسی ندارد، وضعیت صریحاً «اجرا‌نشده» می‌ماند و نباید اجرای فرضی یا موفقیت ادعا شود.
+- هیچ ادعایی درباره‌ی موفقیت Build، تست‌ها یا آمادگی ادغام بدون خروجی واقعی و قابل‌بررسی پذیرفته نیست. بازبودن یا ایجاد PR نیز به‌معنی تأیید ادغام نیست؛ ادغام فقط پس از تأیید صریح مالک انجام می‌شود.
+
 - **هیچ کدی نباید متن فارسی چاپ یا log کند.** همه‌ی خروجی‌های زمان اجرا، از جمله `print`، log و پیام assert تست، فقط انگلیسی باشند. کامنت‌ها و docstringهای فارسی استقبال می‌شوند و در صورت نیاز باید چرایی، چگونگی و روش کار را توضیح دهند؛ مستندات می‌توانند فارسی یا انگلیسی باشند.
 - تنظیمات فقط در `config.py` است، نه متغیر محیطی. ثابت‌های بالای `contracts/lmarket.py` باید با `config.py` یکی باشند (تست `test_constants_match` بررسی می‌کند).
 - تماس با py-algorand-sdk فقط در `tests/helpers.py` است تا تغییر نسخه‌ی SDK فقط یک فایل را درگیر کند.
@@ -509,6 +517,14 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - **Distinct keys (R-19):** the buyer and seller keys may not be equal; `register_key` and `rotate_key` reject a key equal to the other party's key with `keys must differ between parties` (test: `tests/test_06c4a_distinct_keys.py`).
 
 ### Working rules for the code
+
+### Build, test, and integration status
+
+- Every stage's test status must be stated explicitly as exactly one of: **implemented and passing**, **implemented and failing**, or **not run**. Adding or writing a test does not mean that it has been executed successfully.
+- Report test counts only with evidence from an actual run. Failed or unrun tests must never be presented as passing or complete.
+- Verify the live GitHub repository state before making decisions. The actual remote history and the `decentralized` branch are the baseline; notes from previous conversations are not a substitute for checking GitHub.
+- The assistant is responsible for running Build and Test in an available local execution environment and preserving the real output. The project owner reviews that output and makes the final assessment and stage-closure decision. If the assistant lacks the required execution environment, the status remains **not run**; no simulated run or success claim is allowed.
+- No claim that Build, tests, or integration readiness succeeded is acceptable without real, reviewable evidence. Creating or opening a PR does not approve integration. Merge only after the owner's explicit approval.
 
 - **No code may print or log Persian text.** All runtime output, including `print`, logs, and test assertion messages, must be English only. Persian comments and docstrings are encouraged and should explain why, how, and the method where useful; project documentation may be Persian or English.
 - Settings live only in `config.py`, not environment variables. The constants at the top of `contracts/lmarket.py` must match `config.py` (`test_constants_match` checks this).
