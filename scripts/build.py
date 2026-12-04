@@ -44,8 +44,8 @@ def _update_build_anchors(teal: pathlib.Path) -> tuple[str, str]:
     original = build_md.read_text(encoding="utf-8")
     content = original
     patterns = (
-        (r"(| approval TEAL \(متن\) sha256 \| `)[0-9a-f]{64}(` \|)", teal_hash),
-        (r"(| approval bytecode sha256 \(لنگر اعتماد، R-03\) \| `)[0-9a-f]{64}(` \|)", bytecode_hash),
+        (r"([|] approval TEAL [(]متن[)] sha256 [|] `)[0-9a-f]{64}(` [|])", teal_hash),
+        (r"([|] approval bytecode sha256 [(]لنگر اعتماد، R-03[)] [|] `)[0-9a-f]{64}(` [|])", bytecode_hash),
     )
     for pattern, digest in patterns:
         content, count = re.subn(pattern, lambda m: m.group(1) + digest + m.group(2), content, count=1)
@@ -130,8 +130,8 @@ def main() -> int:
         print("[build] BUILD.md anchor update failed:", exc)
         return 1
 
-    print("[build] approval TEAL sha256:", teal_hash)
-    print("[build] approval bytecode sha256:", bytecode_hash)
+        (r"([|] approval TEAL [(]متن[)] sha256 [|] `)[0-9a-f]{64}(` [|])", teal_hash),
+        (r"([|] approval bytecode sha256 [(]لنگر اعتماد، R-03[)] [|] `)[0-9a-f]{64}(` [|])", bytecode_hash),
     print("[build] Factory approval and clear TEAL generated")
     return 0
 
