@@ -7,7 +7,7 @@ import os
 
 import config
 import helpers
-from codes import buyer_code, keypair, seller_code
+from codes import buyer_code, keypair, locked_app_with_keys, seller_code
 from helpers import ALGO, rejected
 
 AGREED = 2 * ALGO
