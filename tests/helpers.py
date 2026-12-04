@@ -365,6 +365,30 @@ def _submit(app_id: int, who: Actor, role: int, sig: bytes):
     return atc.execute(c, 4)
 
 
+def simulate_submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> dict:
+    """
+    اجرای شبیه‌سازی‌شده‌ی submit_code بدون ثبت تراکنش در شبکه؛ برای اندازه‌گیری بودجه‌ی opcode.
+    ساخت گروه، کارمزد و فهرست حساب‌ها دقیقاً با مسیر واقعی _submit یکسان است.
+    """
+    c = algod_client()
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = SUBMIT_FEE
+    st = read_state(app_id)
+    atc = AtomicTransactionComposer()
+    atc.add_method_call(
+        app_id=app_id,
+        method=abi.Method.from_signature("submit_code(uint8,byte[])void"),
+        sender=who.address,
+        sp=sp,
+        signer=who.signer,
+        method_args=[role, sig],
+        accounts=[st["buyer"], st["seller"]],
+    )
+    # simulate فقط مسیر اجرا و بودجه را می‌سنجد؛ وضعیت زنجیره را تغییر نمی‌دهد.
+    return atc.simulate(c).simulate_response
+
+
 def submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
     """مرحله‌ی 5d/6a: ثبت کد تأیید توسط طرف مقابل (آرگومان‌ها: uint8 و byte[])؛ کارمزد ثابت SUBMIT_FEE."""
     _submit(app_id, who, role, sig)
