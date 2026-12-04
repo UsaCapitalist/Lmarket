@@ -53,8 +53,8 @@ class Factory(ARC4Contract):
         )
         assert pay.amount >= config.MBR_DEAL, "payment below MBR_DEAL"
 
+        # Omit app_id: with approval/clear programs this is an inner app-creation transaction.
         created = itxn.ApplicationCall(
-            app_id=0,
             on_completion=OnCompleteAction.NoOp,
             approval_program=APPROVAL_PROGRAM,
             clear_state_program=CLEAR_PROGRAM,
