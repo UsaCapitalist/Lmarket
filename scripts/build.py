@@ -130,8 +130,8 @@ def main() -> int:
         print("[build] BUILD.md anchor update failed:", exc)
         return 1
 
-        (r"([|] approval TEAL [(]متن[)] sha256 [|] `)[0-9a-f]{64}(` [|])", teal_hash),
-        (r"([|] approval bytecode sha256 [(]لنگر اعتماد، R-03[)] [|] `)[0-9a-f]{64}(` [|])", bytecode_hash),
+    print("[build] approval TEAL sha256:", teal_hash)
+    print("[build] approval bytecode sha256:", bytecode_hash)
     print("[build] Factory approval and clear TEAL generated")
     return 0
 
