@@ -5,7 +5,7 @@
 """
 import config
 import helpers
-from codes import lock_app
+from codes import lock_app, register_keys
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -76,6 +76,7 @@ def test_cannot_mark_paid_before_lock(alice, bob):
     with rejected(R_LOCK):
         helpers.mark_paid(app, bob)
     assert helpers.read_state(app)["paid"] == 0
+    register_keys(app, alice, bob)                            # هر دو کلید پیش از تکمیل قفل
     helpers.deposit(app, alice, AGREED)                       # شاهد: پس از قفل مجاز می‌شود
     helpers.mark_paid(app, bob)
     assert helpers.read_state(app)["paid"] == 1
@@ -101,6 +102,7 @@ def test_mark_paid_does_not_release_locked_collateral(alice, bob):
 
 def test_surplus_stays_withdrawable_after_mark_paid(alice, bob):
     app = active_app(alice, bob)
+    register_keys(app, alice, bob)
     helpers.deposit(app, bob, 7 * ALGO)                       # ۲ ALGO مازاد
     helpers.deposit(app, alice, AGREED)
     helpers.mark_paid(app, bob)
