@@ -405,10 +405,12 @@ class Lmarket(ARC4Contract):
 
         if Txn.sender == self.buyer.value:
             assert self.buyer_key_at.value == UInt64(0), "key already registered"
+            assert self.seller_key.value != key.native, "keys must differ between parties"
             self.buyer_key.value = key.native
             self.buyer_key_at.value = Global.latest_timestamp
         else:
             assert self.seller_key_at.value == UInt64(0), "key already registered"
+            assert self.buyer_key.value != key.native, "keys must differ between parties"
             self.seller_key.value = key.native
             self.seller_key_at.value = Global.latest_timestamp
 
@@ -432,6 +434,7 @@ class Lmarket(ARC4Contract):
             assert self.buyer_key_at.value != UInt64(0), "key not registered"
             assert self.buyer_code_at.value == UInt64(0), "key frozen after code"
             assert self.buyer_key.value != key.native, "new key must differ"
+            assert self.seller_key.value != key.native, "keys must differ between parties"
             self.buyer_key.value = key.native
             self.buyer_key_at.value = Global.latest_timestamp
             self.buyer_key_n.value += UInt64(1)
@@ -439,6 +442,7 @@ class Lmarket(ARC4Contract):
             assert self.seller_key_at.value != UInt64(0), "key not registered"
             assert self.seller_code_at.value == UInt64(0), "key frozen after code"
             assert self.seller_key.value != key.native, "new key must differ"
+            assert self.buyer_key.value != key.native, "keys must differ between parties"
             self.seller_key.value = key.native
             self.seller_key_at.value = Global.latest_timestamp
             self.seller_key_n.value += UInt64(1)

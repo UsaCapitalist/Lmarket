@@ -65,7 +65,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۳۲ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04 از `6c2`، N-01، R-20، R-22 و R-26 از `6c3`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL فعلی: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`؛ هش بایت‌کد: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
+**آخرین وضعیت تأییدشده:** روی ویندوز با localnet الگوکیت، همه‌ی ۲۳۴ تست (مرحله‌های `0` تا `6c` و آیتم‌های R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04 از `6c2`، N-01، R-20، R-22 و R-26 از `6c3`، R-08 از `6c4`، R-19 از `6c4a`) سبز هستند؛ اجرا با `pytest -q`. هش متن TEAL فعلی: `1b03b8e45fd54b08d5d1dd6e4eb2ffd45252dc4b056ff02cb564b8f61a7d867b`؛ هش بایت‌کد: `79f114632568b46b31eb446f5accf4e8c45baad81cefd1542fd0d5a6abd1f792`.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -93,8 +93,9 @@ lmarket/
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | انجام و سبز | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | انجام و سبز | 11 |
 | `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | انجام (ادغام‌شده تا R-03؛ هش `2aaae277…1a20` در آن زمان) | 17 |
-| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | در شاخه، منتظر ادغام |  |
-| `6c4` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)، R-19 | برنامه‌ریزی‌شده |  |
+| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | انجام |  |
+| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | انجام |  |
+| `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02)؛ ۶ تست قدیمی بازنویسی یا حذف می‌شوند | برنامه‌ریزی‌شده |  |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate (آستانه ≤ ۸۰٪) | برنامه‌ریزی‌شده |  |
 | `6d` | کارخانه (بی‌مدیر): برنامه‌ی معامله در آن جاسازی می‌شود؛ ساخت دو مرحله‌ای و هش هر دو قرارداد (طرح: `docs/PROGRESS.md` بخش ۱۰) | برنامه‌ریزی‌شده (طرح تصویب‌شده) |  |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | برنامه‌ریزی‌شده |  |
@@ -125,7 +126,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر بعدی:** `6c4` و `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
+**مسیر بعدی:** `6c4b` و `6c5` (سخت‌سازی بر اساس `docs/RISKS.md`)، سپس کارخانه و رجیستری `6d` تا `6h` (تصمیم ۲۰۲۶-۱۱-۲۹؛ طرح در `docs/PROGRESS.md` بخش ۱۰)، سپس `7` و `8`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. کارخانه فقط روی کاغذ است و هنوز چیزی از آن ساخته نشده.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -139,6 +140,8 @@ lmarket/
 - **وجوه اضافی (R-20):** هر مبلغی که پس از تسویه توسط شخص ثالث به آدرس قرارداد فرستاده شود، هنگام `delete` به سازنده برمی‌گردد؛ خریدار و فروشنده چیزی دریافت نمی‌کنند (تست: `tests/test_06c3_r20_stray_funds_behavior.py`).
 
 - **حساب قرارداد بدون box و بدون دارایی (R-22):** امروز قرارداد هیچ box و هیچ دارایی (ASA) نگه نمی‌دارد، پس `close_remainder_to` همیشه بسته می‌شود. هر کدی که در `6g`/`6h` box یا دارایی اضافه کند باید پیش از ادغام این قاعده و تست حذف را به‌روز کند (تست محافظ: `tests/test_06c3_r22_guard.py`).
+
+- **کلید دو طرف متفاوت (R-19):** کلید خریدار و فروشنده نمی‌توانند یکی باشند؛ `register_key` و `rotate_key` کلیدِ برابر با کلید طرف مقابل را با `keys must differ between parties` رد می‌کنند (تست: `tests/test_06c4a_distinct_keys.py`).
 
 ### قواعد کار روی کد
 
@@ -425,7 +428,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last verified state:** on Windows with AlgoKit localnet, all 232 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01, R-20, R-22 and R-26 of `6c3`, R-08 of `6c4`) are green; run with `pytest -q`. Current approval TEAL text sha256: `2616671be98616c5408e47d9e2faeaf17b9ab40fe75380155cb04c244317919b`; bytecode sha256: `80f13029cde9ecd5fd5cbdd25394665f52ad60a39521ef14912882f49cea41f4`.
+**Last verified state:** on Windows with AlgoKit localnet, all 234 tests (stages `0` to `6c` plus items R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 of `6c2`, N-01, R-20, R-22 and R-26 of `6c3`, R-08 of `6c4`, R-19 of `6c4a`) are green; run with `pytest -q`. Current approval TEAL text sha256: `1b03b8e45fd54b08d5d1dd6e4eb2ffd45252dc4b056ff02cb564b8f61a7d867b`; bytecode sha256: `79f114632568b46b31eb446f5accf4e8c45baad81cefd1542fd0d5a6abd1f792`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -453,8 +456,9 @@ lmarket/
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | done, green | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | done, green | 11 |
 | `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | done (223 tests green at closure; hash `2aaae277…1a20` at that time) | 17 |
-| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | in branch, awaiting merge |  |
-| `6c4` | Controlled step back: lock only with both keys registered (R-02/N-02), R-19 | planned |  |
+| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | done, green |  |
+| `6c4a` | R-19: buyer and seller keys must differ | done, green |  |
+| `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); 6 old tests are rewritten or removed | planned |  |
 | `6c5` | Opcode budget measurement with simulate (threshold ≤ 80%) | planned |  |
 | `6d` | Factory (admin-less) with the deal program embedded; two-pass build printing both hashes (design: `docs/PROGRESS.md` section 10) | planned (design approved) |  |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | planned |  |
@@ -485,7 +489,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Next path:** `6c4` and `6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
+**Next path:** `6c4b` and `6c5` (hardening from `docs/RISKS.md`), then factory and registry `6d`–`6h` (decision 2026-11-29; design in `docs/PROGRESS.md` section 10), then `7` and `8`. Order and gate of each step: `docs/PROGRESS.md` section 5. The factory exists on paper only; nothing of it is built yet.
 
 ### Design rules (from the project agreement)
 
@@ -499,6 +503,8 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 - **Stray funds (R-20):** any amount sent by a third party to the contract address after settlement returns to the creator on `delete`; the buyer and seller receive nothing (test: `tests/test_06c3_r20_stray_funds_behavior.py`).
 
 - **No box and no asset in the contract account (R-22):** the contract holds no box and no asset (ASA) today, so `close_remainder_to` always closes the account. Any code that adds a box or an asset in `6g`/`6h` must update this rule and the delete test before merging (guard test: `tests/test_06c3_r22_guard.py`).
+
+- **Distinct keys (R-19):** the buyer and seller keys may not be equal; `register_key` and `rotate_key` reject a key equal to the other party's key with `keys must differ between parties` (test: `tests/test_06c4a_distinct_keys.py`).
 
 ### Working rules for the code
 
