@@ -284,17 +284,7 @@ class Lmarket(ARC4Contract):
         if self.first_dep_at.value == UInt64(0):
             self.first_dep_at.value = Global.latest_timestamp
 
-        # با رسیدن واریزی هر دو طرف به مبلغ توافقی، دقیقاً agreed از هر طرف قفل می‌شود؛
-        # مازاد آزاد می‌ماند (قفل یک پرچم است، نه جابه‌جایی پول)
-        if (
-            self.locked.value == UInt64(0)
-            and self.buyer_dep.value >= self.agreed.value
-            and self.seller_dep.value >= self.agreed.value
-        ):
-            self.locked.value = UInt64(1)
-            self.locked_at.value = Global.latest_timestamp
-            self.locked_by.value = Txn.sender
-            log("EVENT:locked")
+        self._try_lock()
 
         log("EVENT:deposited")
 
@@ -414,6 +404,8 @@ class Lmarket(ARC4Contract):
             self.seller_key.value = key.native
             self.seller_key_at.value = Global.latest_timestamp
 
+        self._try_lock()
+
         log("EVENT:key_registered")
 
     @arc4.abimethod
@@ -428,6 +420,7 @@ class Lmarket(ARC4Contract):
         assert (
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may rotate key"
+        assert self.locked.value == UInt64(0), "key rotation closed after lock"
         assert key.native.length == UInt64(32), "key must be 32 bytes"
 
         if Txn.sender == self.buyer.value:
@@ -460,6 +453,23 @@ class Lmarket(ARC4Contract):
         assert role.native == UInt64(1) or role.native == UInt64(2), "invalid role"
 
         return arc4.DynamicBytes(self._build_message(role.native))
+
+    @subroutine
+    def _try_lock(self) -> None:
+        # R-02: قفل فقط وقتی هر دو واریزی به مبلغ توافقی رسیده و هر دو کلید ثبت شده باشد؛
+        # از deposit و register_key صدا زده می‌شود، پس ترتیب رسیدن شرط‌ها مهم نیست.
+        # مازاد آزاد می‌ماند (قفل یک پرچم است، نه جابه‌جایی پول)
+        if (
+            self.locked.value == UInt64(0)
+            and self.buyer_dep.value >= self.agreed.value
+            and self.seller_dep.value >= self.agreed.value
+            and self.buyer_key_at.value != UInt64(0)
+            and self.seller_key_at.value != UInt64(0)
+        ):
+            self.locked.value = UInt64(1)
+            self.locked_at.value = Global.latest_timestamp
+            self.locked_by.value = Txn.sender
+            log("EVENT:locked")
 
     @subroutine
     def _build_message(self, role: UInt64) -> Bytes:
