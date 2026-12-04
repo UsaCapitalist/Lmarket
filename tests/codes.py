@@ -47,6 +47,21 @@ def lock_app(app, alice, bob, agreed):
     return sk_b, sk_s
 
 
+def locked_app_with_given_keys(alice, bob, agreed, pk_s, pk_b):
+    """
+    قرارداد قفل‌شده با کلیدهای داده‌شده (برای تست «کد قرارداد دیگر»: کلیدها یکی، شناسه‌ی قرارداد فرق دارد).
+    ترتیب: هر دو کلید، سپس هر دو واریزی (R-02).
+    """
+    app = helpers.deploy(alice, bob.address, alice.address, agreed, 7 * DAY)
+    helpers.activate(app, alice, config.APP_FUND)
+    helpers.register_key(app, alice, pk_s)
+    helpers.register_key(app, bob, pk_b)
+    helpers.deposit(app, bob, agreed)
+    helpers.deposit(app, alice, agreed)
+    assert helpers.read_state(app)["locked"] == 1
+    return app
+
+
 def locked_app_with_keys(alice, bob, agreed):
     """آلیس فروشنده و سازنده، باب خریدار؛ قفل‌شده (هر طرف دقیقاً agreed) و هر دو کلید ثبت‌شده."""
     app = helpers.deploy(alice, bob.address, alice.address, agreed, 7 * DAY)

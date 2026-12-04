@@ -9,7 +9,7 @@ from nacl.signing import SigningKey
 
 import config
 import helpers
-from codes import lock_app
+from codes import lock_app, locked_app_with_given_keys
 import signing_message as sm
 from helpers import ALGO, rejected
 
@@ -40,15 +40,6 @@ def message_for(app, role):
         encoding.decode_address(s["buyer"]), encoding.decode_address(s["seller"]),
         s["agreed"], s["due_secs"], s["created_at"], s["activated_at"], s["locked_at"],
     )
-
-
-def locked_app(alice, bob):
-    app = helpers.deploy(alice, bob.address, alice.address, AGREED, 7 * DAY)
-    helpers.activate(app, alice, config.APP_FUND)
-    helpers.deposit(app, bob, AGREED)
-    helpers.deposit(app, alice, AGREED)
-    assert helpers.read_state(app)["locked"] == 1
-    return app
 
 
 def locked_app_with_keys(alice, bob):
@@ -86,10 +77,8 @@ def test_code_from_another_contract_is_rejected():
     bob = helpers.new_actor("bob_rich", funded=40 * ALGO)
     sk_s, pk_s = keypair()
     sk_b, pk_b = keypair()
-    a, b = locked_app(alice, bob), locked_app(alice, bob)         # پارامترها و کلیدها یکی؛ فقط شناسه‌ی قرارداد فرق دارد
-    for app in (a, b):
-        helpers.register_key(app, alice, pk_s)
-        helpers.register_key(app, bob, pk_b)
+    a = locked_app_with_given_keys(alice, bob, AGREED, pk_s, pk_b)   # کلیدها یکی؛ فقط شناسه‌ی قرارداد فرق دارد
+    b = locked_app_with_given_keys(alice, bob, AGREED, pk_s, pk_b)
     sig_a = sign(sk_s, message_for(a, 1))
     with rejected(R_SIG):
         helpers.verify_code(b, bob, 1, sig_a)                     # کد قرارداد الف در قرارداد ب بی‌اعتبار است
@@ -120,17 +109,8 @@ def test_signature_length_must_be_64_bytes(alice, bob):
     helpers.verify_code(app, bob, 1, good)                        # شاهد
 
 
-def test_signer_key_must_be_registered(alice, bob):
-    app = locked_app(alice, bob)
-    sk_s, pk_s = keypair()
-    with rejected(R_NO_KEY):
-        helpers.verify_code(app, bob, 1, b"\x01" * 64)
-    with rejected(R_NO_KEY):
-        helpers.verify_code(app, bob, 2, b"\x01" * 64)
-    helpers.register_key(app, alice, pk_s)                        # فقط فروشنده کلید ثبت می‌کند
-    with rejected(R_NO_KEY):
-        helpers.verify_code(app, bob, 2, b"\x01" * 64)            # نقش ۲ هنوز کلید ندارد
-    helpers.verify_code(app, bob, 1, sign(sk_s, message_for(app, 1)))   # شاهد: نقش ۱ حالا قابل بررسی است
+# R-02: «کلید ثبت‌نشده» روی قرارداد قفل‌شده دیگر پیش نمی‌آید (قفل فقط با دو کلید ثبت‌شده)؛ تست قدیمی حذف شد
+# (پوشش جدید: tests/test_06c4_lock_keys.py)
 
 
 def test_not_available_before_lock(alice, bob):
@@ -138,6 +118,7 @@ def test_not_available_before_lock(alice, bob):
     helpers.activate(app, alice, config.APP_FUND)
     sk_s, pk_s = keypair()
     helpers.register_key(app, alice, pk_s)
+    helpers.register_key(app, bob, keypair()[1])                  # R-02: هر دو کلید پیش از واریزی‌ها
     helpers.deposit(app, bob, AGREED)                             # فقط یک طرف: قفل نیست
     with rejected(R_LOCK):
         helpers.verify_code(app, bob, 1, b"\x01" * 64)
@@ -153,15 +134,8 @@ def test_invalid_role_is_rejected(alice, bob):
     helpers.verify_code(app, bob, 2, sign(sk_b, message_for(app, 2)))     # شاهد
 
 
-def test_key_rotation_obsoletes_old_key(alice, bob):
-    app, sk_b, sk_s = locked_app_with_keys(alice, bob)
-    old_sig = sign(sk_s, message_for(app, 1))
-    helpers.verify_code(app, bob, 1, old_sig)                     # پیش از تعویض معتبر
-    sk_new, pk_new = keypair()
-    helpers.rotate_key(app, alice, pk_new)
-    with rejected(R_SIG):
-        helpers.verify_code(app, bob, 1, old_sig)                 # کلید قبلی منسوخ شد
-    helpers.verify_code(app, bob, 1, sign(sk_new, message_for(app, 1)))   # شاهد: کلید تازه معتبر است
+# N-02: تعویض کلید پس از قفل بسته است؛ تست «کلید قبلی منسوخ می‌شود» حذف شد
+# (پوشش جدید: tests/test_06c4_lock_keys.py::test_rotate_after_lock_is_rejected)
 
 
 def test_anyone_may_verify_and_nothing_changes(alice, bob, mallory):

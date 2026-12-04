@@ -142,12 +142,5 @@ def test_rotate_key_moves_no_money_and_changes_no_other_state(alice, bob):
     assert {k: v for k, v in after.items() if k not in skip} == {k: v for k, v in before.items() if k not in skip}
 
 
-def test_rotate_key_works_after_lock_and_changes_no_rules(alice, bob):
-    app = active_app(alice, bob)
-    helpers.register_key(app, alice, new_key())
-    helpers.deposit(app, bob, AGREED)
-    helpers.deposit(app, alice, AGREED)
-    helpers.rotate_key(app, alice, new_key())                     # پس از قفل هم مجاز است
-    with rejected("withdraw exceeds free balance"):
-        helpers.withdraw(app, alice, 1)
-    assert helpers.read_state(app)["locked"] == 1
+# N-02: تعویض کلید پس از قفل بسته است؛ تست قدیمی حذف شد
+
