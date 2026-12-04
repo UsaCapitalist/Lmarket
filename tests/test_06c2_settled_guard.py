@@ -5,6 +5,7 @@ mark_paid، mark_shipped، register_key و rotate_key پس از settled = 1 با
 """
 import os
 
+import config
 import helpers
 from codes import buyer_code, keypair, seller_code
 from helpers import ALGO, rejected
