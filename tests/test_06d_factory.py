@@ -36,9 +36,16 @@ def test_factory_embeds_current_lmarket_clear_program():
 
 
 def test_factory_contract_build_outputs_exist():
-    assert (ROOT / "build" / "Factory.approval.teal").is_file(), (
-        "factory approval TEAL missing; run python scripts/build.py"
-    )
-    assert (ROOT / "build" / "Factory.clear.teal").is_file(), (
-        "factory clear TEAL missing; run python scripts/build.py"
+    approval_teal = ROOT / "build" / "Factory.approval.teal"
+    clear_teal = ROOT / "build" / "Factory.clear.teal"
+
+    assert approval_teal.is_file(), "factory approval TEAL missing; run python scripts/build.py"
+    assert clear_teal.is_file(), "factory clear TEAL missing; run python scripts/build.py"
+    assert approval_teal.stat().st_size > 0, "factory approval TEAL must not be empty"
+    assert clear_teal.stat().st_size > 0, "factory clear TEAL must not be empty"
+
+    # Both program constants must be referenced by the compiled Factory approval program.
+    opcodes = [line.strip() for line in approval_teal.read_text(encoding="utf-8").splitlines()]
+    assert opcodes.count("sha256") >= 2, (
+        "factory approval TEAL must hash both embedded Lmarket programs"
     )
