@@ -36,6 +36,10 @@ def test_factory_embeds_current_lmarket_clear_program():
 
 
 def test_factory_contract_build_outputs_exist():
+    import hashlib
+
+    from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
+
     approval_teal = ROOT / "build" / "Factory.approval.teal"
     clear_teal = ROOT / "build" / "Factory.clear.teal"
 
@@ -44,8 +48,14 @@ def test_factory_contract_build_outputs_exist():
     assert approval_teal.stat().st_size > 0, "factory approval TEAL must not be empty"
     assert clear_teal.stat().st_size > 0, "factory clear TEAL must not be empty"
 
-    # Both program constants must be referenced by the compiled Factory approval program.
-    opcodes = [line.strip() for line in approval_teal.read_text(encoding="utf-8").splitlines()]
-    assert sum(line.startswith("sha256") for line in opcodes) >= 2, (
-        "factory approval TEAL must hash both embedded Lmarket programs"
+    expected_return = (
+        "pushbytes 0x151f7c750040"
+        + hashlib.sha256(APPROVAL_PROGRAM).hexdigest()
+        + hashlib.sha256(CLEAR_PROGRAM).hexdigest()
+    )
+
+    approval_source = approval_teal.read_text(encoding="utf-8")
+
+    assert expected_return in approval_source, (
+        "Factory official() must return the SHA-256 hashes of both embedded Lmarket programs"
     )
