@@ -377,7 +377,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages up to `6c` are done and green, and `6c2` (hardening from `docs/RISKS.md`) is in progress (208 tests green). The full stage list is under "Stages" and the continuation report and plan is `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Status of this branch (`decentralized`):** the PuyaPy contract is built stage by stage and **has no final contract yet**. Stages through `6c4b` are complete and merged; the full test suite passed with 235 tests on 2026-12-04. The next stage is `6c5` (opcode-budget measurement). The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -391,12 +391,13 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 | Step | Buyer (Bob) | Seller (Alice) |
 |---|---|---|
 | 1. Create and activate | Creates or activates the contract | Creates or activates the contract |
-| 2. Deposit collateral | Deposits the agreed amount | Deposits the agreed amount |
-| 3. Lock | Both collaterals lock once both deposits reach the amount | |
-| 4. Pay and ship (off-chain) | Pays and records it | Ships and records it |
-| 5. Confirm payment | Enters the seller's code | Generates the payment code |
-| 6. Confirm delivery | Generates the delivery code | Enters the buyer's code |
-| 7. Settlement | Both collaterals return once both codes are recorded | |
+| 2. Register keys | Registers their Ed25519 public key | Registers their Ed25519 public key |
+| 3. Deposit collateral | Deposits the agreed amount | Deposits the agreed amount |
+| 4. Lock | Both collaterals lock only after both deposits reach the amount and both keys are registered | |
+| 5. Pay and ship (off-chain) | Pays and records it | Ships and records it |
+| 6. Confirm payment | Enters the seller's code | Generates the payment code |
+| 7. Confirm delivery | Generates the delivery code | Enters the buyer's code |
+| 8. Settlement | Both collaterals return once both codes are recorded | |
 
 - If one party does not confirm, both collaterals stay locked. **There is no automatic timeout, by design.**
 - A stated deadline is a reputation signal only; it never releases funds.
