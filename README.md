@@ -32,6 +32,8 @@
 | ۷. تأیید دریافت کالا | کد تأیید دریافت کالا را می‌سازد | کد خریدار را وارد می‌کند |
 | ۸. تسویه | با ثبت هر دو کد، وثیقه‌ها به صاحبانشان برمی‌گردد | |
 
+ترتیب ثبت کلیدها و واریز وثیقه‌ها اجباری نیست؛ هرکدام از این دو رویداد که آخرین شرط لازم را کامل کند، قفل را فعال می‌کند.
+
 - اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **مهلت خودکار وجود ندارد و این عمدی است.**
 - مهلت اعلام‌شده فقط نشانه‌ی اعتبار است؛ هیچ وجهی را آزاد نمی‌کند.
 
@@ -398,6 +400,8 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 | 6. Confirm payment | Enters the seller's code | Generates the payment code |
 | 7. Confirm delivery | Generates the delivery code | Enters the buyer's code |
 | 8. Settlement | Both collaterals return once both codes are recorded | |
+
+Key registration and deposits do not have a required order; whichever event satisfies the final lock condition triggers the lock.
 
 - If one party does not confirm, both collaterals stay locked. **There is no automatic timeout, by design.**
 - A stated deadline is a reputation signal only; it never releases funds.
