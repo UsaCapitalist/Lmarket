@@ -96,8 +96,8 @@ lmarket/
 | `6b` | `delete`: فقط پس از تسویه و فقط توسط سازنده؛ کل موجودی حساب قرارداد (`APP_FUND`) به سازنده برمی‌گردد؛ اختیاری | تکمیل‌شده؛ تست موفق | 9 |
 | `6c` | پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (`delete` توسط سازنده؛ حتی با `burn > 0`؛ سوخته برنمی‌گردد) | تکمیل‌شده؛ تست موفق | 11 |
 | `6c2` | سخت‌سازی بر اساس RISKS (بدون تغییر رفتار مگر پیام‌ها): R-01، R-06، R-17، R-18، R-21، R-24، R-25، R-07، R-04، R-03 انجام؛ مرحله‌ی `6c2` کامل | تکمیل‌شده؛ تست موفق | 17 |
-| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | تکمیل‌شده؛ تست ثبت نشده |  |
-| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | تکمیل‌شده؛ تست ثبت نشده |  |
+| `6c3` | N-01 (schema در `create`)، R-20 (وجوه اضافی)، R-22 (بدون box و دارایی) و R-26 (نوع کلیدها در `read_state`) انجام | تکمیل‌شده؛ تست موفق | 8 |
+| `6c4a` | R-19: کلید خریدار و فروشنده نباید یکی باشد | تکمیل‌شده؛ تست موفق | 3 |
 | `6c4b` | قدم برگشت کنترل‌شده: قفل فقط با دو کلید ثبت‌شده (R-02/N-02) و رد تعویض کلید پس از قفل | تکمیل‌شده؛ تست موفق | 4 |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
@@ -158,7 +158,7 @@ lmarket/
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- حافظه‌ی سراسری اکنون **۳۰ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای حاشیه `GLOBAL_UINTS = 31` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابقی که با افزودن فیلد قرمز شود هنوز نیست (R-24 در `6c2`)، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- حافظه‌ی سراسری اکنون **۳۰ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای حاشیه `GLOBAL_UINTS = 31` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) با افزودن فیلدِ بدون بالا بردن `config.py` قرمز می‌شود، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
 - یافته‌های بررسی‌های مستقل و وضعیت رفع آن‌ها: `docs/RISKS.md`. آیتم‌های برچسب «قبل از 6d» پیش از ساخت کارخانه بسته می‌شوند.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
@@ -458,8 +458,8 @@ lmarket/
 | `6b` | `delete`: only after settlement and only by the creator; the whole account balance (`APP_FUND`) returns to the creator; optional | complete; tests passed | 9 |
 | `6c` | Clean-up of a contract that never locked and holds no deposits (`delete` by the creator; allowed even with `burn > 0`; burn is not returned) | complete; tests passed | 11 |
 | `6c2` | Hardening from RISKS (no behaviour change except messages): R-01, R-06, R-17, R-18, R-21, R-24, R-25, R-07, R-04, R-03 done; stage `6c2` complete | complete; tests passed | 17 |
-| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | complete; tests passed |  |
-| `6c4a` | R-19: buyer and seller keys must differ | complete; tests passed |  |
+| `6c3` | N-01 (`create` schema), R-20 (stray funds), R-22 (no box or asset) and R-26 (key types in `read_state`) done | complete; tests passed | 8 |
+| `6c4a` | R-19: buyer and seller keys must differ | complete; tests passed | 3 |
 | `6c4b` | Controlled step back: lock only with both keys registered (R-02/N-02); key rotation is rejected after lock | complete; tests passed | 4 |
 | `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed |  |
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
@@ -520,7 +520,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- The global state now has **30 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 31` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). A test that goes red when a field is added does not exist yet (R-24 in `6c2`), and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state now has **30 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 31` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) goes red when a field is added without raising `config.py`, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
