@@ -103,15 +103,11 @@ def main() -> int:
         return 1
 
     try:
-        teal_hash, bytecode_hash = _update_build_anchors(approval_teal)
         client = _algod_client()
         _generate_embedded_lmarket(client)
     except Exception as exc:
-        print("[build] Lmarket embedding or anchor update failed:", exc)
+        print("[build] Lmarket embedding failed:", exc)
         return 1
-
-    print("[build] approval TEAL sha256:", teal_hash)
-    print("[build] approval bytecode sha256:", bytecode_hash)
 
     # Pass 2: compile the factory against the freshly generated embedded programs.
     rc = _compile_contract(exe, "contracts/factory.py")
@@ -128,6 +124,14 @@ def main() -> int:
         print("[build] Factory TEAL output missing:", ", ".join(missing))
         return 1
 
+    try:
+        teal_hash, bytecode_hash = _update_build_anchors(approval_teal)
+    except Exception as exc:
+        print("[build] BUILD.md anchor update failed:", exc)
+        return 1
+
+    print("[build] approval TEAL sha256:", teal_hash)
+    print("[build] approval bytecode sha256:", bytecode_hash)
     print("[build] Factory approval and clear TEAL generated")
     return 0
 
