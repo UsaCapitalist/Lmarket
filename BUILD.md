@@ -40,7 +40,7 @@ python scripts/build.py
 
 **آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `c7d4b6e`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و هیچ هشدار کامپایل Factory باقی نماند. هش approval بایت‌کد Lmarket بدون تغییر ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. بین این Build و commit آزمون‌شده‌ی `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد.
 
-**آخرین آزمون مالک روی commit `4b7f647` (۲۰۲۶-۱۲-۰۵):** تست متمرکز `pytest -q tests/test_06f_reclaim.py`: **۱۶ passed** در ۱۳۱٫۰۰ ثانیه. مجموعه‌ی کامل `pytest -q`: **۲۷۲ passed، ۱ failed، ۶ warnings** در ۱۷۱۷٫۳۱ ثانیه. شکست یگانه در تست قدیمی `tests/test_05e_locked_by.py::test_oversized_first_deposit_does_not_make_that_party_the_locker` رخ داد؛ هنگام `algod.send_transactions` برای ساخت معامله، درخواست HTTP در انتظار پاسخ Algod به `TimeoutError: timed out` رسید. این trace خطای assert قرارداد را نشان نمی‌دهد، اما علت ریشه‌ای timeout را مشخص نمی‌کند. شش هشدار deprecation در `tests/test_06c2_pay_type.py` باقی‌اند؛ مرحله‌ی 6f تا اجرای کامل سبز، بسته نیست.
+**آخرین آزمون مالک روی commit `4af8fbf` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py`: **۱۶ passed**؛ مجموعه‌ی کامل `pytest -q`: **۲۷۳ passed، ۶ warnings** در ۱۵۵۱٫۹۸ ثانیه. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. مرحله‌ی `6f` در PR #11 ادغام شد.
 
 ## محدودیت‌ها
 
