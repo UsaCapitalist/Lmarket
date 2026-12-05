@@ -170,7 +170,7 @@ git status -sb
 
 ## ۴. الان کجا هستیم (۲۰۲۶-۱۲-۰۵)
 
-- **شاخه‌ی اصلی `decentralized`:** مراحل `6c4b` (PR #5)، `6c5` (PR #7) و `6d` (PR #8) ادغام شده‌اند. مرحله‌ی `6d` با merge commit `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0` وارد شاخه‌ی اصلی شد. مرحله‌ی `6e` در PR #10 ادغام شد (merge commit: `bb3711e`). مرحله‌ی `6f` روی شاخه‌ی `stage-6f-reclaim` و commit پایه‌ی آزمون‌ها `f4874be` آغاز شده؛ تست قرمز مالک دریافت و متد `reclaim` در Factory پیاده‌سازی شده است. Build و آزمون سبز این تغییر هنوز تأیید نشده‌اند.
+- **شاخه‌ی اصلی `decentralized`:** مراحل `6c4b` (PR #5)، `6c5` (PR #7) و `6d` (PR #8) ادغام شده‌اند. مرحله‌ی `6d` با merge commit `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0` وارد شاخه‌ی اصلی شد. مرحله‌ی `6e` در PR #10 ادغام شد (merge commit: `bb3711e`). مرحله‌ی `6f` روی شاخه‌ی `stage-6f-reclaim` پیاده‌سازی شده است؛ Build روی `c7d4b6e` موفق بود و تست متمرکز روی `4b7f647` با **۱۶ passed** سبز شد. مجموعه‌ی کامل روی همان commit **۲۷۲ passed، ۱ failed، ۶ warnings** داشت؛ شکست یک `TimeoutError` هنگام انتظار برای پاسخ Algod در تست قدیمی `5e` بود. بنابراین کل مجموعه هنوز سبز و مرحله‌ی 6f هنوز بسته نشده است.
 - **تست مالک برای مرحله‌ی 6d:** در ۲۰۲۶-۱۲-۰۴، `python scripts/build.py` موفق، `pytest -q tests/test_06d_factory.py` با **۳ passed** و مجموعه‌ی کامل `pytest -q` با **۲۳۹ passed, ۶ warnings** در ۴۳۶٫۶۶ ثانیه سبز شد. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست تست محسوب نمی‌شوند؛ پاک‌سازی آن‌ها کار جداگانه است.
 - **هش‌های فعلی:** TEAL متن: `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17`؛ بایت‌کد: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. مرجع یگانه‌ی آن‌ها `BUILD.md` است و `scripts/build.py` پس از Build موفق هر دو را خودکار به‌روز می‌کند.
 - **وضعیت سخت‌سازی:** R-01، R-02، R-03، R-04، R-06، R-07، R-08، R-17، R-18، R-19، R-20، R-21، R-22، R-24، R-25، R-26 و N-01/N-02 در شاخه‌ی اصلی ادغام شده‌اند. وضعیت‌های جزئی و شواهد هرکدام در `docs/RISKS.md` ثبت شده‌اند.
@@ -197,7 +197,7 @@ git status -sb
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate روی localnet (بدترین مسیر: کد دوم ⇒ `ed25519verify_bare` ⇒ `_settle` و دو پرداخت داخلی)؛ آستانه‌ی هدف ≤ ۸۰٪ | اندازه‌گیری | انجام و ادغام‌شده در PR #7؛ ۱ تست اختصاصی و ۲۳۶ تست کامل طبق لاگ ثبت‌شده‌ی مالک |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر و جاسازی دقیق برنامه‌های approval/clear؛ ساخت دوگذره | ساخت | پیاده‌سازی، Build و تست‌ها موفق؛ در PR #8 ادغام‌شده |
 | `6e` | ساخت معامله فقط از Factory، ثبت `creator` و `factory_id`، box ثبت‌کننده و بازپرداخت مازاد؛ رد ساخت مستقیم | ساخت | Build موفق؛ ۲۵ تست متمرکز و ۲۵۷ تست کامل موفق؛ در PR #10 ادغام‌شده |
-| `6f` | `reclaim`: بازگشت `MBR_DEAL` به ثبت‌کننده پس از حذف معامله | ساخت | پیاده‌سازی انجام شد؛ ۱۶ تست در انتظار Build و اجرای سبز مالک |
+| `6f` | `reclaim`: بازگشت `MBR_DEAL` به ثبت‌کننده پس از حذف معامله | ساخت | پیاده‌سازی و Build موفق؛ ۱۶ تست متمرکز سبز؛ مجموعه‌ی کامل هنوز سبز نیست (یک TimeoutError در تست قدیمی 5e) |
 | `7a` تا `7e`، `7f`، `7g` | تست‌های خصمانه؛ `7f` پرداخت‌های خصمانه، `7g` رفتار پس از تسویه | تست | برنامه‌ریزی‌شده |
 | `8a` تا `8d` | اعداد دقیق، README نهایی، استقرار، بازتولید (R-13؛ تست R-03 در `6c2` ادغام شد) | — | برنامه‌ریزی‌شده |
 | `9a` تا `9f` | رابط (R-05، R-16، R-27، R-29، R-30) | — | برنامه‌ریزی‌شده |
@@ -415,15 +415,21 @@ git status -sb
 - **مجموعه‌ی کامل مالک:** `pytest -q` روی commit `0b74f84`: **۲۵۷ passed, ۶ warnings** در ۶۱۱٫۳۸ ثانیه. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. بین Build و اجرای نهایی تست‌ها، سورس قرارداد و ورودی‌های Build تغییر نکردند.
 - **ادغام:** PR #10 در `decentralized` ادغام شد (merge commit: `bb3711e`).
 
-## وضعیت مرحله‌ی 6f (پیاده‌سازی انجام‌شده؛ اجرای سبز در انتظار)
+## وضعیت مرحله‌ی 6f (پیاده‌سازی انجام‌شده؛ تست متمرکز سبز؛ مجموعه‌ی کامل هنوز سبز نیست)
 
 - شاخه: `stage-6f-reclaim`. تست‌های مرحله در commit `f4874be` اضافه شدند؛ فایل `tests/test_06f_reclaim.py` شامل ۱۶ مورد است.
 - قرارداد Factory متد `reclaim(uint64 app_id)void` را پیاده‌سازی می‌کند: ابتدا وجود box `deal:<app_id>` را با پیام `unknown deal` بررسی می‌کند؛ فقط ثبت‌کننده‌ی درج‌شده در box مجاز است (`only registrant may reclaim`)؛ سپس وجود برنامه را با `AppParamsGet.app_creator` می‌سنجد و اگر برنامه هنوز وجود داشته باشد `deal still exists` می‌دهد. در موفقیت، box حذف و دقیقاً `config.MBR_DEAL` با پرداخت داخلی `fee=0` به ثبت‌کننده برگردانده می‌شود. `contracts/lmarket.py` تغییر نکرده است.
-- **تاریخچه‌ی Build و تست:** روی commit `0de7ae8`، Build موفق شد ولی یک warning کامپایل از مقدار بازگشتی مصرف‌نشده‌ی `op.Box.delete` باقی بود؛ مجموعه‌ی کامل `272 passed, 1 failed, 6 warnings` شد. در commit `c7d4b6e` این warning رفع شد و Build دوباره با موفقیت، بدون warning کامپایل Factory، اجرا شد؛ هش approval بایت‌کد Lmarket ثابت ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`.
-- **نتیجه‌ی مالک روی commit `c7d4b6e` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py` برابر **۱۵ passed، ۱ failed** در ۱۲۰٫۸۲ ثانیه؛ `pytest -q` برابر **۲۷۱ passed، ۱ failed، ۱ error، ۶ warnings** در ۱۹۳۷٫۰۶ ثانیه.
-- شکست تست 6f فقط در `test_factory_never_pays_the_inner_fee` بود. Factory کمبود کارمزد را با assertion مورد انتظار رد می‌کرد، اما تست از `pytest.raises(..., match="fee too small")` استفاده می‌کرد؛ این matcher متن خام exception را می‌سنجد، حال آن‌که پیام assert در TEAL comment است و باید از source map استخراج شود. طبق راهنمای Algorand Python، متن assert در TEAL comment قرار می‌گیرد؛ helper `rejected` پروژه دقیقاً آن را با source map استخراج می‌کند. در commit `d8c0087` این تست به `rejected("fee too small", program="Factory")` تغییر کرد؛ انتظار پیام دقیق حفظ شده و تست تضعیف نشده است.
-- خطای اضافه‌ی اجرای کامل: `ConnectionResetError [WinError 10054]` هنگام fund کردن actor در setup تست قدیمی `test_update_and_optin_stay_impossible_after_settlement`. این شکست مستقل از منطق Factory است و اجرای کامل پس از آن باید تکرار شود. شش هشدار deprecation در `tests/test_06c2_pay_type.py` نیز باقی‌اند.
-- **وضعیت فعلی:** commit `d8c0087` روی شاخه push شده؛ Build و تست‌ها پس از تغییر matcher هنوز اجرا نشده‌اند. برای تأیید مرحله، ابتدا `pytest -q tests/test_06f_reclaim.py` و سپس `pytest -q` باید سبز شوند.
+- **تاریخچه‌ی Build و تست:** روی commit `0de7ae8`، Build موفق شد ولی یک warning کامپایل از مقدار بازگشتی مصرف‌نشده‌ی `op.Box.delete` باقی بود. در commit `c7d4b6e` این warning رفع شد و Build دوباره با موفقیت، بدون warning کامپایل Factory، اجرا شد؛ هش approval بایت‌کد Lmarket ثابت ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`.
+- **نتیجه‌ی مالک روی commit `c7d4b6e` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py` برابر **۱۵ passed، ۱ failed** در ۱۲۰٫۸۲ ثانیه؛ `pytest -q` برابر **۲۷۱ passed، ۱ failed، ۱ error، ۶ warnings** در ۱۹۳۷٫۰۶ ثانیه. شکست اختصاصی، matcher نادرست متن خام exception برای پیام assert کارمزد بود و خطای جداگانه‌ی مجموعه‌ی کامل، `ConnectionResetError [WinError 10054]` هنگام fund کردن actor در setup تست قدیمی `test_update_and_optin_stay_impossible_after_settlement` بود.
+- در commit `d8c0087` تست `test_factory_never_pays_the_inner_fee` از `pytest.raises(..., match="fee too small")` به `rejected("fee too small", program="Factory")` تغییر کرد. علت: پیام assert در TEAL comment قرار می‌گیرد و helper `rejected` آن را از source map استخراج می‌کند؛ بنابراین انتظار دقیق پیام حفظ شد و تست تضعیف نشد.
+- **Build مالک:** آخرین Build موفق روی `c7d4b6e` اجرا شد؛ پس از آن تا `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد (دو commit بعدی فقط تست و مستندات را تغییر دادند)، پس Build برای retest فعلی معتبر می‌ماند.
+- **نتیجه‌ی مالک روی commit `4b7f647` (۲۰۲۶-۱۲-۰۵):** پس از `git pull --ff-only`، تست متمرکز `pytest -q tests/test_06f_reclaim.py` با **۱۶ passed** در ۱۳۱٫۰۰ ثانیه سبز شد. مجموعه‌ی کامل `pytest -q` با **۲۷۲ passed، ۱ failed، ۶ warnings** در ۱۷۱۷٫۳۱ ثانیه تمام شد.
+- شکست یگانه‌ی مجموعه‌ی کامل در تست قدیمی `tests/test_05e_locked_by.py::test_oversized_first_deposit_does_not_make_that_party_the_locker` رخ داد. دو تراکنش fund کردن بازیگران موفق بودند؛ سپس `helpers.create_deal` در `algod.send_transactions` منتظر پاسخ HTTP ماند و `TimeoutError: timed out` گرفت. trace، خطای assert یا ردشدن قرارداد را نشان نمی‌دهد؛ بنابراین فعلاً آن را شکست منطق Factory نمی‌دانیم، اما علت ریشه‌ای timeout (Algod، localnet یا میزبان) از این لاگ به‌تنهایی قطعی نیست. شش هشدار `DeprecationWarning` در `tests/test_06c2_pay_type.py` باقی مانده‌اند.
+- **وضعیت فعلی:** تست‌های متمرکز 6f سبز هستند، اما مجموعه‌ی کامل هنوز سبز نیست؛ مرحله باز و ادغام‌نشده می‌ماند. پس از اطمینان از سلامت localnet، ابتدا تست منفرد timeout و سپس کل مجموعه اجرا شود:
+  ```powershell
+  pytest -q tests/test_05e_locked_by.py::test_oversized_first_deposit_does_not_make_that_party_the_locker
+  pytest -q
+  ```
 
 ## ۱۱. کارهای باقی‌مانده و پاک‌سازی
 
