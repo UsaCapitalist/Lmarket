@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است. روی commit `c7d4b6e`، Build موفق شد. تست متمرکز 6f با **۱۵ passed، ۱ failed** و مجموعه‌ی کامل با **۲۷۱ passed، ۱ failed، ۱ error، ۶ warnings** پایان یافت. شکست تست کارمزد ناشی از استفاده از تطبیق متن خام exception به‌جای matcher source-map پروژه بود؛ در commit `d8c0087` تست به `rejected("fee too small", program="Factory")` تغییر کرد و پیام دقیق همچنان بررسی می‌شود. خطای اضافه‌ی اجرای کامل، `ConnectionResetError [WinError 10054]` هنگام setup یک تست قدیمی بود. اجرای مجدد پس از اصلاح هنوز لازم است. شواهد کامل در `docs/PROGRESS.md` قرار دارد؛ جدول این فایل خلاصه است.
+> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است. آخرین Build موفق روی commit `c7d4b6e` انجام شد و پس از آن در commitهای `d8c0087` و `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد. روی commit `4b7f647`، تست متمرکز 6f با **۱۶ passed** در ۱۳۱٫۰۰ ثانیه سبز شد؛ مجموعه‌ی کامل **۲۷۲ passed، ۱ failed، ۶ warnings** در ۱۷۱۷٫۳۱ ثانیه داشت. تنها شکست در تست قدیمی `test_oversized_first_deposit_does_not_make_that_party_the_locker` بود: هنگام ارسال گروه تراکنش ساخت معامله، انتظار پاسخ HTTP از Algod به `TimeoutError` رسید؛ این traceback خطای assert قرارداد را نشان نمی‌دهد، اما علت ریشه‌ای timeout را هم مشخص نمی‌کند. بنابراین مرحله‌ی 6f هنوز بسته نیست و مجموعه‌ی کامل هنوز سبز نشده است. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. جزئیات و گام retest در `docs/PROGRESS.md` ثبت شده‌اند.
 
 ### ایده‌ی اصلی
 
@@ -102,7 +102,7 @@ lmarket/
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
-| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | پیاده‌سازی؛ ۱ تست باقی‌مانده، اصلاح انجام شد و retest در انتظار | ۱۶ مورد؛ مجموعه‌ی کامل ۲۷۲ passed، ۱ failed |
+| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | پیاده‌سازی‌شده؛ تست متمرکز سبز؛ مجموعه‌ی کامل سبز نشده | ۱۶/۱۶؛ کل: ۲۷۲ passed، ۱ failed |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌های `6d` و `6e` در PR #8 و PR #10 ادغام شده‌اند. مرحله‌ی `6f` در اجرای مالک به ۲۷۲ تست موفق و یک شکست در تطبیق پیام کارمزد رسید؛ کنترل صریح کارمزد در Factory اصلاح شده و منتظر اجرای مجدد است. سپس `6g`، `6h` و مراحل خصمانه‌ی `7`؛ ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌های `6d` و `6e` در PR #8 و PR #10 ادغام شده‌اند. تست متمرکز `6f` اکنون ۱۶/۱۶ سبز است، اما آخرین اجرای کامل به‌دلیل یک `TimeoutError` در تست قدیمی `5e` سبز نشده است؛ تا اجرای کامل بدون شکست، مرحله‌ی `6f` بسته نیست و `6g` شروع نمی‌شود. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -430,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last recorded owner verification:** on 2026-12-05, the owner ran `python scripts/build.py` on `stage-6f-reclaim`, commit `c7d4b6e`, using Windows and AlgoKit localnet. Lmarket and Factory compiled successfully, no Factory compiler warning remained, and the Lmarket approval bytecode hash stayed `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. The focused 6f suite reported **15 passed, 1 failed** in 120.82 seconds; the full suite reported **271 passed, 1 failed, 1 error, 6 warnings** in 1937.06 seconds. The single test failure was a mismatch between raw Algod exception matching and the source-mapped TEAL assertion comment. Commit `d8c0087` changes the test to use the repository's existing `rejected(..., program="Factory")` helper, preserving the exact `fee too small` assertion. The separate full-suite error was `ConnectionResetError [WinError 10054]` while funding an actor in an older test setup. The six deprecation warnings remain in `tests/test_06c2_pay_type.py`. Retesting after `d8c0087` is pending. Stage `6e` was merged in PR #10.
+**Last recorded owner verification:** on 2026-12-05, the owner successfully ran `python scripts/build.py` on `stage-6f-reclaim`, commit `c7d4b6e`, using Windows and AlgoKit localnet. Lmarket and Factory compiled successfully, no Factory compiler warning remained, and the Lmarket approval bytecode hash stayed `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. No contract source or Build input changed between `c7d4b6e` and the latest tested commit `4b7f647`. On `4b7f647`, the focused 6f suite reported **16 passed** in 131.00 seconds; the full suite reported **272 passed, 1 failed, 6 warnings** in 1717.31 seconds. The sole failure was the older test `test_oversized_first_deposit_does_not_make_that_party_the_locker` in `tests/test_05e_locked_by.py`: after actor funding succeeded, the deployment transaction request timed out while waiting for an HTTP response from Algod during `send_transactions`. The traceback shows no contract assertion failure; the underlying cause of the timeout is not established by this log. The six deprecation warnings remain in `tests/test_06c2_pay_type.py`. The focused 6f tests are green, but the complete suite is not; stage `6f` remains open pending an isolated rerun of the timed-out test and a fully green suite. Stage `6e` was merged in PR #10.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
