@@ -681,4 +681,51 @@ def app_creator(app_id: int) -> str:
     return algod_client().application_info(app_id)["params"]["creator"]
 
 
+# ------------------------------------------------------------------ مرحله‌ی 6f: بازپس‌گیری MBR معامله‌ی حذف‌شده
+RECLAIM_SIG = "reclaim(uint64)void"
+RECLAIM_FEE = 2_000              # تراکنش بیرونی + پرداخت داخلی (کارمزد داخلی صفر؛ فراخواننده می‌پردازد)
+
+
+def reclaim(factory_id: int, who: Actor, app_id: int, fee: int | None = None) -> None:
+    """فراخوانی reclaim روی کارخانه؛ box معامله و خود برنامه‌ی معامله (برای app_params_get) ارجاع داده می‌شوند.
+    fee پیش‌فرض RECLAIM_FEE است؛ مقدار کمتر برای آزمودن این‌که کارخانه کارمزد داخلی را نمی‌پردازد."""
+    c = algod_client()
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = RECLAIM_FEE if fee is None else fee
+    atc = AtomicTransactionComposer()
+    atc.add_method_call(
+        app_id=factory_id,
+        method=abi.Method.from_signature(RECLAIM_SIG),
+        sender=who.address,
+        sp=sp,
+        signer=who.signer,
+        method_args=[app_id],
+        foreign_apps=[app_id],
+        boxes=[(0, deal_box_name(app_id))],
+    )
+    atc.execute(c, 4)
+
+
+def deal_box_exists(factory_id: int, app_id: int) -> bool:
+    """آیا box معامله هنوز روی کارخانه هست؟ فقط خطای 404 «نیست» حساب می‌شود."""
+    try:
+        read_deal_box(factory_id, app_id)
+    except AlgodHTTPError as e:
+        if e.code != 404:
+            raise
+        return False
+    return True
+
+
+def app_exists(app_id: int) -> bool:
+    try:
+        algod_client().application_info(app_id)
+    except AlgodHTTPError as e:
+        if e.code != 404:
+            raise
+        return False
+    return True
+
+
 __all__ = ["ALGO", "Actor", "AlgodHTTPError", "REJECT_PATTERN", "rejected"]

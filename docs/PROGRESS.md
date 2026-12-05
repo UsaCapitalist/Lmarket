@@ -150,6 +150,8 @@ git status -sb
 | `6c4b` · R-02/N-02 | +۱ خالص = ۲۳۵ | `ddb3c10d…1a59` (قفل مشروط به دو کلید؛ لنگر بایت‌کد `fcfdc9a0…b0d2`) |
 | `6c5` | +۱ = ۲۳۶ | `ddb3c10d…1a59` (بدون تغییر قرارداد) |
 | `6d` | +۳ = ۲۳۹ | `ddb3c10d…1a59` (بدون تغییر `contracts/lmarket.py`؛ Factory جداگانه ساخته شد) |
+| `6e` | +۱۸ = ۲۵۷ | `1c013d01…fe17` (قرارداد تغییر کرد؛ لنگر بایت‌کد `1fbdbf25…10fd`) |
+| `6f` | +۱۶ = ۲۷۳ | `1c013d01…fe17` (فقط `contracts/factory.py`) |
 | `6c2` · R-04 | +۳ = ۲۲۲ | `2aaae277…1a20` (`constraints.txt` و `BUILD.md`) |
 | `6c2` · R-03 | +۱ = ۲۲۳ | `2aaae277…1a20` (لنگر بایت‌کد `406922f0…79d6`) |
 
@@ -168,9 +170,9 @@ git status -sb
 | `6c2` R-21 | `close_remainder_to` در پرداخت‌های ورودی بررسی نمی‌شد؛ پرداخت می‌توانست کل موجودی فرستنده را به آدرس دیگر ببرد | `assert pay.close_remainder_to == zero_address` در `activate` و `deposit`؛ `test_06c2_close_remainder.py` (۴ تست). قرمز معتبر: «call was accepted but should have been rejected». **دو یافته:** (۱) در `activate` شبکه پیش از قرارداد بستن حساب سازنده را رد می‌کند، پس آن بررسی دفاعی است و تست همان رد شدن شبکه‌ای را می‌سنجد. (۲) پرداخت با `close_remainder_to` حساب را خالی می‌کند و کارمزد فراخوانیِ همان فرستنده `overspend` می‌دهد؛ تست `deposit` با `helpers.deposit(fee_payer=...)` نوشته شد، وگرنه قرارداد هرگز اجرا نمی‌شد |
 
 
-## ۴. الان کجا هستیم (۲۰۲۶-۱۲-۰۴)
+## ۴. الان کجا هستیم (۲۰۲۶-۱۲-۰۵)
 
-- **شاخه‌ی اصلی `decentralized`:** مراحل `6c4b` (PR #5)، `6c5` (PR #7) و `6d` (PR #8) ادغام شده‌اند. مرحله‌ی `6d` با merge commit `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0` وارد شاخه‌ی اصلی شد. مرحله‌ی `6e` روی شاخه‌ی `stage-6e-create-via-factory` کامل و آزمون‌شده است؛ PR #10 برای ادغام باز است.
+- **شاخه‌ی اصلی `decentralized`:** مراحل `6c4b` (PR #5)، `6c5` (PR #7) و `6d` (PR #8) ادغام شده‌اند. مرحله‌ی `6d` با merge commit `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0` وارد شاخه‌ی اصلی شد. مرحله‌ی `6e` در PR #10 ادغام شد (merge commit: `bb3711e`). مرحله‌ی `6f` در PR #11 ادغام شد (مجموعه‌ی کامل: **۲۷۳ passed, ۶ warnings**).
 - **تست مالک برای مرحله‌ی 6d:** در ۲۰۲۶-۱۲-۰۴، `python scripts/build.py` موفق، `pytest -q tests/test_06d_factory.py` با **۳ passed** و مجموعه‌ی کامل `pytest -q` با **۲۳۹ passed, ۶ warnings** در ۴۳۶٫۶۶ ثانیه سبز شد. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست تست محسوب نمی‌شوند؛ پاک‌سازی آن‌ها کار جداگانه است.
 - **هش‌های فعلی:** TEAL متن: `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17`؛ بایت‌کد: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. مرجع یگانه‌ی آن‌ها `BUILD.md` است و `scripts/build.py` پس از Build موفق هر دو را خودکار به‌روز می‌کند.
 - **وضعیت سخت‌سازی:** R-01، R-02، R-03، R-04، R-06، R-07، R-08، R-17، R-18، R-19، R-20، R-21، R-22، R-24، R-25، R-26 و N-01/N-02 در شاخه‌ی اصلی ادغام شده‌اند. وضعیت‌های جزئی و شواهد هرکدام در `docs/RISKS.md` ثبت شده‌اند.
@@ -196,7 +198,8 @@ git status -sb
 | `6c4b` | R-02/N-02 (قفل فقط با دو کلید ثبت‌شده؛ بستن تعویض کلید پس از قفل) | قدم برگشت کنترل‌شده | انجام و ادغام‌شده؛ ۴ تست متمرکز؛ مجموعه‌ی کامل ۲۳۵ تست سبز |
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate روی localnet (بدترین مسیر: کد دوم ⇒ `ed25519verify_bare` ⇒ `_settle` و دو پرداخت داخلی)؛ آستانه‌ی هدف ≤ ۸۰٪ | اندازه‌گیری | انجام و ادغام‌شده در PR #7؛ ۱ تست اختصاصی و ۲۳۶ تست کامل طبق لاگ ثبت‌شده‌ی مالک |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر و جاسازی دقیق برنامه‌های approval/clear؛ ساخت دوگذره | ساخت | پیاده‌سازی، Build و تست‌ها موفق؛ در PR #8 ادغام‌شده |
-| `6e` | ساخت معامله فقط از Factory، ثبت `creator` و `factory_id`، box ثبت‌کننده و بازپرداخت مازاد؛ رد ساخت مستقیم | ساخت | Build موفق؛ ۲۵ تست متمرکز و ۲۵۷ تست کامل موفق؛ PR #10 باز |
+| `6e` | ساخت معامله فقط از Factory، ثبت `creator` و `factory_id`، box ثبت‌کننده و بازپرداخت مازاد؛ رد ساخت مستقیم | ساخت | Build موفق؛ ۲۵ تست متمرکز و ۲۵۷ تست کامل موفق؛ در PR #10 ادغام‌شده |
+| `6f` | `reclaim`: بازگشت `MBR_DEAL` به ثبت‌کننده پس از حذف معامله | ساخت | Build موفق؛ ۱۶ تست متمرکز و ۲۷۳ تست کامل موفق؛ در PR #11 ادغام‌شده |
 | `7a` تا `7e`، `7f`، `7g` | تست‌های خصمانه؛ `7f` پرداخت‌های خصمانه، `7g` رفتار پس از تسویه | تست | برنامه‌ریزی‌شده |
 | `8a` تا `8d` | اعداد دقیق، README نهایی، استقرار، بازتولید (R-13؛ تست R-03 در `6c2` ادغام شد) | — | برنامه‌ریزی‌شده |
 | `9a` تا `9f` | رابط (R-05، R-16، R-27، R-29، R-30) | — | برنامه‌ریزی‌شده |
@@ -227,6 +230,14 @@ git status -sb
 | `verify_code(role, sig)` | هر کس | پس از قفل، کلید ثبت‌شده، امضای ۶۴ بایتی | رد یا قبول؛ حالتی تغییر نمی‌کند |
 | `submit_code(role, sig)` | خریدار برای نقش ۱، فروشنده برای نقش ۲ | همان شرط‌های `verify_code` + یک‌بار برای هر نقش | ثبت زمان کد؛ کلید امضاکننده قفل می‌شود. با ثبت کد دوم تسویه انجام می‌شود: بازگشت وثیقه‌ها و log نهایی `EVENT:settled_v1` |
 | `delete` | سازنده | پس از تسویه، یا قرارداد هرگز قفل‌نشده بدون واریزی | کل موجودی حساب قرارداد به سازنده برمی‌گردد؛ حافظه پاک می‌شود (log می‌ماند) |
+
+**متدهای کارخانه** (`contracts/factory.py`):
+
+| متد | چه کسی | شرط‌ها | اثر |
+|---|---|---|---|
+| `create_deal` | خریدار یا فروشنده | پرداخت همراه ≥ `MBR_DEAL` | ساخت معامله، box `deal:<app_id>`، بازگشت مازاد |
+| `reclaim(app_id)` | ثبت‌کننده | box موجود، برنامه‌ی معامله حذف‌شده، کارمزد گروه کافی | حذف box و بازگشت دقیق `MBR_DEAL`؛ یک‌بار |
+| `official()` | هر کس (فقط‌خواندنی) | — | هش برنامه‌های approval و clear |
 
 **حافظه‌ی سراسری** (شمارش از `contracts/lmarket.py`): **۳۰ uint و ۷ بایت** (سه آدرس `creator`، `buyer`، `seller`، دو کلید، `locked_by` و `settled_by`). `config.py` برای حاشیه **۳۱ و ۷** می‌گوید. اعدادی که قبلاً در این فایل و README آمده بود (۱۹/۶ و ۲۰/۶ و ۲۱/۶) نادرست و قدیمی بودند. تست تطابق `tests/test_06c2_global_schema.py` (R-24) با افزودن فیلدِ بدون بالا بردن `config.py` قرمز می‌شود و در `6c2` بسته شد.
 
@@ -315,9 +326,9 @@ git status -sb
 > (3) deleting a settled deal no longer loses the reputation summary. Stages: `6d` embed program in factory,
 > `6e` create-through-factory (Lmarket `create` changes; all old tests must stay green through `helpers.deploy`),
 > `6f` reclaim of the app's minimum balance from the factory, `6g` settlement record in registry boxes,
-> `6h` open-deal boxes, `7e` adversarial tests of factory/registry. Stage 6d has been implemented, owner-verified (successful two-pass build, 3 dedicated tests, 239 full-suite passes), and merged in PR #8. Stages 6e–6h and 7e are not implemented.
+> `6h` open-deal boxes, `7e` adversarial tests of factory/registry. Stages 6d (PR #8), 6e (PR #10) and 6f (PR #11) are implemented, owner-verified and merged. Stages 6g, 6h and 7e are not implemented.
 
-وضعیت: **طراحی تصویب‌شده؛ مرحله‌ی 6d پیاده‌سازی و با Build و تست مالک تأیید شده است.** مالک در ۲۰۲۶-۱۲-۰۴ مرحله را در PR #8 ادغام کرد (merge commit: `0181d6e1dfb11b90b2d41bb3770f257f4eb56eb0`). مراحل `6e` تا `6h` و `7e` هنوز پیاده‌سازی نشده‌اند. تصمیم مالک پروژه در ۲۰۲۶-۱۱-۲۹ («مسیر ب»).
+وضعیت: **طراحی تصویب‌شده؛ مرحله‌های `6d` (PR #8)، `6e` (PR #10) و `6f` (PR #11) با Build و تست مالک تأیید و ادغام شده‌اند.** مراحل `6g`، `6h` و `7e` هنوز پیاده‌سازی نشده‌اند. تصمیم مالک پروژه در ۲۰۲۶-۱۱-۲۹ («مسیر ب»).
 
 ### چرا (مسئله‌های ۱ تا ۴ از «محدودیت‌های صادقانه»، بخش ۹ همین فایل)
 
@@ -356,7 +367,7 @@ git status -sb
 | `6f` | `reclaim(app_id)`: پس از حذف برنامه‌ی معامله، حداقل موجودی ساخت آن (که پیش‌تر کارخانه پرداخته) به همان کسی که پرداخته برمی‌گردد؛ بررسی نبود برنامه با `app_params_get` | `6e` | `stage-6f-reclaim` / `test_06f_reclaim.py` |
 | `6g` | `record_settled`: `box rep:<wallet>` برای خریدار و فروشنده: تعداد و حجم تسویه، بزرگ‌ترین مبلغ، مجموع سوخت؛ فقط از معامله‌ی ساخته‌شده توسط کارخانه | `6e` | `stage-6g-registry-record` / `test_06g_registry_record.py` |
 | `6h` | `box open:<wallet><app_id>` برای هر طرف در ساخت؛ حذف در `settle` و در پاک‌سازی `6c`؛ شمارش با نام boxها | `6e` (و `6g`) | `stage-6h-registry-open` / `test_06h_registry_open.py` |
-| `7e` | تست خصمانه: کد جعلی به‌جای معامله‌ی رسمی، `record_settled` از برنامه‌ی بیگانه یا غیرساخته‌ی کارخانه، تکرار `reclaim`، `reclaim` پیش از حذف، `create_deal` با پرداخت کم، مقصد اشتباه یا فرستنده‌ی اشتباه (پرداخت زیاد رد نمی‌شود: مازاد به پرداخت‌کننده برمی‌گردد؛ تصمیم مالک ۲۰۲۶-۱۲-۰۴) | `6h` | `stage-7e-factory-attacks` / `test_07e_factory_attacks.py` |
+| `7e` | تست خصمانه: کد جعلی به‌جای معامله‌ی رسمی، `record_settled` از برنامه‌ی بیگانه یا غیرساخته‌ی کارخانه، تکرار `reclaim`، `reclaim` پیش از حذف، `reclaim` با کارمزد مشترک در گروه چندتراکنشی (از جمله همراه `delete`)، `create_deal` با پرداخت کم، مقصد اشتباه یا فرستنده‌ی اشتباه (پرداخت زیاد رد نمی‌شود: مازاد به پرداخت‌کننده برمی‌گردد؛ تصمیم مالک ۲۰۲۶-۱۲-۰۴) | `6h` | `stage-7e-factory-attacks` / `test_07e_factory_attacks.py` |
 
 مراحل `8` تا `11` تغییر شناسه نمی‌دهند ولی محتوایشان عوض می‌شود: `8a` اعداد دقیق **هر دو** قرارداد؛ `8c` ترتیب استقرار (اول کارخانه، سپس هر معامله از طریق کارخانه) و ثبت شناسه‌ی رسمی؛ `9a` تطبیق «سازنده‌ی برنامه = کارخانه‌ی رسمی»؛ `11a` اول از box سپس از log می‌خواند؛ `11b` ادغام شد (در `6g` و `6h`).
 
@@ -398,11 +409,11 @@ git status -sb
 **قواعد:** همان بخش ۲ این فایل، به‌علاوه‌ی: تنها `6e` اجازه دارد `helpers.deploy` را عوض کند؛ تست‌ها نباید جز از طریق `helpers` به نحوه‌ی ساخت وابسته باشند. هر تست قدیمی که بشکند فقط با قاعده‌ی بخش ۲ (انتظارش رفتار معیوب را ثبت کرده + توجیه در همان commit) اصلاح شود.
 
 **تصمیم‌های هنوز باز در این طرح** (از مالک بپرسید)
-1. آیا `reclaim` فقط به ثبت‌کننده برمی‌گردد یا به سازنده‌ی معامله؟ پیشنهاد: ثبت‌کننده (همان که پرداخته).
+1. (حل‌شده در `6f`) `reclaim` به ثبت‌کننده برمی‌گردد؛ در کد فعلی ثبت‌کننده همان سازنده‌ی معامله است.
 2. آیا کارخانه‌ی جدید برای نسخه‌ی جدید، رجیستری را از کارخانه‌ی قبلی بخواند (مهاجرت) یا خواننده همه‌ی کارخانه‌های رسمی را جمع کند؟ پیشنهاد: جمع‌کردن در خواننده؛ بدون مهاجرت.
 3. فهرست فیلدهای `box rep:<wallet>` (اکنون: تعداد و حجم تسویه، بزرگ‌ترین مبلغ، مجموع سوخت) پیش از `6g` نهایی شود. فیلدهای تأخیر و تنوع طرف‌ها در log می‌مانند.
 
-## وضعیت مرحله‌ی 6e (Build و آزمون کامل موفق؛ ادغام در انتظار)
+## وضعیت مرحله‌ی 6e (ادغام‌شده)
 
 - شاخه: `stage-6e-create-via-factory`؛ مبنا: `decentralized` در commit `2a0a52c`؛ head تأییدشده: `0b74f8412500b92ac870bf199f1e0974aa39ad62`.
 - قرارداد: Factory با bare create؛ متد `create_deal` پرداخت MBR کافی یا بیشتر را می‌پذیرد، مازاد را به پرداخت‌کننده برمی‌گرداند، برنامه‌ی Lmarket را به‌صورت inner application create می‌سازد، `creator` و `factory_id` را ثبت می‌کند و box با نام `deal:<app_id>` را برای آدرس ثبت‌کننده می‌سازد. ساخت مستقیم معامله رد می‌شود.
@@ -412,7 +423,22 @@ git status -sb
 - **Build مالک:** در commit `230bc9a`، `python scripts/build.py` موفق؛ Lmarket و Factory کامپایل شدند. هش‌های جدید در `BUILD.md` ثبت شده‌اند.
 - **تست متمرکز مالک:** پنج فایل هدف (Factory، ایجاد معامله، رد دقیق، schema و MBR) در مجموع **۲۵ passed**. پس از اصلاح helper و تست `close_remainder_to`، `pytest -q tests/test_06c2_close_remainder.py` در commit `0b74f84` با **۵ passed** موفق شد.
 - **مجموعه‌ی کامل مالک:** `pytest -q` روی commit `0b74f84`: **۲۵۷ passed, ۶ warnings** در ۶۱۱٫۳۸ ثانیه. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند و شکست محسوب نمی‌شوند. بین Build و اجرای نهایی تست‌ها، سورس قرارداد و ورودی‌های Build تغییر نکردند.
-- **ادغام:** هنوز انجام نشده؛ PR #10 از `stage-6e-create-via-factory` به `decentralized` باز است. پس از بررسی نهایی diff و امکان ادغام، ادغام انجام می‌شود.
+- **ادغام:** PR #10 در `decentralized` ادغام شد (merge commit: `bb3711e`).
+
+## وضعیت مرحله‌ی 6f (تکمیل و ادغام‌شده)
+
+- شاخه: `stage-6f-reclaim`. تست‌های مرحله در commit `f4874be` اضافه شدند؛ فایل `tests/test_06f_reclaim.py` شامل ۱۶ مورد است.
+- قرارداد Factory متد `reclaim(uint64 app_id)void` را پیاده‌سازی می‌کند: ابتدا وجود box `deal:<app_id>` را با پیام `unknown deal` بررسی می‌کند؛ فقط ثبت‌کننده‌ی درج‌شده در box مجاز است (`only registrant may reclaim`)؛ سپس وجود برنامه را با `AppParamsGet.app_creator` می‌سنجد و اگر برنامه هنوز وجود داشته باشد `deal still exists` می‌دهد. در موفقیت، box حذف و دقیقاً `config.MBR_DEAL` با پرداخت داخلی `fee=0` به ثبت‌کننده برگردانده می‌شود. `contracts/lmarket.py` تغییر نکرده است.
+- **تاریخچه‌ی Build و تست:** روی commit `0de7ae8`، Build موفق شد ولی یک warning کامپایل از مقدار بازگشتی مصرف‌نشده‌ی `op.Box.delete` باقی بود. در commit `c7d4b6e` این warning رفع شد و Build دوباره با موفقیت، بدون warning کامپایل Factory، اجرا شد؛ هش approval بایت‌کد Lmarket ثابت ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`.
+- **نتیجه‌ی مالک روی commit `c7d4b6e` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py` برابر **۱۵ passed، ۱ failed** در ۱۲۰٫۸۲ ثانیه؛ `pytest -q` برابر **۲۷۱ passed، ۱ failed، ۱ error، ۶ warnings** در ۱۹۳۷٫۰۶ ثانیه. شکست اختصاصی، matcher نادرست متن خام exception برای پیام assert کارمزد بود و خطای جداگانه‌ی مجموعه‌ی کامل، `ConnectionResetError [WinError 10054]` هنگام fund کردن actor در setup تست قدیمی `test_update_and_optin_stay_impossible_after_settlement` بود.
+- در commit `d8c0087` تست `test_factory_never_pays_the_inner_fee` از `pytest.raises(..., match="fee too small")` به `rejected("fee too small", program="Factory")` تغییر کرد. علت: پیام assert در TEAL comment قرار می‌گیرد و helper `rejected` آن را از source map استخراج می‌کند؛ بنابراین انتظار دقیق پیام حفظ شد و تست تضعیف نشد.
+- **Build مالک:** آخرین Build موفق روی `c7d4b6e` اجرا شد؛ پس از آن تا `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد (دو commit بعدی فقط تست و مستندات را تغییر دادند)، پس Build برای retest فعلی معتبر می‌ماند.
+- **نتیجه‌ی مالک روی commit `4b7f647` (۲۰۲۶-۱۲-۰۵):** پس از `git pull --ff-only`، تست متمرکز `pytest -q tests/test_06f_reclaim.py` با **۱۶ passed** در ۱۳۱٫۰۰ ثانیه سبز شد. مجموعه‌ی کامل `pytest -q` با **۲۷۲ passed، ۱ failed، ۶ warnings** در ۱۷۱۷٫۳۱ ثانیه تمام شد.
+- شکست یگانه‌ی مجموعه‌ی کامل در تست قدیمی `tests/test_05e_locked_by.py::test_oversized_first_deposit_does_not_make_that_party_the_locker` رخ داد. دو تراکنش fund کردن بازیگران موفق بودند؛ سپس `helpers.create_deal` در `algod.send_transactions` منتظر پاسخ HTTP ماند و `TimeoutError: timed out` گرفت. trace، خطای assert یا ردشدن قرارداد را نشان نمی‌دهد؛ بنابراین فعلاً آن را شکست منطق Factory نمی‌دانیم، اما علت ریشه‌ای timeout (Algod، localnet یا میزبان) از این لاگ به‌تنهایی قطعی نیست. شش هشدار `DeprecationWarning` در `tests/test_06c2_pay_type.py` باقی مانده‌اند.
+- **اجرای سبز نهایی (۲۰۲۶-۱۲-۰۵، commit `4af8fbf`):** `pytest -q tests/test_06f_reclaim.py` با **۱۶ passed** در ۱۲۵٫۴۳ ثانیه و `pytest -q` با **۲۷۳ passed, ۶ warnings** در ۱۵۵۱٫۹۸ ثانیه. تست `5e` که پیش‌تر timeout شده بود در این اجرا موفق شد.
+- **بازبینی پیش از ادغام:** قرارداد و تغییر تست `d8c0087` بازبینی شد. شرط `fee too small` در `reclaim` لایه‌ی دوم است (پرداخت داخلی `fee=0` خودش مانع پرداخت کارمزد از کارخانه می‌شود). مسیر موفقِ کارمزد مشترک در گروه چندتراکنشی (از جمله `delete` و `reclaim` در یک گروه) هنوز تست ندارد و به `7e` سپرده شد.
+- **ادغام:** با تأیید مالک، PR #11 از `stage-6f-reclaim` به `decentralized`.
+
 ## ۱۱. کارهای باقی‌مانده و پاک‌سازی
 
 - پلن مرحله‌ها در بخش ۵ است؛ جدول کامل (خلاصه) در README.

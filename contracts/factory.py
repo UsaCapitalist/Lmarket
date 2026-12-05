@@ -4,10 +4,12 @@ from algopy import (
     Global,
     OnCompleteAction,
     Txn,
+    UInt64,
     arc4,
     gtxn,
     itxn,
     op,
+    urange,
 )
 
 import config
@@ -90,3 +92,29 @@ class Factory(ARC4Contract):
             ).submit()
 
         return arc4.UInt64(deal_id)
+
+    @arc4.abimethod
+    def reclaim(self, app_id: arc4.UInt64) -> None:
+        """Return a deleted deal's creation MBR to the recorded registrant."""
+        box_name = DEAL_BOX_PREFIX + op.itob(app_id.native)
+        registrant, box_exists = op.Box.get(box_name)
+        assert box_exists, "unknown deal"
+        assert Txn.sender.bytes == registrant, "only registrant may reclaim"
+
+        deal_creator, app_exists = op.AppParamsGet.app_creator(app_id.native)
+        assert not app_exists, "deal still exists"
+
+        # All outer transactions in the group may pool fees for this one inner payment.
+        group_fee = UInt64(0)
+        for txn_index in urange(Global.group_size):
+            group_fee += op.GTxn.fee(txn_index)
+        required_fee = Global.min_txn_fee * (Global.group_size + 1)
+        assert group_fee >= required_fee, "fee too small"
+
+        box_deleted = op.Box.delete(box_name)
+        assert box_deleted, "unknown deal"
+        itxn.Payment(
+            receiver=Txn.sender,
+            amount=config.MBR_DEAL,
+            fee=0,
+        ).submit()
