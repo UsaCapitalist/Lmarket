@@ -90,3 +90,21 @@ class Factory(ARC4Contract):
             ).submit()
 
         return arc4.UInt64(deal_id)
+
+    @arc4.abimethod
+    def reclaim(self, app_id: arc4.UInt64) -> None:
+        """Return a deleted deal's creation MBR to the recorded registrant."""
+        box_name = DEAL_BOX_PREFIX + op.itob(app_id.native)
+        registrant, box_exists = op.Box.get(box_name)
+        assert box_exists, "unknown deal"
+        assert Txn.sender.bytes == registrant, "only registrant may reclaim"
+
+        _, app_exists = op.AppParamsGet.app_creator(app_id.native)
+        assert not app_exists, "deal still exists"
+
+        op.Box.delete(box_name)
+        itxn.Payment(
+            receiver=Txn.sender,
+            amount=config.MBR_DEAL,
+            fee=0,
+        ).submit()

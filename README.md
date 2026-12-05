@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است (۲۵۷ passed و ۶ هشدار، لاگ مالک در ۲۰۲۶-۱۲-۰۴). مرحله‌ی `6f` (`reclaim`) در انجام است: تست‌ها نوشته شده‌اند، هنوز اجرا نشده‌اند و متد هنوز پیاده‌سازی نشده است. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است (۲۵۷ passed و ۶ هشدار، لاگ مالک در ۲۰۲۶-۱۲-۰۴). در مرحله‌ی `6f`، آزمون اولیه‌ی قرمز در ۲۰۲۶-۱۲-۰۵ ثبت و متد `reclaim` در Factory پیاده‌سازی شده است؛ Build و آزمون‌های سبز پس از این تغییر هنوز تأیید نشده‌اند. شواهد کامل در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -102,7 +102,7 @@ lmarket/
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
-| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | در انجام؛ تست‌ها نوشته شده، اجرا نشده | ۱۶ مورد |
+| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | پیاده‌سازی انجام شد؛ Build و تست سبز در انتظار تأیید | ۱۶ مورد |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6d` در PR #8 ادغام شده و مرحله‌ی `6e` در PR #10 ادغام شده است (۲۵۷ تست کامل موفق). مرحله‌ی `6f` در انجام است؛ سپس `6g`، `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌های `6d` و `6e` به‌ترتیب در PR #8 و PR #10 ادغام شده‌اند. پیاده‌سازی `6f` روی `stage-6f-reclaim` انجام شده و اکنون Build، تست اختصاصی و مجموعه‌ی کامل باید سبز شوند؛ سپس `6g`، `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -464,7 +464,7 @@ lmarket/
 | `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed |  |
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
-| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | in progress; tests written, not run | 16 cases |
+| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | implementation committed; build and green tests pending owner verification | 16 cases |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned; tests not run |  |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6d` is merged in PR #8. Stage `6e` is merged in PR #10 (257 passed). Stage `6f` is in progress; next are `6g`, `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
+**Current path:** stages `6d` and `6e` are merged in PRs #8 and #10. Stage `6f` implementation is on `stage-6f-reclaim`; the build, focused tests and full suite must now pass before moving to `6g`, `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
