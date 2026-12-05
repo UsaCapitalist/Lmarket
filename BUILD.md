@@ -38,9 +38,7 @@ python scripts/build.py
 | approval TEAL (متن) sha256 | `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17` | همه‌ی جدول بالا |
 | approval bytecode sha256 (لنگر اعتماد، R-03) | `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
-**آخرین Build تأییدشده‌ی مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `0de7ae8`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و TEAL کارخانه تولید شد. هش approval بایت‌کد Lmarket همان `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd` ماند. کامپایل Factory یک هشدار `expression result is ignored` در نتیجه‌ی استفاده‌نشده‌ی `op.Box.delete` داشت؛ commit بعدی این مقدار را مصرف می‌کند و باید دوباره Build شود.
-
-**آخرین اجرای کامل مالک (۲۰۲۶-۱۲-۰۵):** روی همان commit، `pytest -q` با **۲۷۲ passed، ۱ failed، ۶ warnings** در ۱۳۷۶٫۴۶ ثانیه تمام شد. تنها شکست، عدم تطبیق regex تست کارمزد با پیام واقعی Algod بود؛ جزئیات و اصلاح بعدی در `docs/PROGRESS.md` آمده است. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. Factory hash در این سند جداگانه ثبت نمی‌شود؛ فایل‌های Lmarket و لنگرهایشان تغییر نکرده‌اند.
+**آخرین Build و آزمون مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `c7d4b6e`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و هیچ هشدار کامپایل Factory باقی نماند. هش approval بایت‌کد Lmarket بدون تغییر ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. تست متمرکز 6f: **۱۵ passed، ۱ failed** در ۱۲۰٫۸۲ ثانیه. کل مجموعه: **۲۷۱ passed، ۱ failed، ۱ error، ۶ warnings** در ۱۹۳۷٫۰۶ ثانیه. شکست واحد ناشی از این بود که تست متن خام exception را با پیام assert در TEAL comment مقایسه می‌کرد؛ commit `d8c0087` تست را به matcher مبتنی بر source map موجود در پروژه تغییر داد. خطای setup جداگانه `ConnectionResetError [WinError 10054]` هنگام fund کردن actor در یک تست قدیمی رخ داد. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. اجرای مجدد پس از اصلاح matcher هنوز لازم است.
 
 ## محدودیت‌ها
 
