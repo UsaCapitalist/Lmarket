@@ -8,6 +8,7 @@
 import base64
 import contextlib
 import copy
+import urllib.request
 import logging
 import pathlib
 import re
@@ -28,6 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 import pytest  # noqa: E402
+import registry as rg  # noqa: E402
 
 log = logging.getLogger("lmarket.test")
 
@@ -89,7 +91,7 @@ def send_payment(src: Actor, dst: str, amount: int) -> str:
     return txid
 
 
-def new_actor(name: str, funded: int = 10 * ALGO) -> Actor:
+def new_actor(name: str, funded: int = 12 * ALGO) -> Actor:      # 6g: سازنده MBR رجیستری را هم می‌دهد
     sk, addr = account.generate_account()
     a = Actor(name, addr, sk)
     send_payment(dispenser(), addr, funded)
@@ -350,10 +352,10 @@ def verify_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
     atc.execute(c, 4)
 
 
-SUBMIT_FEE = 10_000   # ثبت کد: بودجه‌ی اضافی بررسی امضا + (با کد دوم) دو پرداخت داخلی تسویه؛ مازاد به فراخواننده برنمی‌گردد
+SUBMIT_FEE = 16_000   # 6g: به‌اضافه‌ی فراخوانی داخلی record_settled روی کارخانه. ثبت کد: بودجه‌ی اضافی بررسی امضا + (با کد دوم) دو پرداخت داخلی تسویه؛ مازاد به فراخواننده برنمی‌گردد
 
 
-def _submit(app_id: int, who: Actor, role: int, sig: bytes):
+def _submit(app_id: int, who: Actor, role: int, sig: bytes, registry: bool = True):
     c = algod_client()
     sp = c.suggested_params()
     sp.flat_fee = True
@@ -369,6 +371,7 @@ def _submit(app_id: int, who: Actor, role: int, sig: bytes):
         method_args=[role, sig],
         # تسویه به هر دو طرف پرداخت می‌کند؛ هر دو آدرس باید در فهرست حساب‌های تراکنش باشند
         accounts=[st["buyer"], st["seller"]],
+        **(_registry_refs(app_id, st) if registry else {}),
     )
     return atc.execute(c, 4)
 
@@ -392,14 +395,15 @@ def simulate_submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> dict
         signer=who.signer,
         method_args=[role, sig],
         accounts=[st["buyer"], st["seller"]],
+        **_registry_refs(app_id, st),
     )
     # simulate فقط مسیر اجرا و بودجه را می‌سنجد؛ وضعیت زنجیره را تغییر نمی‌دهد.
     return atc.simulate(c).simulate_response
 
 
-def submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> None:
+def submit_code(app_id: int, who: Actor, role: int, sig: bytes, registry: bool = True) -> None:
     """مرحله‌ی 5d/6a: ثبت کد تأیید توسط طرف مقابل (آرگومان‌ها: uint8 و byte[])؛ کارمزد ثابت SUBMIT_FEE."""
-    _submit(app_id, who, role, sig)
+    _submit(app_id, who, role, sig, registry)
 
 
 def submit_code_logs(app_id: int, who: Actor, role: int, sig: bytes) -> list:
@@ -637,7 +641,7 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
     """
     c = algod_client()
     sp = c.suggested_params()
-    amount = expected_mbr_deal() if pay_amount is None else pay_amount
+    amount = expected_mbr_deal() + registry_mbr_due(factory_id, buyer, seller) if pay_amount is None else pay_amount
     payer = pay_from or who
     call_sp = copy.copy(sp)
     call_sp.flat_fee = True
@@ -658,7 +662,8 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
         sp=call_sp,
         signer=who.signer,
         method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn],
-        boxes=[(0, deal_box_name(next_app_id()))],
+        boxes=[(0, deal_box_name(next_app_id())), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
+               (0, pair_box_name(buyer, seller))],
     )
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
@@ -726,6 +731,145 @@ def app_exists(app_id: int) -> bool:
             raise
         return False
     return True
+
+
+# ------------------------------------------------------------------ مرحله‌ی 6g: رجیستری اعتبار
+RECORD_SIG = "record_settled(uint64)void"
+
+
+def rep_box_name(addr: str) -> bytes:
+    return rg.rep_name(address_bytes(addr))
+
+
+def pair_box_name(a: str, b: str) -> bytes:
+    return rg.pair_name(address_bytes(a), address_bytes(b))
+
+
+def read_box(app_id: int, name: bytes) -> bytes | None:
+    """مقدار box یا None اگر وجود ندارد (فقط خطای 404)."""
+    try:
+        res = algod_client().application_box_by_name(app_id, name)
+    except AlgodHTTPError as e:
+        if e.code != 404:
+            raise
+        return None
+    return base64.b64decode(res["value"])
+
+
+def read_rep(factory_id: int, addr: str) -> dict | None:
+    raw = read_box(factory_id, rep_box_name(addr))
+    return None if raw is None else rg.decode_rep(raw)
+
+
+def read_pair(factory_id: int, a: str, b: str) -> dict | None:
+    raw = read_box(factory_id, pair_box_name(a, b))
+    return None if raw is None else rg.decode_pair(raw)
+
+
+def registry_mbr_due(factory_id: int, buyer: str, seller: str) -> int:
+    """MBR boxهای رجیستری که هنوز ساخته نشده‌اند و create_deal باید همراه MBR_DEAL بگیرد."""
+    due = sum(rg.REP_MBR for a in {buyer, seller} if read_box(factory_id, rep_box_name(a)) is None)
+    if buyer != seller and read_box(factory_id, pair_box_name(buyer, seller)) is None:
+        due += rg.PAIR_MBR
+    return due
+
+
+def _registry_refs(app_id: int, state: dict) -> dict:
+    """ارجاع‌هایی که تسویه برای نوشتن رجیستری لازم دارد: برنامه‌ی کارخانه و ۴ box آن."""
+    factory = state["factory_id"]
+    names = (deal_box_name(app_id), rep_box_name(state["buyer"]), rep_box_name(state["seller"]),
+             pair_box_name(state["buyer"], state["seller"]))
+    return {"foreign_apps": [factory], "boxes": [(factory, n) for n in names]}
+
+
+def record_settled_direct(factory_id: int, who: Actor, app_id: int) -> None:
+    """فراخوانی مستقیم record_settled توسط یک کاربر (باید رد شود)."""
+    c = algod_client()
+    st = read_state(app_id)
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = 4 * sp.min_fee
+    names = (deal_box_name(app_id), rep_box_name(st["buyer"]), rep_box_name(st["seller"]),
+             pair_box_name(st["buyer"], st["seller"]))
+    atc = AtomicTransactionComposer()
+    atc.add_method_call(
+        app_id=factory_id, method=abi.Method.from_signature(RECORD_SIG), sender=who.address, sp=sp,
+        signer=who.signer, method_args=[app_id], foreign_apps=[app_id], boxes=[(0, n) for n in names],
+    )
+    atc.execute(c, 4)
+
+
+# برنامه‌ی بیگانه‌ی ساده: دو آرگومان خود را با یک تراکنش داخلی به برنامه‌ی Applications[1] می‌فرستد
+PROXY_TEAL = """#pragma version 10
+txn ApplicationID
+bz done
+itxn_begin
+int appl
+itxn_field TypeEnum
+txna Applications 1
+itxn_field ApplicationID
+txna ApplicationArgs 0
+itxn_field ApplicationArgs
+txna ApplicationArgs 1
+itxn_field ApplicationArgs
+int 0
+itxn_field Fee
+itxn_submit
+done:
+int 1
+"""
+
+
+def deploy_proxy(deployer: Actor) -> int:
+    c = algod_client()
+    approval = base64.b64decode(c.compile(PROXY_TEAL)["result"])
+    clear = base64.b64decode(c.compile("#pragma version 10\nint 1")["result"])
+    txn = transaction.ApplicationCreateTxn(
+        deployer.address, c.suggested_params(), transaction.OnComplete.NoOpOC, approval, clear,
+        transaction.StateSchema(0, 0), transaction.StateSchema(0, 0))
+    txid = c.send_transaction(deployer.signer.sign_transactions([txn], [0])[0])
+    app_id = transaction.wait_for_confirmation(c, txid, 4)["application-index"]
+    send_payment(deployer, app_address(app_id), 100_000)
+    return app_id
+
+
+def proxy_call(proxy_id: int, who: Actor, factory_id: int, signature: str, app_id: int) -> None:
+    """برنامه‌ی بیگانه متد signature کارخانه را با آرگومان app_id صدا می‌زند."""
+    c = algod_client()
+    st = read_state(app_id)
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = 4 * sp.min_fee
+    names = (deal_box_name(app_id), rep_box_name(st["buyer"]), rep_box_name(st["seller"]),
+             pair_box_name(st["buyer"], st["seller"]))
+    txn = transaction.ApplicationNoOpTxn(
+        who.address, sp, proxy_id,
+        app_args=[abi.Method.from_signature(signature).get_selector(), app_id.to_bytes(8, "big")],
+        foreign_apps=[factory_id, app_id], boxes=[(factory_id, n) for n in names])
+    txid = c.send_transaction(who.signer.sign_transactions([txn], [0])[0])
+    transaction.wait_for_confirmation(c, txid, 4)
+
+
+@contextlib.contextmanager
+def rejected_inner(expected_reason: str, program: str = FACTORY_NAME):
+    """رد شدن در تراکنش داخلی: خطای algod چند pc دارد (برنامه‌ی درونی و بیرونی)؛ همه سنجیده می‌شوند."""
+    try:
+        yield
+    except AlgodHTTPError as e:
+        reasons = [failure_reason(Exception(f"pc={pc}"), program) for pc in re.findall(r"pc=(\d+)", str(e))]
+        assert expected_reason in reasons, (
+            f"rejected for the wrong reason: got {reasons!r}, expected {expected_reason!r}; raw error: {e}")
+    else:
+        pytest.fail(f"call was accepted but should have been rejected ({expected_reason!r})")
+
+
+def set_timestamp_offset(seconds: int) -> None:
+    """فقط localnet در حالت dev: فاصله‌ی زمانی هر بلوک تازه (۰ = ساعت واقعی)."""
+    req = urllib.request.Request(
+        f"{config.ALGOD_URL}/v2/devmode/blocks/offset/{seconds}", data=b"", method="POST",
+        headers={"X-Algo-API-Token": config.ALGOD_TOKEN})
+    with urllib.request.urlopen(req, timeout=30) as res:
+        assert res.status == 200, f"could not set timestamp offset: HTTP {res.status}"
 
 
 __all__ = ["ALGO", "Actor", "AlgodHTTPError", "REJECT_PATTERN", "rejected"]
