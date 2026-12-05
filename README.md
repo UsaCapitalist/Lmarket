@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است (۲۵۷ passed و ۶ هشدار، لاگ مالک در ۲۰۲۶-۱۲-۰۴). در مرحله‌ی `6f`، آزمون اولیه‌ی قرمز در ۲۰۲۶-۱۲-۰۵ ثبت و متد `reclaim` در Factory پیاده‌سازی شده است؛ Build و آزمون‌های سبز پس از این تغییر هنوز تأیید نشده‌اند. شواهد کامل در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت این شاخه (`stage-6f-reclaim`):** مرحله‌ی `6e` در PR #10 ادغام شده است. Build روی commit `0de7ae8` موفق شد؛ مجموعه‌ی کامل **۲۷۲ passed، ۱ failed، ۶ warnings** داشت. شکست تنها مربوط به تطبیق متن خطای کمبود کارمزد در تست `test_factory_never_pays_the_inner_fee` بود، نه موفق‌شدن پرداخت. کنترل صریح کارمزد گروه و حذف هشدار کامپایل در commit بعدی افزوده شده‌اند؛ Build و آزمون این اصلاح هنوز تأیید نشده‌اند. شواهد کامل در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -102,7 +102,7 @@ lmarket/
 | `6c5` | اندازه‌گیری بودجه‌ی opcode با simulate در مسیر کد دوم و تسویه (آستانه ≤ ۸۰٪) | تکمیل‌شده؛ تست موفق | 1 |
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
-| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | پیاده‌سازی انجام شد؛ Build و تست سبز در انتظار تأیید | ۱۶ مورد |
+| `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | پیاده‌سازی؛ ۱ تست باقی‌مانده، اصلاح انجام شد و retest در انتظار | ۱۶ مورد؛ مجموعه‌ی کامل ۲۷۲ passed، ۱ failed |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -129,7 +129,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌های `6d` و `6e` به‌ترتیب در PR #8 و PR #10 ادغام شده‌اند. پیاده‌سازی `6f` روی `stage-6f-reclaim` انجام شده و اکنون Build، تست اختصاصی و مجموعه‌ی کامل باید سبز شوند؛ سپس `6g`، `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌های `6d` و `6e` در PR #8 و PR #10 ادغام شده‌اند. مرحله‌ی `6f` در اجرای مالک به ۲۷۲ تست موفق و یک شکست در تطبیق پیام کارمزد رسید؛ کنترل صریح کارمزد در Factory اصلاح شده و منتظر اجرای مجدد است. سپس `6g`، `6h` و مراحل خصمانه‌ی `7`؛ ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -430,7 +430,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last recorded owner verification:** on 2026-12-04, the owner successfully ran `python scripts/build.py` on commit `230bc9a` using Windows and AlgoKit localnet. The five focused test files reported **25 passed**. After the helper and `close_remainder_to` test adjustment in commit `0b74f84`, `tests/test_06c2_close_remainder.py` reported **5 passed** and the full suite reported **257 passed, 6 warnings** in 611.38 seconds. The changes between those commits did not alter contract source or build inputs. The six warnings are deprecations in `tests/test_06c2_pay_type.py`, not test failures. Stage `6e` was merged in PR #10. Lmarket's approval TEAL and bytecode anchors are recorded in `BUILD.md`; the Factory is compiled separately.
+**Last recorded owner verification:** on 2026-12-05, the owner ran `python scripts/build.py` on `stage-6f-reclaim`, commit `0de7ae8`, using Windows and AlgoKit localnet. Lmarket and Factory both compiled and the Lmarket approval bytecode hash remained `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. Factory compilation emitted one warning because the result of `op.Box.delete` was unused; the next commit consumes that result. The full suite reported **272 passed, 1 failed, 6 warnings** in 1376.46 seconds. The sole failure was `test_factory_never_pays_the_inner_fee`: the inner payment was correctly rejected for insufficient group fees, but the Algod error text did not match the test's `fee too small` regex. A contract-level fee check has since been added; its build and tests are pending owner verification. The six deprecation warnings remain in `tests/test_06c2_pay_type.py`. Stage `6e` was merged in PR #10.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -464,7 +464,7 @@ lmarket/
 | `6c5` | Opcode budget measurement with simulate on the second-code settlement path (threshold ≤ 80%) | complete; tests passed |  |
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
-| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | implementation committed; build and green tests pending owner verification | 16 cases |
+| `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | implemented; 1 fee-message failure corrected, retest pending | 16 cases; full suite 272 passed / 1 failed |
 | `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | planned; tests not run |  |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
@@ -491,7 +491,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stages `6d` and `6e` are merged in PRs #8 and #10. Stage `6f` implementation is on `stage-6f-reclaim`; the build, focused tests and full suite must now pass before moving to `6g`, `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
+**Current path:** stages `6d` and `6e` are merged in PRs #8 and #10. Stage `6f` had 272 passing tests and one fee-error-message mismatch; a group-fee guard has been added and awaits a new build and retest before moving to `6g`, `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
