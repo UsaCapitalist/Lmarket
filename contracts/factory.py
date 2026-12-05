@@ -99,7 +99,7 @@ class Factory(ARC4Contract):
         assert box_exists, "unknown deal"
         assert Txn.sender.bytes == registrant, "only registrant may reclaim"
 
-        _, app_exists = op.AppParamsGet.app_creator(app_id.native)
+        deal_creator, app_exists = op.AppParamsGet.app_creator(app_id.native)
         assert not app_exists, "deal still exists"
 
         op.Box.delete(box_name)
