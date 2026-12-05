@@ -195,7 +195,7 @@ def test_factory_never_pays_the_inner_fee(factory, alice, bob):
     app = deleted_deal(factory, alice, bob)
     before, alice0 = snapshot(factory), helpers.balance(alice.address)
     min_fee = helpers.algod_client().suggested_params().min_fee
-    with pytest.raises(helpers.AlgodHTTPError, match="fee too small"):
+    with rejected("fee too small", program="Factory"):
         helpers.reclaim(factory, alice, app, fee=min_fee)
     assert snapshot(factory) == before and helpers.balance(alice.address) == alice0
     assert_reclaim_pays_exactly(factory, alice, app)
