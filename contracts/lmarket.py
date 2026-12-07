@@ -161,6 +161,9 @@ class Lmarket(ARC4Contract):
         self.seller_dep_n = GlobalState(UInt64)
         self.buyer_wd_n = GlobalState(UInt64)
         self.seller_wd_n = GlobalState(UInt64)
+        # تعداد برداشت‌های پیش از قفل؛ برای تفکیک رفتار پیش از قفل در رجیستری 6g.
+        self.buyer_prelock_wd_n = GlobalState(UInt64)
+        self.seller_prelock_wd_n = GlobalState(UInt64)
         self.first_dep_at = GlobalState(UInt64)
         # فرستنده‌ی کد دوم (کسی که تسویه را رقم زد)؛ تا پیش از تسویه در حافظه نیست
         self.settled_by = GlobalState(Account)
@@ -321,11 +324,15 @@ class Lmarket(ARC4Contract):
         if Txn.sender == self.buyer.value:
             self.buyer_dep.value = dep - amount.native
             self.buyer_wd_n.value += UInt64(1)
+            if self.locked.value == UInt64(0):
+                self.buyer_prelock_wd_n.value += UInt64(1)
             who = Bytes(b"B")
             other_dep = self.seller_dep.value
         else:
             self.seller_dep.value = dep - amount.native
             self.seller_wd_n.value += UInt64(1)
+            if self.locked.value == UInt64(0):
+                self.seller_prelock_wd_n.value += UInt64(1)
             who = Bytes(b"S")
             other_dep = self.buyer_dep.value
 
@@ -563,6 +570,18 @@ class Lmarket(ARC4Contract):
             op.itob(self.buyer_wd_n.value),
             op.itob(self.seller_wd_n.value),
         )
+
+        # 6g: ثبت خلاصه‌ی نهایی در رجیستری کارخانه، اتمی با تسویه و از همان برنامه‌ی معامله.
+        # همه‌ی app/box referenceها از تراکنش بیرونی submit_code به ارث می‌رسند.
+        itxn.ApplicationCall(
+            app_id=self.factory_id.value,
+            app_args=(
+                arc4.arc4_signature("record_settled(uint64)void"),
+                op.itob(Global.current_application_id.id),
+            ),
+            apps=(Global.current_application_id,),
+            fee=0,
+        ).submit()
 
         itxn.Payment(receiver=self.buyer.value, amount=buyer_refund, fee=0).submit()
         itxn.Payment(receiver=self.seller.value, amount=seller_refund, fee=0).submit()
