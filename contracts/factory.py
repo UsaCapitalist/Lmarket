@@ -181,6 +181,7 @@ class Factory(ARC4Contract):
         assert Txn.sender == buyer.native or Txn.sender == seller.native, (
             "only buyer or seller may create"
         )
+        assert buyer.native != seller.native, "buyer and seller must differ"
         assert pay.sender == Txn.sender, "payment must come from the caller"
         assert pay.receiver == Global.current_application_address, (
             "payment must go to the factory"
