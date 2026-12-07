@@ -1,4 +1,4 @@
-"""Immutable, admin-less factory for Lmarket deal applications (stages 6d-6e)."""
+"""Immutable, admin-less factory for Lmarket deal applications (stages 6d-6g)."""
 from algopy import (
     ARC4Contract,
     Bytes,
@@ -19,7 +19,6 @@ from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
 
 
 CREATE_SIGNATURE = "create(address,address,address,uint64,uint64,uint64)void"
-RECORD_SIGNATURE = "record_settled(uint64)void"
 DEAL_BOX_PREFIX = b"deal:"
 REP_BOX_PREFIX = b"rep:"
 PAIR_BOX_PREFIX = b"pair:"
@@ -276,6 +275,7 @@ class Factory(ARC4Contract):
         buyer = _deal_bytes(app_id.native, b"buyer")
         seller = _deal_bytes(app_id.native, b"seller")
         creator = _deal_bytes(app_id.native, b"creator")
+        assert registrant == creator, "caller must be the deal"
         locked_by = _deal_bytes(app_id.native, b"locked_by")
         agreed = _deal_uint(app_id.native, b"agreed")
         burn = _deal_uint(app_id.native, b"burn")
