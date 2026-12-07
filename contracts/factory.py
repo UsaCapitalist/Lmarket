@@ -1,6 +1,7 @@
 """Immutable, admin-less factory for Lmarket deal applications (stages 6d-6e)."""
 from algopy import (
     ARC4Contract,
+    Bytes,
     Global,
     OnCompleteAction,
     Txn,
@@ -9,6 +10,7 @@ from algopy import (
     gtxn,
     itxn,
     op,
+    subroutine,
     urange,
 )
 
@@ -17,7 +19,141 @@ from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
 
 
 CREATE_SIGNATURE = "create(address,address,address,uint64,uint64,uint64)void"
+RECORD_SIGNATURE = "record_settled(uint64)void"
 DEAL_BOX_PREFIX = b"deal:"
+REP_BOX_PREFIX = b"rep:"
+PAIR_BOX_PREFIX = b"pair:"
+REP_BOX_SIZE = 392
+PAIR_BOX_SIZE = 16
+REP_MBR = 173_700
+PAIR_MBR = 23_700
+
+
+@subroutine
+def _read_u64(data: Bytes, index: UInt64) -> UInt64:
+    return op.extract_uint64(data, index * UInt64(8))
+
+
+@subroutine
+def _write_u64(data: Bytes, index: UInt64, value: UInt64) -> Bytes:
+    return op.replace(data, index * UInt64(8), op.itob(value))
+
+
+@subroutine
+def _add_u64(data: Bytes, index: UInt64, amount: UInt64) -> Bytes:
+    return _write_u64(data, index, _read_u64(data, index) + amount)
+
+
+@subroutine
+def _max_u64(data: Bytes, index: UInt64, value: UInt64) -> Bytes:
+    current = _read_u64(data, index)
+    if value > current:
+        return _write_u64(data, index, value)
+    return data
+
+
+@subroutine
+def _empty_rep() -> Bytes:
+    return op.replace(op.bzero(UInt64(REP_BOX_SIZE)), UInt64(0), op.itob(UInt64(1)))
+
+
+@subroutine
+def _address_less(left: Bytes, right: Bytes) -> bool:
+    left0 = op.extract_uint64(left, UInt64(0))
+    right0 = op.extract_uint64(right, UInt64(0))
+    if left0 != right0:
+        return left0 < right0
+    left1 = op.extract_uint64(left, UInt64(8))
+    right1 = op.extract_uint64(right, UInt64(8))
+    if left1 != right1:
+        return left1 < right1
+    left2 = op.extract_uint64(left, UInt64(16))
+    right2 = op.extract_uint64(right, UInt64(16))
+    if left2 != right2:
+        return left2 < right2
+    return op.extract_uint64(left, UInt64(24)) < op.extract_uint64(right, UInt64(24))
+
+
+@subroutine
+def _deal_uint(app_id: UInt64, key: Bytes) -> UInt64:
+    value, exists = op.AppGlobal.get_ex_uint64(app_id, key)
+    assert exists, "caller must be the deal"
+    return value
+
+
+@subroutine
+def _deal_bytes(app_id: UInt64, key: Bytes) -> Bytes:
+    value, exists = op.AppGlobal.get_ex_bytes(app_id, key)
+    assert exists, "caller must be the deal"
+    return value
+
+
+@subroutine
+def _update_rep_header(
+    rep: Bytes, pair_count: UInt64, pair_volume: UInt64, settled_at: UInt64
+) -> Bytes:
+    if pair_count == UInt64(0):
+        rep = _add_u64(rep, UInt64(1), UInt64(1))
+    rep = _max_u64(rep, UInt64(2), pair_volume)
+    if _read_u64(rep, UInt64(3)) == UInt64(0):
+        rep = _write_u64(rep, UInt64(3), settled_at)
+    return _write_u64(rep, UInt64(4), settled_at)
+
+
+@subroutine
+def _update_role(
+    rep: Bytes,
+    offset: UInt64,
+    agreed: UInt64,
+    burn: UInt64,
+    own_burn: UInt64,
+    declared_at: UInt64,
+    code_at: UInt64,
+    other_declared_at: UInt64,
+    locked_at: UInt64,
+    settled_at: UInt64,
+    due_secs: UInt64,
+    lock_completed: bool,
+    lock_wait: UInt64,
+    key_rotations: UInt64,
+    withdrawals: UInt64,
+    prelock_withdrawals: UInt64,
+) -> Bytes:
+    rep = _add_u64(rep, offset, UInt64(1))
+    rep = _add_u64(rep, offset + UInt64(1), agreed)
+    rep = _max_u64(rep, offset + UInt64(2), agreed)
+    rep = _add_u64(rep, offset + UInt64(3), burn)
+    rep = _add_u64(rep, offset + UInt64(4), own_burn)
+
+    if declared_at > UInt64(0):
+        declare_delay = declared_at - locked_at
+        rep = _add_u64(rep, offset + UInt64(5), UInt64(1))
+        rep = _add_u64(rep, offset + UInt64(6), declare_delay)
+        rep = _max_u64(rep, offset + UInt64(7), declare_delay)
+
+    code_delay = code_at - locked_at
+    rep = _add_u64(rep, offset + UInt64(8), code_delay)
+    rep = _max_u64(rep, offset + UInt64(9), code_delay)
+
+    if other_declared_at > UInt64(0) and other_declared_at <= code_at:
+        reply_delay = code_at - other_declared_at
+        rep = _add_u64(rep, offset + UInt64(10), UInt64(1))
+        rep = _add_u64(rep, offset + UInt64(11), reply_delay)
+        rep = _max_u64(rep, offset + UInt64(12), reply_delay)
+
+    settle_time = settled_at - locked_at
+    rep = _add_u64(rep, offset + UInt64(13), settle_time)
+    rep = _max_u64(rep, offset + UInt64(14), settle_time)
+    rep = _add_u64(rep, offset + UInt64(15), due_secs)
+    if settle_time > due_secs:
+        rep = _add_u64(rep, offset + UInt64(16), UInt64(1))
+    if lock_completed:
+        rep = _add_u64(rep, offset + UInt64(17), UInt64(1))
+        rep = _add_u64(rep, offset + UInt64(18), lock_wait)
+    rep = _add_u64(rep, offset + UInt64(19), key_rotations)
+    rep = _add_u64(rep, offset + UInt64(20), withdrawals)
+    rep = _add_u64(rep, offset + UInt64(21), prelock_withdrawals)
+    return rep
 
 
 class Factory(ARC4Contract):
@@ -53,7 +189,30 @@ class Factory(ARC4Contract):
         assert pay.close_remainder_to == Global.zero_address, (
             "payment may not close remainder"
         )
-        assert pay.amount >= config.MBR_DEAL, "payment below MBR_DEAL"
+        buyer_rep_name = REP_BOX_PREFIX + buyer.bytes
+        seller_rep_name = REP_BOX_PREFIX + seller.bytes
+        if _address_less(buyer.bytes, seller.bytes):
+            pair_members = buyer.bytes + seller.bytes
+        else:
+            pair_members = seller.bytes + buyer.bytes
+        pair_box_name = PAIR_BOX_PREFIX + op.sha256(pair_members)
+
+        buyer_rep_data, buyer_rep_exists = op.Box.get(buyer_rep_name)
+        seller_rep_data, seller_rep_exists = op.Box.get(seller_rep_name)
+        pair_data, pair_exists = op.Box.get(pair_box_name)
+        assert not buyer_rep_exists or buyer_rep_data.length == UInt64(REP_BOX_SIZE), "invalid registry box"
+        assert not seller_rep_exists or seller_rep_data.length == UInt64(REP_BOX_SIZE), "invalid registry box"
+        assert not pair_exists or pair_data.length == UInt64(PAIR_BOX_SIZE), "invalid registry box"
+
+        registry_mbr = UInt64(0)
+        if not buyer_rep_exists:
+            registry_mbr += UInt64(REP_MBR)
+        if not seller_rep_exists:
+            registry_mbr += UInt64(REP_MBR)
+        if not pair_exists:
+            registry_mbr += UInt64(PAIR_MBR)
+        required_amount = UInt64(config.MBR_DEAL) + registry_mbr
+        assert pay.amount >= required_amount, "payment below MBR_DEAL"
 
         # Omit app_id: with approval/clear programs this is an inner app-creation transaction.
         created = itxn.ApplicationCall(
@@ -82,8 +241,14 @@ class Factory(ARC4Contract):
         deal_id = created.created_app.id
         box_name = DEAL_BOX_PREFIX + op.itob(deal_id)
         op.Box.put(box_name, Txn.sender.bytes)
+        if not buyer_rep_exists:
+            op.Box.put(buyer_rep_name, _empty_rep())
+        if not seller_rep_exists:
+            op.Box.put(seller_rep_name, _empty_rep())
+        if not pair_exists:
+            op.Box.put(pair_box_name, op.bzero(UInt64(PAIR_BOX_SIZE)))
 
-        excess = pay.amount - config.MBR_DEAL
+        excess = pay.amount - required_amount
         if excess > 0:
             itxn.Payment(
                 receiver=Txn.sender,
@@ -92,6 +257,87 @@ class Factory(ARC4Contract):
             ).submit()
 
         return arc4.UInt64(deal_id)
+
+    @arc4.abimethod
+    def record_settled(self, app_id: arc4.UInt64) -> None:
+        """Update permanent reputation boxes from the just-settled official deal."""
+        deal_address, app_exists = op.AppParamsGet.app_address(app_id.native)
+        assert app_exists and Txn.sender == deal_address, "caller must be the deal"
+
+        factory_id = _deal_uint(app_id.native, b"factory_id")
+        assert factory_id == Global.current_application_id.id, "caller must be the deal"
+        settled = _deal_uint(app_id.native, b"settled")
+        assert settled == UInt64(1), "deal not settled"
+
+        deal_box_name = DEAL_BOX_PREFIX + op.itob(app_id.native)
+        registrant, deal_box_exists = op.Box.get(deal_box_name)
+        assert deal_box_exists, "unknown deal"
+
+        buyer = _deal_bytes(app_id.native, b"buyer")
+        seller = _deal_bytes(app_id.native, b"seller")
+        creator = _deal_bytes(app_id.native, b"creator")
+        locked_by = _deal_bytes(app_id.native, b"locked_by")
+        agreed = _deal_uint(app_id.native, b"agreed")
+        burn = _deal_uint(app_id.native, b"burn")
+        due_secs = _deal_uint(app_id.native, b"due_secs")
+        first_dep_at = _deal_uint(app_id.native, b"first_dep_at")
+        locked_at = _deal_uint(app_id.native, b"locked_at")
+        paid_at = _deal_uint(app_id.native, b"paid_at")
+        shipped_at = _deal_uint(app_id.native, b"shipped_at")
+        seller_code_at = _deal_uint(app_id.native, b"seller_code_at")
+        buyer_code_at = _deal_uint(app_id.native, b"buyer_code_at")
+        settled_at = _deal_uint(app_id.native, b"settled_at")
+        buyer_key_n = _deal_uint(app_id.native, b"buyer_key_n")
+        seller_key_n = _deal_uint(app_id.native, b"seller_key_n")
+        buyer_wd_n = _deal_uint(app_id.native, b"buyer_wd_n")
+        seller_wd_n = _deal_uint(app_id.native, b"seller_wd_n")
+        buyer_prelock_wd_n = _deal_uint(app_id.native, b"buyer_prelock_wd_n")
+        seller_prelock_wd_n = _deal_uint(app_id.native, b"seller_prelock_wd_n")
+
+        if _address_less(buyer, seller):
+            pair_members = buyer + seller
+        else:
+            pair_members = seller + buyer
+        buyer_rep_name = REP_BOX_PREFIX + buyer
+        seller_rep_name = REP_BOX_PREFIX + seller
+        pair_box_name = PAIR_BOX_PREFIX + op.sha256(pair_members)
+
+        buyer_rep, buyer_rep_exists = op.Box.get(buyer_rep_name)
+        seller_rep, seller_rep_exists = op.Box.get(seller_rep_name)
+        pair_data, pair_exists = op.Box.get(pair_box_name)
+        assert buyer_rep_exists and seller_rep_exists and pair_exists, "registry box missing"
+        assert buyer_rep.length == UInt64(REP_BOX_SIZE), "invalid registry box"
+        assert seller_rep.length == UInt64(REP_BOX_SIZE), "invalid registry box"
+        assert pair_data.length == UInt64(PAIR_BOX_SIZE), "invalid registry box"
+
+        pair_count = _read_u64(pair_data, UInt64(0))
+        pair_volume = _read_u64(pair_data, UInt64(1)) + agreed
+        pair_data = _write_u64(pair_data, UInt64(0), pair_count + UInt64(1))
+        pair_data = _write_u64(pair_data, UInt64(1), pair_volume)
+
+        buyer_rep = _update_rep_header(buyer_rep, pair_count, pair_volume, settled_at)
+        seller_rep = _update_rep_header(seller_rep, pair_count, pair_volume, settled_at)
+
+        buyer_lock_completed = locked_by == buyer
+        seller_lock_completed = locked_by == seller
+        lock_wait = locked_at - first_dep_at
+        buyer_own_burn = burn if creator == buyer else UInt64(0)
+        seller_own_burn = burn if creator == seller else UInt64(0)
+
+        buyer_rep = _update_role(
+            buyer_rep, UInt64(5), agreed, burn, buyer_own_burn,
+            paid_at, buyer_code_at, shipped_at, locked_at, settled_at, due_secs,
+            buyer_lock_completed, lock_wait, buyer_key_n, buyer_wd_n, buyer_prelock_wd_n,
+        )
+        seller_rep = _update_role(
+            seller_rep, UInt64(27), agreed, burn, seller_own_burn,
+            shipped_at, seller_code_at, paid_at, locked_at, settled_at, due_secs,
+            seller_lock_completed, lock_wait, seller_key_n, seller_wd_n, seller_prelock_wd_n,
+        )
+
+        op.Box.put(buyer_rep_name, buyer_rep)
+        op.Box.put(seller_rep_name, seller_rep)
+        op.Box.put(pair_box_name, pair_data)
 
     @arc4.abimethod
     def reclaim(self, app_id: arc4.UInt64) -> None:
