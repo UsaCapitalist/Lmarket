@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6f` (`reclaim`) تکمیل و در PR #11 ادغام شده است؛ لاگ مالک در ۲۰۲۶-۱۲-۰۵: **۲۷۳ passed و ۶ هشدار**. مرحله‌ی `6g` (رجیستری اعتبار) روی شاخه‌ی `stage-6g-registry-record` در انجام است: تست‌ها نوشته شده‌اند و رجیستری هنوز پیاده‌سازی نشده است. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` (مرجع اصلی) قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6f` (`reclaim`) در PR #11 ادغام شده است؛ لاگ مالک در ۲۰۲۶-۱۲-۰۵: **۲۷۳ passed و ۶ هشدار**. پیاده‌سازی مرحله‌ی `6g` (رجیستری اعتبار) اکنون در شاخه‌ی `stage-6g-registry-record` اضافه شده است؛ Build و آزمون این پیاده‌سازی هنوز به تأیید مالک نرسیده‌اند. تلاش قبلی Build روی commit اولیه‌ی شاخه به‌دلیل در دسترس نبودن algod در `localhost:4001` متوقف شد. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -61,10 +61,11 @@ lmarket/
 
 ## هزینه‌ی قرارداد (MBR)
 
-- حداقل موجودی قرارداد (MBR) = `1.4825` ALGO (روی حساب کارخانه؛ فراخواننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد)
+- حداقل موجودی ساخت معامله (`MBR_DEAL`) = `1.5395` ALGO پس از افزودن دو شمارنده‌ی برداشت پیش از قفل در schema (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
 - حساب خود قرارداد فقط پایه‌ی `0.1` ALGO دارد؛ مبلغ `APP_FUND` (مقدار در `config.py`) به حساب قرارداد واریز می‌شود.
-- پس از حذف قرارداد (`delete`)، همان کسی که معامله را ساخته با `reclaim(app_id)` روی کارخانه دقیقاً `MBR_DEAL` را پس می‌گیرد (یک‌بار؛ کارمزد با فراخواننده است). تا وقتی `reclaim` صدا زده نشود، پول در کارخانه می‌ماند.
-- عدد MBR با اندازه‌گیری روی localnet بررسی می‌شود (`tests/test_06c4_mbr_doc.py`).
+- هزینه‌ی رجیستری هر کیف پول تازه = `0.1737` ALGO؛ هر جفت تازه = `0.0237` ALGO. بنابراین معامله‌ی اول بین دو کیف پول تازه، علاوه بر `MBR_DEAL`، `0.3711` ALGO برای سه box رجیستری تأمین می‌کند.
+- پس از حذف قرارداد (`delete`)، همان کسی که معامله را ساخته با `reclaim(app_id)` روی کارخانه دقیقاً `MBR_DEAL` را پس می‌گیرد (یک‌بار؛ کارمزد با فراخواننده است). boxهای رجیستری حذف نمی‌شوند و سابقه‌ی اعتبار باقی می‌ماند.
+- عددهای MBR با اندازه‌گیری روی localnet بررسی می‌شوند (`tests/test_06c4_mbr_doc.py` و تست‌های مرحله‌ی 6g).
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
@@ -103,7 +104,7 @@ lmarket/
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | تکمیل‌شده؛ تست موفق | ۱۶؛ مجموعه‌ی کامل ۲۷۳ passed |
-| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | در انجام؛ تست‌ها نوشته شده، پیاده‌سازی نشده | ۲۴ + ۱ زمان‌سفر |
+| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | پیاده‌سازی اضافه شده؛ Build و آزمون مالک در انتظار | ۲۴ + ۱ زمان‌سفر |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -129,7 +130,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6f` در PR #11 ادغام شده است. مرحله‌ی بعد `6g` است (پیش از آن فیلدهای `box rep:<wallet>` باید نهایی شوند)، سپس `6h` و مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌ی `6f` در PR #11 ادغام شده است. پیاده‌سازی `6g` روی شاخه‌ی `stage-6g-registry-record` اضافه شده و منتظر Build و اجرای مالک است؛ پس از سبز شدن این مرحله، `6h` و سپس مراحل خصمانه‌ی `7` دنبال می‌شوند. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -379,7 +380,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6f` (`reclaim`) is complete and merged in PR #11; owner run on 2026-12-05: **273 passed, 6 warnings**. Stage `6g` (reputation registry) is in progress on `stage-6g-registry-record`: tests are written, the registry is not implemented yet. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6f` (`reclaim`) is complete and merged in PR #11; owner run on 2026-12-05: **273 passed, 6 warnings**. Stage `6g` (reputation registry) is implemented in source on `stage-6g-registry-record`; its build and tests are pending owner verification. The earlier build attempt failed when local algod at `localhost:4001` refused the connection, so it did not compile the Factory. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -465,7 +466,7 @@ lmarket/
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | complete; tests passed | 16 cases; full suite 273 passed |
-| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | in progress; tests written, not implemented | 24 + 1 time-travel |
+| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | implemented in source; owner build and tests pending | 24 + 1 time-travel case |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
@@ -491,7 +492,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6f` is merged in PR #11. Next is `6g` (the `box rep:<wallet>` fields must be fixed first), then `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
+**Current path:** stage `6f` is merged in PR #11. Stage `6g` implementation is present on `stage-6g-registry-record`; the owner build and test run are pending. After it is green, proceed to `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
 
 ### Design rules (from the project agreement)
 
@@ -520,7 +521,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- The global state now has **31 uints and 7 byte slices** (counted from `contracts/lmarket.py`); `config.py` says `GLOBAL_UINTS = 32` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) goes red when a field is added without raising `config.py`, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (2972 bytes in the test log), so the test `deploy` helper sets `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state currently uses **33 uints and 7 byte slices** after the two stage-6g pre-lock-withdrawal counters; `config.py` allocates `GLOBAL_UINTS = 34` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) checks the allocation, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeded one 2048-byte page in the earlier test log, so the test `deploy` helper calculates `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
