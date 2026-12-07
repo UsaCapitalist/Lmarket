@@ -232,6 +232,8 @@ class Lmarket(ARC4Contract):
         self.seller_dep_n.value = UInt64(0)
         self.buyer_wd_n.value = UInt64(0)
         self.seller_wd_n.value = UInt64(0)
+        self.buyer_prelock_wd_n.value = UInt64(0)
+        self.seller_prelock_wd_n.value = UInt64(0)
         self.first_dep_at.value = UInt64(0)
 
         log("EVENT:created")
