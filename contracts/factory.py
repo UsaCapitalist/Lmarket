@@ -263,36 +263,36 @@ class Factory(ARC4Contract):
         deal_address, app_exists = op.AppParamsGet.app_address(app_id.native)
         assert app_exists and Txn.sender == deal_address, "caller must be the deal"
 
-        factory_id = _deal_uint(app_id.native, b"factory_id")
+        factory_id = _deal_uint(app_id.native, Bytes(b"factory_id"))
         assert factory_id == Global.current_application_id.id, "caller must be the deal"
-        settled = _deal_uint(app_id.native, b"settled")
+        settled = _deal_uint(app_id.native, Bytes(b"settled"))
         assert settled == UInt64(1), "deal not settled"
 
         deal_box_name = DEAL_BOX_PREFIX + op.itob(app_id.native)
         registrant, deal_box_exists = op.Box.get(deal_box_name)
         assert deal_box_exists, "unknown deal"
 
-        buyer = _deal_bytes(app_id.native, b"buyer")
-        seller = _deal_bytes(app_id.native, b"seller")
-        creator = _deal_bytes(app_id.native, b"creator")
+        buyer = _deal_bytes(app_id.native, Bytes(b"buyer"))
+        seller = _deal_bytes(app_id.native, Bytes(b"seller"))
+        creator = _deal_bytes(app_id.native, Bytes(b"creator"))
         assert registrant == creator, "caller must be the deal"
-        locked_by = _deal_bytes(app_id.native, b"locked_by")
-        agreed = _deal_uint(app_id.native, b"agreed")
-        burn = _deal_uint(app_id.native, b"burn")
-        due_secs = _deal_uint(app_id.native, b"due_secs")
-        first_dep_at = _deal_uint(app_id.native, b"first_dep_at")
-        locked_at = _deal_uint(app_id.native, b"locked_at")
-        paid_at = _deal_uint(app_id.native, b"paid_at")
-        shipped_at = _deal_uint(app_id.native, b"shipped_at")
-        seller_code_at = _deal_uint(app_id.native, b"seller_code_at")
-        buyer_code_at = _deal_uint(app_id.native, b"buyer_code_at")
-        settled_at = _deal_uint(app_id.native, b"settled_at")
-        buyer_key_n = _deal_uint(app_id.native, b"buyer_key_n")
-        seller_key_n = _deal_uint(app_id.native, b"seller_key_n")
-        buyer_wd_n = _deal_uint(app_id.native, b"buyer_wd_n")
-        seller_wd_n = _deal_uint(app_id.native, b"seller_wd_n")
-        buyer_prelock_wd_n = _deal_uint(app_id.native, b"buyer_prelock_wd_n")
-        seller_prelock_wd_n = _deal_uint(app_id.native, b"seller_prelock_wd_n")
+        locked_by = _deal_bytes(app_id.native, Bytes(b"locked_by"))
+        agreed = _deal_uint(app_id.native, Bytes(b"agreed"))
+        burn = _deal_uint(app_id.native, Bytes(b"burn"))
+        due_secs = _deal_uint(app_id.native, Bytes(b"due_secs"))
+        first_dep_at = _deal_uint(app_id.native, Bytes(b"first_dep_at"))
+        locked_at = _deal_uint(app_id.native, Bytes(b"locked_at"))
+        paid_at = _deal_uint(app_id.native, Bytes(b"paid_at"))
+        shipped_at = _deal_uint(app_id.native, Bytes(b"shipped_at"))
+        seller_code_at = _deal_uint(app_id.native, Bytes(b"seller_code_at"))
+        buyer_code_at = _deal_uint(app_id.native, Bytes(b"buyer_code_at"))
+        settled_at = _deal_uint(app_id.native, Bytes(b"settled_at"))
+        buyer_key_n = _deal_uint(app_id.native, Bytes(b"buyer_key_n"))
+        seller_key_n = _deal_uint(app_id.native, Bytes(b"seller_key_n"))
+        buyer_wd_n = _deal_uint(app_id.native, Bytes(b"buyer_wd_n"))
+        seller_wd_n = _deal_uint(app_id.native, Bytes(b"seller_wd_n"))
+        buyer_prelock_wd_n = _deal_uint(app_id.native, Bytes(b"buyer_prelock_wd_n"))
+        seller_prelock_wd_n = _deal_uint(app_id.native, Bytes(b"seller_prelock_wd_n"))
 
         if _address_less(buyer, seller):
             pair_members = buyer + seller
