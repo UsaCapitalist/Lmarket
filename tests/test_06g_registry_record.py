@@ -203,6 +203,9 @@ def test_delays_and_roles_are_recorded_exactly(factory, alice, bob):
 
 def test_declaration_after_a_code_is_not_a_reply(factory, alice, bob):
     app, sk_b, sk_s = locked_deal(factory, bob, alice)
+    # Global.latest_timestamp زمان آخرین بلوک ثبت‌شده است؛ بدون این وقفه، بلوک پیش از ثبت کد و بلوک ثبت کد
+    # هم‌ثانیه می‌شوند و شرط «اعلام قطعاً بعد از کد» (paid_at > seller_code_at) به ساعت شبکه وابسته می‌ماند.
+    time.sleep(2)
     helpers.submit_code(app, bob, 1, seller_code(app, sk_s))      # کد فروشنده پیش از هر اعلام
     time.sleep(2)
     helpers.mark_paid(app, bob)
