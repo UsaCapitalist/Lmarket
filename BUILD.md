@@ -35,8 +35,8 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `9ee06bf1ac4e60292ba9581a48e611f10e0bf61d6db621508106c9bab18d4b1f` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `48a03f6aa62a13f26356e3fb698a712a703b8c5ad863effd7ff48b2a56be0cd5` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
 **آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `c7d4b6e`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و هیچ هشدار کامپایل Factory باقی نماند. هش approval بایت‌کد Lmarket بدون تغییر ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. بین این Build و commit آزمون‌شده‌ی `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد.
 
@@ -53,6 +53,8 @@ python scripts/build.py
 **اجرای کامل مالک در ۲۰۲۶-۱۲-۰۷ (لاگ `log.log`):** `pytest -q` پایان یافت: **۶۵ failed, ۲۳۲ passed, ۱ deselected, ۶ warnings** در ۱۱۴۳٫۷۳ ثانیه. در tracebackها، خواندن `buyer_prelock_wd_n` و `seller_prelock_wd_n` با `app_global_get_ex` شکست می‌خورد؛ چندین تسویه نیز در فراخوانی داخلی `record_settled` متوقف می‌شوند. سورس فعلی این دو شمارنده را در `create()` مقداردهی می‌کند؛ بنابراین نبودن کلیدها در state برنامه‌های ساخته‌شده با آن سورس، قرینه‌ی استفاده از بایت‌کد جاسازی‌شده‌ی قدیمی یا checkout قدیمی است. لاگ ارسالی خروجی `python scripts/build.py` و `git log` محلی را ندارد؛ در نتیجه این اجرا تأیید آزمون نسخه‌ی فعلی نیست. گزارش `algokit localnet status` پس از آزمون نشان می‌دهد سرویس‌های LocalNet در دسترس‌اند، اما به‌تنهایی تازه‌بودن bytecode را ثابت نمی‌کند.
 
 دو ایراد مستقلِ قابل مشاهده در همین اجرا نیز در شاخه اصلاح شدند: بررسی `buyer != seller` اکنون پیش از محاسبه‌ی MBR رجیستری در Factory انجام می‌شود (commit `9d97bef`) و خط MBR در README با قالب مورد انتظار تست `test_06c4_mbr_doc.py` سازگار شد (commit `d724448`). هیچ فایل `tests/**` تغییر نکرده است. تا Build کامل روی checkout به‌روز و اجرای مجدد آزمون‌ها، مرحله‌ی 6g تأییدنشده می‌ماند.
+
+**لنگرهای مرحله‌ی 6g (۲۰۲۶-۱۲-۰۹، Build مالک روی commit `05d51a6`):** `scripts/build.py` در خروجی مالک نوشت `approval TEAL sha256: 9ee06bf1…4b1f` و `approval bytecode sha256: 48a03f6a…0cd5`؛ هر دو مقدار در جدول بالا ثبت شدند. هش متن TEAL با کامپایل مستقل PuyaPy 5.10.1 روی همین سورس (بدون algod) هم دقیقاً همین مقدار درآمد؛ هش bytecode فقط از `algod.compile` مالک آمده است. علت شکست `tests/test_08x_hash.py` در اجرای کامل پیشین این بود که لنگرهای به‌روزشده‌ی Build فقط محلی بودند و با `git stash` کنار رفتند، در حالی که BUILD.md ثبت‌شده هنوز لنگر مرحله‌ی 6e (`1fbdbf25…`) را داشت. از `05d51a6` تا این commit فقط تست و سند تغییر کرده‌اند و `contracts/` و `config.py` دست‌نخورده‌اند.
 
 ## محدودیت‌ها
 
