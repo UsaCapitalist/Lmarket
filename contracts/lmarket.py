@@ -575,6 +575,11 @@ class Lmarket(ARC4Contract):
 
         # 6g: ثبت خلاصه‌ی نهایی در رجیستری کارخانه، اتمی با تسویه و از همان برنامه‌ی معامله.
         # همه‌ی app/box referenceها از تراکنش بیرونی submit_code به ارث می‌رسند.
+        # record_settled روی کارخانه حدود ۱۳۰۰ واحد opcode مصرف می‌کند (بیشینه‌ی مسیر ایستا ۱۲۷۷ + مسیریاب)؛
+        # بودجه‌ی ۲۵۰۰ ابتدای _verify پس از بررسی امضا (۱۹۰۰) و ساخت رکورد کافی نیست (آزمون آزمایشی: شکست
+        # «dynamic cost budget exceeded» با هزینه‌ی محلی ۱۱۶۸). پس پیش از فراخوانی، بودجه تا ۳۰۰۰ تکمیل می‌شود؛
+        # کارمزد این تراکنش‌های کمکی هم از گروه‌اعتبار SUBMIT_FEE می‌آید.
+        ensure_budget(UInt64(3000), OpUpFeeSource.GroupCredit)
         itxn.ApplicationCall(
             app_id=self.factory_id.value,
             app_args=(

@@ -486,7 +486,13 @@ _sourcemap_cache: dict = {}
 def failure_reason(exc: Exception, program: str = config.CONTRACT_NAME):
     """پیام assert قرارداد را از روی pc موجود در خطای algod و نقشه‌ی منبع برمی‌گرداند (یا None).
     program: نام قراردادی که assert در آن شکسته (پیش‌فرض Lmarket؛ برای کارخانه "Factory")."""
-    m = re.search(r"pc=(\d+)", str(exc))
+    text = str(exc)
+    # algod نام برنامه را نمی‌گوید، فقط شناسه‌ی برنامه‌ی شکست‌خورده (app=..., pc=...). اگر آن شناسه کارخانه‌ای باشد
+    # که همین نشست آزمون ساخته، نقشه‌ی منبع کارخانه به‌کار می‌رود تا pc کارخانه با نقشه‌ی Lmarket خوانده نشود.
+    located = re.search(r"app=(\d+), pc=(\d+)", text)
+    if located and int(located.group(1)) in _FACTORY_APP_IDS:
+        program = FACTORY_NAME
+    m = re.search(r"pc=(\d+)", text)
     if not m:
         return None
     if program not in _sourcemap_cache:
@@ -557,6 +563,7 @@ def withdraw_logs(app_id: int, who: Actor, amount: int) -> list:
 
 # ------------------------------------------------------------------ مرحله‌ی 6e: ساخت معامله از طریق کارخانه
 FACTORY_NAME = "Factory"
+_FACTORY_APP_IDS: set = set()   # شناسه‌ی کارخانه‌هایی که این نشست ساخته؛ برای انتخاب نقشه‌ی منبع در failure_reason
 FACTORY_FUND = 2 * ALGO          # موجودی اولیه‌ی حساب کارخانه (فقط برای حداقل موجودی خودش؛ مدیری برای برداشت نیست)
 CREATE_DEAL_SIG = "create_deal(pay,address,address,uint64,uint64,uint64)uint64"
 CREATE_DEAL_FEE = 3_000          # کارمزد ثابت فراخوانی: تراکنش بیرونی + ساخت داخلی + بازگشت داخلی مازاد (فراخواننده می‌پردازد)
@@ -604,6 +611,7 @@ def deploy_factory(deployer: Actor) -> int:
     txid = c.send_transaction(deployer.signer.sign_transactions([txn], [0])[0])
     app_id = transaction.wait_for_confirmation(c, txid, 4)["application-index"]
     send_payment(deployer, app_address(app_id), FACTORY_FUND)
+    _FACTORY_APP_IDS.add(app_id)
     log.debug("factory deployed app_id=%d", app_id)
     return app_id
 
