@@ -171,6 +171,8 @@ def test_delays_and_roles_are_recorded_exactly(factory, alice, bob):
     app = make(factory, alice, bob, alice, burn=config.MIN_BURN)
     helpers.activate(app, alice, config.APP_FUND + config.MIN_BURN, burn=config.MIN_BURN)
     sk_b, sk_s = register_keys(app, alice, bob)
+    # همان دلیل Global.latest_timestamp: بدون وقفه‌ی پیش از اولین واریز، first_dep_at و locked_at هم‌ثانیه می‌شوند
+    time.sleep(2)
     helpers.deposit(app, bob, AGREED)
     time.sleep(2)
     helpers.deposit(app, alice, AGREED)                     # آلیس قفل را کامل می‌کند
