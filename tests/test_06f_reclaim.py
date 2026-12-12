@@ -6,6 +6,9 @@
 - دقیقاً MBR_DEAL به ثبت‌کننده برمی‌گردد، box پاک می‌شود و حداقل موجودی کارخانه به قبل از ساخت برمی‌گردد.
 - یک‌بار: تکرار با «unknown deal» رد می‌شود (box دیگر نیست).
 - کارمزد (بیرونی + داخلی) را فراخواننده می‌دهد؛ از موجودی کارخانه هیچ کارمزدی خرج نمی‌شود.
+6g (قدم برگشت کنترل‌شده): boxهای رجیستری دائمی‌اند و reclaim آن‌ها را برنمی‌گرداند؛ پس «حالت اولیه‌ی کارخانه»
+به‌اضافه‌ی MBR رجیستریِ کیف پول‌ها و جفت‌های تازه است.
+
 ثبت‌کننده همیشه همان سازنده‌ی معامله است (create_deal فرستنده را در هر دو جا می‌نویسد).
 
 قرمز پیش از پیاده‌سازی: کارخانه متد reclaim ندارد؛ تست‌های موفق با خطای منطق و تست‌های رد با
@@ -15,6 +18,7 @@ import pytest
 
 import config
 import helpers
+import registry as rg
 from codes import buyer_code, lock_app, seller_code
 from helpers import ALGO, rejected
 
@@ -35,6 +39,11 @@ def factory():
 def snapshot(factory):
     fa = helpers.app_address(factory)
     return helpers.balance(fa), helpers.min_balance(fa)
+
+
+def plus(snap, amount):
+    """حالت کارخانه پس از افزودن MBR دائمی رجیستری."""
+    return snap[0] + amount, snap[1] + amount
 
 
 def make(factory, who, buyer, seller, **kw):
@@ -69,11 +78,11 @@ def test_full_cycle_returns_factory_to_its_starting_state(factory, alice, bob):
     app = deleted_deal(factory, alice, bob)
     assert helpers.deal_box_exists(factory, app), "box must survive deal deletion until reclaim"
     assert_reclaim_pays_exactly(factory, alice, app)
-    assert snapshot(factory) == start, "nothing may remain stuck in or drained from the factory"
+    assert snapshot(factory) == plus(start, rg.NEW_PAIR_MBR), "only the permanent registry MBR may remain"
     # کل هزینه‌ی چرخه‌ی ساخت، حذف و بازپس‌گیری فقط کارمزد است
     min_fee = helpers.algod_client().suggested_params().min_fee
     fees = min_fee + helpers.CREATE_DEAL_FEE + helpers.DELETE_FEE + helpers.RECLAIM_FEE
-    assert alice0 - helpers.balance(alice.address) == fees
+    assert alice0 - helpers.balance(alice.address) == fees + rg.NEW_PAIR_MBR
 
 
 def test_buyer_registrant_gets_the_refund(factory, alice, bob):
@@ -93,7 +102,7 @@ def test_reclaim_after_settlement_and_delete(factory, alice, bob):
     helpers.submit_code(app, alice, 2, buyer_code(app, sk_b))
     helpers.delete_app(app, alice)
     assert_reclaim_pays_exactly(factory, alice, app)
-    assert snapshot(factory) == start
+    assert snapshot(factory) == plus(start, rg.NEW_PAIR_MBR)
 
 
 def test_reclaim_after_cleanup_of_burned_deal(factory, alice, bob):
@@ -102,7 +111,7 @@ def test_reclaim_after_cleanup_of_burned_deal(factory, alice, bob):
     helpers.activate(app, alice, config.APP_FUND + config.MIN_BURN, burn=config.MIN_BURN)
     helpers.delete_app(app, alice)
     assert_reclaim_pays_exactly(factory, alice, app)      # مقدار سوخته برنمی‌گردد؛ فقط MBR_DEAL
-    assert snapshot(factory) == start
+    assert snapshot(factory) == plus(start, rg.NEW_PAIR_MBR)
 
 
 # ---------------------------------------------------------------- تا برنامه هست، پولی برنمی‌گردد
@@ -163,10 +172,11 @@ def test_reclaim_leaves_other_users_deal_untouched(factory, alice, bob, mallory)
     assert helpers.read_deal_box(factory, other) == helpers.address_bytes(mallory.address)
     bal, mn = snapshot(factory)
     mbr = helpers.expected_mbr_deal()
-    assert (bal - start[0], mn - start[1]) == (mbr, mbr), "the other deal must stay fully funded"
+    registry = 3 * rg.REP_MBR + 2 * rg.PAIR_MBR           # سه کیف پول، دو جفت
+    assert (bal, mn) == plus(plus(start, registry), mbr), "the other deal must stay fully funded"
     helpers.delete_app(other, mallory)
     assert_reclaim_pays_exactly(factory, mallory, other)
-    assert snapshot(factory) == start
+    assert snapshot(factory) == plus(start, registry)
 
 
 def test_unknown_app_id_is_rejected(factory, alice, bob):

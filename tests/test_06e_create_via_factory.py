@@ -14,11 +14,15 @@
 - حساب خود معامله تا activate صفر است (APP_FUND را همچنان سازنده در activate می‌پردازد).
 - box `deal:<app_id>` مقدارش آدرس ثبت‌کننده (۳۲ بایت) است (برای reclaim در 6f).
 قدم برگشت کنترل‌شده (helpers.deploy از کارخانه بگذرد) در مرحله‌ی سبز انجام می‌شود، نه اینجا.
+
+6g (قدم برگشت کنترل‌شده): اولین معامله‌ی دو کیف پول تازه، علاوه بر MBR_DEAL، MBR boxهای رجیستری را هم
+می‌پردازد (registry.NEW_PAIR_MBR، دائمی). سه تست «پول دقیق» همین مبلغ را به انتظار خود افزوده‌اند.
 """
 import pytest
 
 import config
 import helpers
+import registry as rg
 from helpers import ALGO, rejected
 
 DAY = 86_400
@@ -96,9 +100,9 @@ def test_exact_payment_moves_exactly_mbr_deal(factory, alice, bob):
     fa = helpers.app_address(factory)
     caller0, fac0, min0 = helpers.balance(alice.address), helpers.balance(fa), helpers.min_balance(fa)
     make(factory, alice, bob, alice)
-    assert caller0 - helpers.balance(alice.address) == mbr + _fees(), "caller must pay exactly MBR_DEAL plus fees"
-    assert helpers.balance(fa) - fac0 == mbr, "factory balance must grow by exactly MBR_DEAL"
-    assert helpers.min_balance(fa) - min0 == mbr, "factory min-balance must grow by exactly MBR_DEAL (nothing stuck or free)"
+    assert caller0 - helpers.balance(alice.address) == mbr + rg.NEW_PAIR_MBR + _fees(), "caller must pay exactly MBR_DEAL, registry MBR and fees"
+    assert helpers.balance(fa) - fac0 == mbr + rg.NEW_PAIR_MBR, "factory balance must grow by exactly MBR_DEAL and registry MBR"
+    assert helpers.min_balance(fa) - min0 == mbr + rg.NEW_PAIR_MBR, "factory min-balance must match the payment (nothing stuck or free)"
 
 
 def test_overpayment_excess_is_refunded_to_payer(factory, alice, bob):
@@ -106,9 +110,9 @@ def test_overpayment_excess_is_refunded_to_payer(factory, alice, bob):
     fa = helpers.app_address(factory)
     caller0, fac0, min0 = helpers.balance(alice.address), helpers.balance(fa), helpers.min_balance(fa)
     make(factory, alice, bob, alice, pay_amount=mbr + 3 * ALGO)
-    assert caller0 - helpers.balance(alice.address) == mbr + _fees(), "excess must come back; only MBR_DEAL and fees are spent"
-    assert helpers.balance(fa) - fac0 == mbr, "factory must keep exactly MBR_DEAL"
-    assert helpers.min_balance(fa) - min0 == mbr
+    assert caller0 - helpers.balance(alice.address) == mbr + rg.NEW_PAIR_MBR + _fees(), "excess must come back; only required MBR and fees are spent"
+    assert helpers.balance(fa) - fac0 == mbr + rg.NEW_PAIR_MBR, "factory must keep exactly the required MBR"
+    assert helpers.min_balance(fa) - min0 == mbr + rg.NEW_PAIR_MBR
 
 
 def test_two_deals_lock_twice_mbr_deal(factory, alice, bob):
@@ -118,7 +122,7 @@ def test_two_deals_lock_twice_mbr_deal(factory, alice, bob):
     a1 = make(factory, alice, bob, alice)
     a2 = make(factory, alice, bob, alice)
     assert a1 != a2
-    assert helpers.min_balance(fa) - min0 == 2 * mbr
+    assert helpers.min_balance(fa) - min0 == 2 * mbr + rg.NEW_PAIR_MBR      # رجیستری فقط یک‌بار
     assert helpers.read_deal_box(factory, a1) == helpers.read_deal_box(factory, a2) == helpers.address_bytes(alice.address)
 
 

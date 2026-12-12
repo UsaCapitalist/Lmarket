@@ -1,6 +1,6 @@
 # ریسک‌ها و بک‌لاگ رفع: Lmarket
 
-> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stage 6e has been implemented, owner-tested and merged (PR #10); see `docs/PROGRESS.md` for its verification evidence. Stage 6f (`reclaim`) is complete: owner run on 2026-12-05 had 273 passes, merged in PR #11. No register item changes status. Pooled-fee group cases for `reclaim` are untested and assigned to `7e`. See `docs/PROGRESS.md` for evidence. Decisions in section "تصمیم‌های گرفته‌شده" are final unless reopened explicitly.
+> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stages 6e, 6f and 6g are implemented, owner-tested and merged (PRs #10, #11 and #12); the owner reported all tests green on 2026-12-09. The registry (6g) has known limits: code timestamps are written by the submitting counterparty, and counterparty diversity can be faked with extra wallets. The opcode-budget risk for the new inner call `record_settled` was hit and closed in 6g (budget top-up before the call; the 80% threshold test stays green). Pooled-fee group cases for `reclaim` and adversarial tests of the registry remain assigned to `7e`; unconfirmed declarations and never-locked withdrawals are assigned to `6h`. See `docs/PROGRESS.md` for evidence.
 
 **نقش این فایل:** ثبت یافته‌های **بررسی‌های مستقل** پروژه، برای بهتر کردن تست‌ها. تست‌هایی که خودمان می‌نویسیم ممکن است کافی نباشند؛ هر یافته باید به یک تست تبدیل شود و رفع باگ بر پایه‌ی همان تست است (بخش «قواعد این بک‌لاگ»). **گزارش پیشرفت، پلن مرحله‌ها و روال کار در `docs/PROGRESS.md` است** و اینجا نیست (بخش‌های ۲ و ۵ آن).
 
@@ -22,13 +22,15 @@
 
 ---
 
-## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۰۵)
+## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۰۹)
 
 | وضعیت | آیتم‌ها | مرجع |
 |---|---|---|
 | **رفع‌شده** و ادغام‌شده در `decentralized` | R-01، R-02، R-03، R-04، R-06، R-07، R-08، R-17، R-18، R-19، R-20، R-21، R-22، R-24، R-25، R-26، N-01، N-02 | شواهد، تست‌ها و merge commit در `docs/PROGRESS.md` بخش‌های ۳ و ۴ |
 | **تکمیل و ادغام‌شده (`6e`)** | ساخت معامله فقط از Factory، منشأ `creator`/`factory_id`، MBR و box ثبت‌کننده، بازپرداخت مازاد، رد ساخت مستقیم | PR #10؛ merge commit `bb3711e`؛ شواهد Build و تست در `docs/PROGRESS.md` |
 | **تکمیل و ادغام‌شده (`6f`)** | `reclaim`: فقط ثبت‌کننده، فقط پس از حذف معامله، یک‌بار | PR #11؛ شواهد در `docs/PROGRESS.md` |
+| **تکمیل و ادغام‌شده (`6g`)** | boxهای `rep:<wallet>` و `pair:<hash>`، ثبت معیارهای تسویه از برنامه‌ی رسمی در همان تراکنش تسویه؛ بودجه‌ی opcode مسیر `record_settled` | PR #12؛ شواهد و مسیر رسیدن به سبز در `docs/PROGRESS.md` («وضعیت مراحل 6e تا 6g») |
+| **برنامه‌ریزی‌شده (`6h`، `7e`)** | اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ تست خصمانه‌ی رجیستری و کارمزد مشترک `reclaim` | `docs/PROGRESS.md` بخش ۵ |
 | **رفع‌شده** (در بازبینی مستندات) | R-28 | README |
 | **باز** | سایر آیتم‌ها | ستون «مرحله» در جدول‌های زیر |
 
@@ -53,7 +55,7 @@
 | **R-02 / N-02** (قفل و کلید) | گزینه‌ی **(ب)** با ثابت‌شدن کلیدها در لحظه‌ی قفل: `lock` فقط وقتی انجام می‌شود که هر دو واریزی به مبلغ توافق‌شده رسیده و هر دو کلید ثبت شده باشند (`*_key_at != 0`). `rotate_key` پس از قفل بسته است. | قبل از قفل هر طرف می‌تواند واریزی خود را بردارد، پس گریفینگ پیش از قفل هزینه‌ای ندارد و با این قاعده حذف می‌شود. گزینه‌ی (الف) ترتیب ثبت کلید را بی‌دلیل سفت می‌کند. گزینه‌ی (ج) اجرای قاعده را به رابط می‌سپارد و با اصل «قرارداد خودش اجرا می‌کند» نمی‌خواند. |
 | **N-01** (schema در `create`) | همین حالا انجام شود، به‌صورت قدم برگشت کنترل‌شده. فیلدهای بایتی در `create` با مقدار اولیه‌ی **بایت خالی** مقداردهی شوند، نه ۳۲ بایت صفر (برای جلوگیری از بدتر شدن R-26). | پیش از 6d باید بسته شود. |
 | **شناسه‌ی مرحله** | قاعده‌ی شناسه‌ی `<مرحله>N` (N ≥ 2) = مرحله‌ی سخت‌سازی که پس از مرحله‌ی اصلی و در نتیجه‌ی بازبینی درج می‌شود. هر کدام شاخه‌ی جدا دارند و عنوانشان می‌گوید «بدون تغییر رفتار» یا «قدم برگشت کنترل‌شده». | `5a2` استثنا نبود، بلکه الگوی تکرارپذیر شد. |
-| **بودجه‌ی opcode** | اندازه‌گیری در `6c5` با `simulate` روی localnet، در بدترین مسیر: ثبت کد اول، سپس شبیه‌سازی ثبت کد دوم که `ed25519verify_bare`، `_settle` و دو پرداخت داخلی را اجرا می‌کند. معیار: `app-budget-consumed / (700 + app-budget-added) ≤ 0.80`. تست: `tests/test_06c5_opcode_budget.py`؛ API شبیه‌سازی در `tests/helpers.py` می‌ماند. | در PR #7، مالک اجرای تست اختصاصی را با ۱ passed و مجموعه‌ی کامل را با ۲۳۶ passed و ۶ هشدار deprecation گزارش کرده است. قرارداد تغییر نکرده است؛ مرحله‌ی 6c5 بسته و ادغام شده. شواهد: توضیحات PR #7 و merge commit `71dc345`. |
+| **بودجه‌ی opcode** | اندازه‌گیری در `6c5` با `simulate` روی localnet، در بدترین مسیر: ثبت کد اول، سپس شبیه‌سازی ثبت کد دوم که `ed25519verify_bare`، `_settle` و دو پرداخت داخلی را اجرا می‌کند. معیار: `app-budget-consumed / (700 + app-budget-added) ≤ 0.80`. تست: `tests/test_06c5_opcode_budget.py`؛ API شبیه‌سازی در `tests/helpers.py` می‌ماند. | در PR #7، مالک اجرای تست اختصاصی را با ۱ passed و مجموعه‌ی کامل را با ۲۳۶ passed و ۶ هشدار deprecation گزارش کرده است. قرارداد تغییر نکرده است؛ مرحله‌ی 6c5 بسته و ادغام شده. شواهد: توضیحات PR #7 و merge commit `71dc345`. **6g (۲۰۲۶-۱۲-۰۹):** افزودن `record_settled` به مسیر تسویه (بیشینه‌ی ایستا ≈ ۱۲۷۷ واحد روی Factory) بودجه‌ی ۲۵۰۰ را کم کرد و در اجرای مالک دو تست با `dynamic cost budget exceeded` شکستند. اصلاح: `ensure_budget(3000)` پیش از آن فراخوانی در `_settle`. تا اجرای مالک، معیار ۸۰٪ برای این مسیر تازه تأیید نشده است (برآورد: حدود ۶۰ تا ۷۰٪). |
 | **R-03 و R-04** (هش و نسخه‌ها) | `constraints.txt` با نسخه‌های دقیق و `BUILD.md` همین ابتدای `6c2` قفل شود، چون هر هشی که از اینجا به بعد ثبت می‌شود باید با همان نسخه‌ها ساخته شده باشد. | برچسب «قبل از 6d» داشتند ولی در ترتیب قبلی زیر `8d` بودند؛ اکنون جلو آمده‌اند. |
 
 ---
@@ -252,6 +254,6 @@
 ## تست‌های نیازمند اجرا یا تکمیل
 
 - سناریوی `axfer` به‌جای `pay` روی localnet (R-07)
-- بودجه‌ی opcode در مسیر بدترین حالت (`6c5`): تست `tests/test_06c5_opcode_budget.py` با گزارش مالک ۱ passed شده و PR #7 ادغام شده است. عدد جزئی مصرف/بودجه در متن توضیحات PR ثبت نشده؛ اگر برای تحلیل ظرفیت آینده لازم باشد باید از خروجی اجرای مالک استخراج شود.
+- بودجه‌ی opcode در مسیر بدترین حالت (`6c5`): تست `tests/test_06c5_opcode_budget.py` در PR #7 ادغام شد و پس از افزودن `record_settled` در `6g` (با `ensure_budget(3000)`) دوباره سبز شد. عدد دقیق مصرف/بودجه در لاگ‌های مالک ثبت نشده؛ برآورد ایستا: `record_settled` ≈ ۱۳۰۰ واحد. اگر برای تحلیل ظرفیت لازم شد، از خروجی `simulate` مالک استخراج شود.
 - تفاوت هش متن و بایت‌کد روی نسخه‌ی algod مورد استفاده (R-03)
 - ساخت با schema کم و تسویه با schema کافی (N-01)

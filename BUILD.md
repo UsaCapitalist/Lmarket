@@ -35,12 +35,39 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `1c013d016c42f1d72f9e096d6c9c41f7dc88c36ee39aa2e054c337bb41abfe17` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `9ee06bf1ac4e60292ba9581a48e611f10e0bf61d6db621508106c9bab18d4b1f` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `48a03f6aa62a13f26356e3fb698a712a703b8c5ad863effd7ff48b2a56be0cd5` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
-**آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `c7d4b6e`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و هیچ هشدار کامپایل Factory باقی نماند. هش approval بایت‌کد Lmarket بدون تغییر ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. بین این Build و commit آزمون‌شده‌ی `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد.
+**آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۹):** روی شاخه‌ی `stage-6g-registry-record` و commit `05d51a6`، مالک روی Windows با AlgoKit localnet `python scripts/build.py` را اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند. `scripts/build.py` نوشت `approval TEAL sha256: 9ee06bf1…4b1f` و `approval bytecode sha256: 48a03f6a…0cd5`؛ هر دو مقدار در جدول بالا ثبت شده‌اند. هش متن TEAL با کامپایل مستقل PuyaPy 5.10.1 روی همین سورس (بدون algod) هم دقیقاً همین درآمد؛ هش bytecode فقط از `algod.compile` مالک می‌آید. از `05d51a6` تا ادغام `6g` فقط تست و سند تغییر کرده‌اند (`contracts/` و `config.py` دست‌نخورده).
 
-**آخرین آزمون مالک روی commit `4af8fbf` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py`: **۱۶ passed**؛ مجموعه‌ی کامل `pytest -q`: **۲۷۳ passed، ۶ warnings** در ۱۵۵۱٫۹۸ ثانیه. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. مرحله‌ی `6f` در PR #11 ادغام شد.
+**آخرین آزمون مالک:** مرحله‌ی `6f` (commit `4af8fbf`، ۲۰۲۶-۱۲-۰۵): **۲۷۳ passed، ۶ warnings**. مرحله‌ی `6g`: آخرین اجرای کامل ثبت‌شده (commit `c78b83d`، ۲۰۲۶-۱۲-۰۹) **۲۹۶ passed، ۱ failed** بود و تنها شکست `tests/test_08x_hash.py` (لنگر قدیمی در BUILD.md) پس از ثبت لنگر Build در `9a40470` رفع شد؛ مالک پس از آن همه‌ی آزمون‌ها را سبز گزارش کرد. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
+
+## روال اجرای استاندارد و خطاهای رایج
+
+**ترتیب (ویندوز، `(.venv)` فعال، localnet روشن).** خروجی `pytest` از بافر ترمینال بزرگ‌تر است؛ همه‌چیز را در یک فایل بریزید و همان فایل را بفرستید:
+
+```powershell
+algokit localnet status
+git stash; git pull --ff-only; git log -1 --oneline > "$HOME\Desktop\run.txt"
+python scripts/build.py *>> "$HOME\Desktop\run.txt"
+pytest -q *>> "$HOME\Desktop\run.txt"
+```
+
+خط اول `run.txt` باید commit مورد انتظار را نشان دهد. آزمون زمان‌سفر جدا اجرا می‌شود و بلافاصله پس از آن `algokit localnet reset` لازم است.
+
+**تله‌هایی که در عمل نتیجه‌ی گمراه‌کننده دادند (۲۰۲۶-۱۲):**
+
+| نشانه | علت واقعی | پیشگیری |
+|---|---|---|
+| ده‌ها شکست با `assert failed pc=…` روی خواندن یک کلید تازه‌ی state، یا `got None` در `rejected` | Build یا checkout کهنه: `git pull` شکست خورده بود (تغییر محلی `BUILD.md`) و بایت‌کد قدیمی جاسازی شده بود | پیش از Build، `git log -1 --oneline` را ببینید. خطای `git pull` را نادیده نگیرید. هش bytecode در خروجی Build باید پس از هر تغییر قرارداد عوض شود |
+| `test_08x_hash.py` با «recorded … compiled …» می‌شکند | `build.py` لنگر را فقط روی فایل محلی می‌نویسد و `git stash` آن را کنار می‌گذارد | بعد از Build، `BUILD.md` را همراه تغییر قرارداد commit کنید (مرحله‌ی 5 همین سند) |
+| `git pull` با «local changes to BUILD.md» متوقف می‌شود | Build قبلی `BUILD.md` را عوض کرده و commit نشده | `git stash` پیش از `git pull --ff-only`؛ سپس دوباره Build |
+| Build با `WinError 10061` می‌ایستد | localnet روشن نیست | `algokit localnet status`؛ در صورت شک `algokit localnet reset` |
+| `dynamic cost budget exceeded` در تراکنش داخلی | هر فراخوانی داخلی تازه بودجه‌ی opcode مشترک را می‌خورد | پس از افزودن هر فراخوانی داخلی، `test_06c5_opcode_budget.py` را اجرا کنید و `ensure_budget` را پیش از آن فراخوانی بگذارید (6g: ۳۰۰۰) |
+| تست زمانی با `assert (x - x) > 0` می‌شکند | `Global.latest_timestamp` زمان آخرین بلوک **ثبت‌شده** است و دو بلوک پشت‌سرهم یک ثانیه می‌شوند | پیش از **اولین** رویداد هر اندازه‌گیری سخت‌گیرانه‌ی زمانی هم `time.sleep(2)` بگذارید، نه فقط بین رویدادها |
+| `rejected(...)` با `got None` در رد شدن از Factory | pc کارخانه با نقشه‌ی منبع Lmarket خوانده شد | `helpers.failure_reason` حالا از `app=<شناسه>` کارخانه‌ی همین نشست را تشخیص می‌دهد؛ برای رد درونی از `rejected_inner` یا `program="Factory"` استفاده کنید |
+
+**قواعد این روال:** (۱) برای رفع قرمز، مقدار مورد انتظار یا assert تست را نرم نکنید؛ فقط وقتی تست خودش غلط است (مثلاً نبود وقفه) و با توجیه در همان commit. (۲) هر فیلد تازه‌ی `GlobalState` در `create()` مقداردهی شود. (۳) پس از هر تغییر `contracts/lmarket.py` دوباره Build کنید؛ Factory بایت‌کد معامله را جاسازی می‌کند و بدون Build تازه، معامله‌های قدیمی می‌سازد.
 
 ## محدودیت‌ها
 

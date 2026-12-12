@@ -3,6 +3,9 @@
 و این عدد باید برابر افزایش min-balance حساب «کارخانه» باشد (از 6e ساخت فقط از کارخانه است؛ فراخواننده
 همراه create_deal پول می‌دهد و روی حساب خودش min-balance اضافه نمی‌شود). مقدار config.MBR_DEAL نیز باید همین باشد.
 
+6g (قدم برگشت کنترل‌شده): اولین معامله‌ی هر جفت boxهای رجیستری را هم می‌سازد؛ MBR هر معامله روی معامله‌ی دوم
+همان جفت سنجیده می‌شود (هزینه‌ی رجیستری جداگانه در test_06g_registry_record.py است).
+
 قالب خط README:  حداقل موجودی قرارداد (MBR) = `X.XXXX` ALGO (روی حساب کارخانه ...)
 """
 import pathlib
@@ -24,6 +27,7 @@ def test_readme_states_factory_mbr(alice, bob):
 
     factory = helpers.deploy_factory(helpers.new_actor("deployer"))
     fa = helpers.app_address(factory)
+    helpers.create_deal(factory, alice, bob.address, alice.address, 5 * ALGO, 7 * DAY)   # رجیستری این جفت
     before = helpers.min_balance(fa)
     helpers.create_deal(factory, alice, bob.address, alice.address, 5 * ALGO, 7 * DAY)
     delta = helpers.min_balance(fa) - before                       # هزینه‌ی برنامه + schema + box روی کارخانه
