@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 import pytest  # noqa: E402
 import registry as rg  # noqa: E402
+import open_registry as orr  # noqa: E402
 
 log = logging.getLogger("lmarket.test")
 
@@ -878,6 +879,28 @@ def set_timestamp_offset(seconds: int) -> None:
         headers={"X-Algo-API-Token": config.ALGOD_TOKEN})
     with urllib.request.urlopen(req, timeout=30) as res:
         assert res.status == 200, f"could not set timestamp offset: HTTP {res.status}"
+
+
+# ------------------------------------------------------------------ مرحله‌ی 6h: معامله‌ی باز (فقط خواندن)
+def list_box_names(app_id: int) -> list:
+    """نام همه‌ی boxهای یک برنامه (خام)؛ شمارش معامله‌ی باز فقط از روی همین نام‌هاست."""
+    res = algod_client().application_boxes(app_id)
+    return [base64.b64decode(b["name"]) for b in res.get("boxes", [])]
+
+
+def open_box_name(addr: str, app_id: int) -> bytes:
+    return orr.open_name(address_bytes(addr), app_id)
+
+
+def read_open(factory_id: int, addr: str, app_id: int) -> dict | None:
+    """مقدار box معامله‌ی باز یک کیف پول یا None اگر نیست."""
+    raw = read_box(factory_id, open_box_name(addr, app_id))
+    return None if raw is None else orr.decode(raw)
+
+
+def open_deals(factory_id: int, addr: str) -> list:
+    """app_idهای باز یک کیف پول (مرتب)، فقط از روی نام boxهای کارخانه."""
+    return orr.open_ids(list_box_names(factory_id), address_bytes(addr))
 
 
 __all__ = ["ALGO", "Actor", "AlgodHTTPError", "REJECT_PATTERN", "rejected"]
