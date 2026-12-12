@@ -38,23 +38,36 @@ python scripts/build.py
 | approval TEAL (متن) sha256 | `9ee06bf1ac4e60292ba9581a48e611f10e0bf61d6db621508106c9bab18d4b1f` | همه‌ی جدول بالا |
 | approval bytecode sha256 (لنگر اعتماد، R-03) | `48a03f6aa62a13f26356e3fb698a712a703b8c5ad863effd7ff48b2a56be0cd5` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
-**آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۵):** روی شاخه‌ی `stage-6f-reclaim` و commit `c7d4b6e`، مالک با Windows و AlgoKit localnet دستور `python scripts/build.py` را با موفقیت اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و هیچ هشدار کامپایل Factory باقی نماند. هش approval بایت‌کد Lmarket بدون تغییر ماند: `1fbdbf2505765254e1abbe27b335da86123420d9ef3da0c98cadc01db60610fd`. بین این Build و commit آزمون‌شده‌ی `4b7f647` هیچ فایل قرارداد یا ورودی Build تغییر نکرد.
+**آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۹):** روی شاخه‌ی `stage-6g-registry-record` و commit `05d51a6`، مالک روی Windows با AlgoKit localnet `python scripts/build.py` را اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند. `scripts/build.py` نوشت `approval TEAL sha256: 9ee06bf1…4b1f` و `approval bytecode sha256: 48a03f6a…0cd5`؛ هر دو مقدار در جدول بالا ثبت شده‌اند. هش متن TEAL با کامپایل مستقل PuyaPy 5.10.1 روی همین سورس (بدون algod) هم دقیقاً همین درآمد؛ هش bytecode فقط از `algod.compile` مالک می‌آید. از `05d51a6` تا ادغام `6g` فقط تست و سند تغییر کرده‌اند (`contracts/` و `config.py` دست‌نخورده).
 
-**آخرین آزمون مالک روی commit `4af8fbf` (۲۰۲۶-۱۲-۰۵):** `pytest -q tests/test_06f_reclaim.py`: **۱۶ passed**؛ مجموعه‌ی کامل `pytest -q`: **۲۷۳ passed، ۶ warnings** در ۱۵۵۱٫۹۸ ثانیه. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند. مرحله‌ی `6f` در PR #11 ادغام شد.
+**آخرین آزمون مالک:** مرحله‌ی `6f` (commit `4af8fbf`، ۲۰۲۶-۱۲-۰۵): **۲۷۳ passed، ۶ warnings**. مرحله‌ی `6g`: آخرین اجرای کامل ثبت‌شده (commit `c78b83d`، ۲۰۲۶-۱۲-۰۹) **۲۹۶ passed، ۱ failed** بود و تنها شکست `tests/test_08x_hash.py` (لنگر قدیمی در BUILD.md) پس از ثبت لنگر Build در `9a40470` رفع شد؛ مالک پس از آن همه‌ی آزمون‌ها را سبز گزارش کرد. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
 
-**تلاش Build مرحله‌ی 6g روی commit اولیه‌ی `a53e185` (۲۰۲۶-۱۲-۰۷):** PuyaPy مرحله‌ی اول را اجرا کرد و TEAL مربوط به Lmarket را نوشت؛ سپس `scripts/build.py` در مرحله‌ی اتصال به algod برای تولید bytecode جاسازی‌شده با `WinError 10061` روی `http://localhost:4001` متوقف شد. در نتیجه فایل جاسازی‌شده و TEAL کارخانه از سورس مرحله‌ی 6g تولید نشدند. پس از این تلاش، کد قراردادها در شاخه تغییر کرده است؛ Build فعلی همچنان **تأییدنشده** است. هش‌ها در این سند عمداً دستی تغییر داده نشده‌اند و فقط Build کامل موفق باید آن‌ها را به‌روز کند.
+## روال اجرای استاندارد و خطاهای رایج
 
-**تلاش دوم Build مرحله‌ی 6g روی commit `3ee8b79` (۲۰۲۶-۱۲-۰۷):** اتصال LocalNet این بار برقرار بود و کامپایل Lmarket موفق شد؛ هش bytecode در خروجی `f93231b990792cd6d1e06d385012fd429f3746ad87e51811199f8cff19b825ae` بود. کامپایل Factory به‌دلیل ۲۲ خطای نوع متوقف شد: کلیدهای `bytes` معمولی به توابعی با پارامتر `Bytes` داده شده بودند. این ۲۲ فراخوانی در commit `3c16ad0` با `Bytes(b"...")` اصلاح شده‌اند؛ کامپایل مجدد و تولید هش نهایی Factory/Lmarket هنوز از سوی مالک تأیید نشده است. هش‌های لنگر این سند تغییر نکرده‌اند.
+**ترتیب (ویندوز، `(.venv)` فعال، localnet روشن).** خروجی `pytest` از بافر ترمینال بزرگ‌تر است؛ همه‌چیز را در یک فایل بریزید و همان فایل را بفرستید:
 
-**آزمون متمرکز رجیستری مرحله‌ی 6g (۲۰۲۶-۱۲-۰۷):** اجرای `tests/test_06g_registry_record.py` با نتیجه‌ی **۹ passed و ۱۰ failed** در ۱۱۰٫۰۸ ثانیه پایان یافت. در ۹ شکست، فراخوانی داخلی `record_settled` در Factory روی assertion مربوط به خواندن شمارنده‌های تازه متوقف شد؛ یک شکست دیگر مستقیماً در Lmarket هنگام خواندن `buyer_prelock_wd_n` رخ داد. علت مشترک: دو GlobalState تازه در `__init__` تعریف شده بودند اما در `create()` به‌طور صریح در زنجیره مقداردهی نشده بودند. هر دو شمارنده اکنون در commit `6aa3e1e` در `create()` با صفر مقداردهی می‌شوند. اجرای مجدد Build و آزمون‌ها پس از این اصلاح هنوز در لاگ مالک ثبت نشده است؛ هش‌های لنگر همچنان بدون تغییر باقی می‌مانند.
+```powershell
+algokit localnet status
+git stash; git pull --ff-only; git log -1 --oneline > "$HOME\Desktop\run.txt"
+python scripts/build.py *>> "$HOME\Desktop\run.txt"
+pytest -q *>> "$HOME\Desktop\run.txt"
+```
 
+خط اول `run.txt` باید commit مورد انتظار را نشان دهد. آزمون زمان‌سفر جدا اجرا می‌شود و بلافاصله پس از آن `algokit localnet reset` لازم است.
 
+**تله‌هایی که در عمل نتیجه‌ی گمراه‌کننده دادند (۲۰۲۶-۱۲):**
 
-**اجرای کامل مالک در ۲۰۲۶-۱۲-۰۷ (لاگ `log.log`):** `pytest -q` پایان یافت: **۶۵ failed, ۲۳۲ passed, ۱ deselected, ۶ warnings** در ۱۱۴۳٫۷۳ ثانیه. در tracebackها، خواندن `buyer_prelock_wd_n` و `seller_prelock_wd_n` با `app_global_get_ex` شکست می‌خورد؛ چندین تسویه نیز در فراخوانی داخلی `record_settled` متوقف می‌شوند. سورس فعلی این دو شمارنده را در `create()` مقداردهی می‌کند؛ بنابراین نبودن کلیدها در state برنامه‌های ساخته‌شده با آن سورس، قرینه‌ی استفاده از بایت‌کد جاسازی‌شده‌ی قدیمی یا checkout قدیمی است. لاگ ارسالی خروجی `python scripts/build.py` و `git log` محلی را ندارد؛ در نتیجه این اجرا تأیید آزمون نسخه‌ی فعلی نیست. گزارش `algokit localnet status` پس از آزمون نشان می‌دهد سرویس‌های LocalNet در دسترس‌اند، اما به‌تنهایی تازه‌بودن bytecode را ثابت نمی‌کند.
+| نشانه | علت واقعی | پیشگیری |
+|---|---|---|
+| ده‌ها شکست با `assert failed pc=…` روی خواندن یک کلید تازه‌ی state، یا `got None` در `rejected` | Build یا checkout کهنه: `git pull` شکست خورده بود (تغییر محلی `BUILD.md`) و بایت‌کد قدیمی جاسازی شده بود | پیش از Build، `git log -1 --oneline` را ببینید. خطای `git pull` را نادیده نگیرید. هش bytecode در خروجی Build باید پس از هر تغییر قرارداد عوض شود |
+| `test_08x_hash.py` با «recorded … compiled …» می‌شکند | `build.py` لنگر را فقط روی فایل محلی می‌نویسد و `git stash` آن را کنار می‌گذارد | بعد از Build، `BUILD.md` را همراه تغییر قرارداد commit کنید (مرحله‌ی 5 همین سند) |
+| `git pull` با «local changes to BUILD.md» متوقف می‌شود | Build قبلی `BUILD.md` را عوض کرده و commit نشده | `git stash` پیش از `git pull --ff-only`؛ سپس دوباره Build |
+| Build با `WinError 10061` می‌ایستد | localnet روشن نیست | `algokit localnet status`؛ در صورت شک `algokit localnet reset` |
+| `dynamic cost budget exceeded` در تراکنش داخلی | هر فراخوانی داخلی تازه بودجه‌ی opcode مشترک را می‌خورد | پس از افزودن هر فراخوانی داخلی، `test_06c5_opcode_budget.py` را اجرا کنید و `ensure_budget` را پیش از آن فراخوانی بگذارید (6g: ۳۰۰۰) |
+| تست زمانی با `assert (x - x) > 0` می‌شکند | `Global.latest_timestamp` زمان آخرین بلوک **ثبت‌شده** است و دو بلوک پشت‌سرهم یک ثانیه می‌شوند | پیش از **اولین** رویداد هر اندازه‌گیری سخت‌گیرانه‌ی زمانی هم `time.sleep(2)` بگذارید، نه فقط بین رویدادها |
+| `rejected(...)` با `got None` در رد شدن از Factory | pc کارخانه با نقشه‌ی منبع Lmarket خوانده شد | `helpers.failure_reason` حالا از `app=<شناسه>` کارخانه‌ی همین نشست را تشخیص می‌دهد؛ برای رد درونی از `rejected_inner` یا `program="Factory"` استفاده کنید |
 
-دو ایراد مستقلِ قابل مشاهده در همین اجرا نیز در شاخه اصلاح شدند: بررسی `buyer != seller` اکنون پیش از محاسبه‌ی MBR رجیستری در Factory انجام می‌شود (commit `9d97bef`) و خط MBR در README با قالب مورد انتظار تست `test_06c4_mbr_doc.py` سازگار شد (commit `d724448`). هیچ فایل `tests/**` تغییر نکرده است. تا Build کامل روی checkout به‌روز و اجرای مجدد آزمون‌ها، مرحله‌ی 6g تأییدنشده می‌ماند.
-
-**لنگرهای مرحله‌ی 6g (۲۰۲۶-۱۲-۰۹، Build مالک روی commit `05d51a6`):** `scripts/build.py` در خروجی مالک نوشت `approval TEAL sha256: 9ee06bf1…4b1f` و `approval bytecode sha256: 48a03f6a…0cd5`؛ هر دو مقدار در جدول بالا ثبت شدند. هش متن TEAL با کامپایل مستقل PuyaPy 5.10.1 روی همین سورس (بدون algod) هم دقیقاً همین مقدار درآمد؛ هش bytecode فقط از `algod.compile` مالک آمده است. علت شکست `tests/test_08x_hash.py` در اجرای کامل پیشین این بود که لنگرهای به‌روزشده‌ی Build فقط محلی بودند و با `git stash` کنار رفتند، در حالی که BUILD.md ثبت‌شده هنوز لنگر مرحله‌ی 6e (`1fbdbf25…`) را داشت. از `05d51a6` تا این commit فقط تست و سند تغییر کرده‌اند و `contracts/` و `config.py` دست‌نخورده‌اند.
+**قواعد این روال:** (۱) برای رفع قرمز، مقدار مورد انتظار یا assert تست را نرم نکنید؛ فقط وقتی تست خودش غلط است (مثلاً نبود وقفه) و با توجیه در همان commit. (۲) هر فیلد تازه‌ی `GlobalState` در `create()` مقداردهی شود. (۳) پس از هر تغییر `contracts/lmarket.py` دوباره Build کنید؛ Factory بایت‌کد معامله را جاسازی می‌کند و بدون Build تازه، معامله‌های قدیمی می‌سازد.
 
 ## محدودیت‌ها
 

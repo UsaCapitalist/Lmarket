@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6f` (`reclaim`) در PR #11 ادغام شده است؛ لاگ مالک در ۲۰۲۶-۱۲-۰۵: **۲۷۳ passed و ۶ هشدار**. پیاده‌سازی مرحله‌ی `6g` (رجیستری اعتبار) اکنون در شاخه‌ی `stage-6g-registry-record` اضافه شده است؛ Build و آزمون این پیاده‌سازی هنوز به تأیید مالک نرسیده‌اند. تلاش قبلی Build روی commit اولیه‌ی شاخه به‌دلیل در دسترس نبودن algod در `localhost:4001` متوقف شد. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6g` (رجیستری اعتبار در boxهای کارخانه) تکمیل و در PR #12 ادغام شد؛ گزارش مالک در ۲۰۲۶-۱۲-۰۹: همه‌ی آزمون‌ها سبز (آخرین اجرای کامل ثبت‌شده با شمار: ۲۹۶ passed و فقط تست لنگر هش، که پس از ثبت لنگر Build در `BUILD.md` رفع شد). فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -45,11 +45,14 @@ lmarket/
 ├── LICENSE                # Apache-2.0
 ├── .gitignore
 ├── requirements.txt       # puyapy، algorand-python، py-algorand-sdk، pytest
+├── constraints.txt        # نسخه‌های قفل‌شده‌ی ابزار (R-04)
+├── BUILD.md               # ساخت، هش‌های ثبت‌شده و روال اجرای استاندارد
 ├── pytest.ini             # فقط tests/ جمع‌آوری می‌شود
 ├── config.py              # همه‌ی تنظیمات (بدون متغیر محیطی)
-├── contracts/lmarket.py   # قرارداد PuyaPy (مرحله‌به‌مرحله؛ هنوز نهایی نیست)
+├── contracts/lmarket.py   # قرارداد معامله (PuyaPy؛ مرحله‌به‌مرحله؛ هنوز نهایی نیست)
+├── contracts/factory.py   # کارخانه‌ی بی‌مدیر، رجیستری اعتبار و reclaim (6d تا 6g)
 ├── scripts/build.py       # کامپایل با puyapy و ثبت خودکار هش TEAL و بایت‌کد
-├── tests/                 # test_<شناسه>_….py، helpers.py، signing_message.py (روی localnet)
+├── tests/                 # test_<شناسه>_….py، helpers.py، registry.py (مرجع مستقل رجیستری)، signing_message.py (روی localnet)
 ├── docs/PROGRESS.md       # مرجع وضعیت و پلن: گذشته، الان، مرحله‌ی بعد، روال کار، طرح کارخانه
 ├── docs/RISKS.md          # یافته‌های بررسی‌های مستقل و وضعیت رفع (برای تقویت تست‌ها)
 ├── index.html             # رابط نمایشی؛ هنوز به زنجیره وصل نیست (مرحله‌ی 9)
@@ -69,7 +72,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۵، مالک روی ویندوز و AlgoKit localnet، `python scripts/build.py` را روی commit `c7d4b6e` موفق اجرا کرد و روی commit `4af8fbf` (بدون تغییر قرارداد یا ورودی Build) `tests/test_06f_reclaim.py` را با **۱۶ passed** و مجموعه‌ی کامل را با **۲۷۳ passed, ۶ warnings** در ۱۵۵۱٫۹۸ ثانیه سبز گرفت. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند. هش‌های Lmarket در `BUILD.md` ثبت شده‌اند.
+**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۹، مالک روی ویندوز و AlgoKit localnet، `python scripts/build.py` را روی commit `05d51a6` موفق اجرا کرد (هش bytecode معامله `48a03f6a…0cd5`، ثبت‌شده در `BUILD.md`) و مجموعه‌ی کامل را سبز گزارش کرد. آخرین اجرای کامل ثبت‌شده با شمار: **۲۹۶ passed، ۱ failed (فقط لنگر هش در BUILD.md؛ پس از ثبت لنگر رفع شد)، ۱ deselected (زمان‌سفر)، ۶ warnings**. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -104,7 +107,7 @@ lmarket/
 | `6d` | اسکلت کارخانه‌ی بی‌مدیر، جاسازی دقیق بایت‌کد approval/clear و ساخت دوگذره (طرح: `docs/PROGRESS.md` بخش ۱۰) | تکمیل‌شده؛ تست موفق | 3 |
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | تکمیل‌شده؛ تست موفق | ۱۶؛ مجموعه‌ی کامل ۲۷۳ passed |
-| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول، به‌روز از `settle` | پیاده‌سازی اضافه شده؛ Build و آزمون مالک در انتظار | ۲۴ + ۱ زمان‌سفر |
+| `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول و هر جفت در کارخانه، به‌روز از `record_settled` در همان تراکنش تسویه | تکمیل‌شده؛ تست موفق (PR #12) | ۲۴ (۱۹ زنجیره‌ای + ۵ خالص)؛ ۱ زمان‌سفر جدا؛ مجموعه‌ی کامل ۲۹۷ |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -130,7 +133,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6f` در PR #11 ادغام شده است. پیاده‌سازی `6g` روی شاخه‌ی `stage-6g-registry-record` اضافه شده و منتظر Build و اجرای مالک است؛ پس از سبز شدن این مرحله، `6h` و سپس مراحل خصمانه‌ی `7` دنبال می‌شوند. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵.
+**مسیر جاری:** مرحله‌ی `6g` در PR #12 ادغام شد. مرحله‌ی بعد `6h` است (معامله‌ی باز، اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ schema رجیستری باید پیش از استقرار نهایی شود چون کارخانه تغییرناپذیر است)؛ سپس مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -143,7 +146,7 @@ lmarket/
 
 - **وجوه اضافی (R-20):** هر مبلغی که پس از تسویه توسط شخص ثالث به آدرس قرارداد فرستاده شود، هنگام `delete` به سازنده برمی‌گردد؛ خریدار و فروشنده چیزی دریافت نمی‌کنند (تست: `tests/test_06c3_r20_stray_funds_behavior.py`).
 
-- **حساب قرارداد بدون box و بدون دارایی (R-22):** امروز قرارداد هیچ box و هیچ دارایی (ASA) نگه نمی‌دارد، پس `close_remainder_to` همیشه بسته می‌شود. هر کدی که در `6g`/`6h` box یا دارایی اضافه کند باید پیش از ادغام این قاعده و تست حذف را به‌روز کند (تست محافظ: `tests/test_06c3_r22_guard.py`).
+- **حساب معامله بدون box و بدون دارایی (R-22):** حساب خودِ معامله هیچ box و هیچ دارایی (ASA) نگه نمی‌دارد، پس `close_remainder_to` همیشه بسته می‌شود. boxهای رجیستری (`6g`) روی حساب **کارخانه** هستند، نه معامله. هر کدی که روی حساب معامله box یا دارایی اضافه کند باید پیش از ادغام این قاعده و تست حذف را به‌روز کند (تست محافظ: `tests/test_06c3_r22_guard.py`).
 
 - **کلید دو طرف متفاوت (R-19):** کلید خریدار و فروشنده نمی‌توانند یکی باشند؛ `register_key` و `rotate_key` کلیدِ برابر با کلید طرف مقابل را با `keys must differ between parties` رد می‌کنند (تست: `tests/test_06c4a_distinct_keys.py`).
 
@@ -159,7 +162,7 @@ lmarket/
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- حافظه‌ی سراسری اکنون **۳۱ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`) و `config.py` برای یک اسلات حاشیه `GLOBAL_UINTS = 32` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد (اگر کم باشند ساخت قرارداد رد می‌شود)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) با افزودن فیلدِ بدون بالا بردن `config.py` قرمز می‌شود، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (۲۹۷۲ بایت در لاگ تست‌ها) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- حافظه‌ی سراسری اکنون **۳۳ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`؛ دو شمارنده‌ی برداشت پیش از قفل در `6g` اضافه شدند) و `config.py` برای یک اسلات حاشیه `GLOBAL_UINTS = 34` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد و **هر فیلد تازه‌ی `GlobalState` را در `create()` مقداردهی کند** (وگرنه خواندنش assert می‌شکند)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) اعداد را می‌سنجد، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (حدود ۳۲۴۲ بایت پس از `6g`؛ سقف دو صفحه ۴۰۹۶ بایت است) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
 - یافته‌های بررسی‌های مستقل و وضعیت رفع آن‌ها: `docs/RISKS.md`. آیتم‌های برچسب «قبل از 6d» پیش از ساخت کارخانه بسته می‌شوند.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
@@ -169,12 +172,15 @@ lmarket/
 
 ### اجرای سریع برای بررسی وضعیت فعلی (ویندوز، با `(.venv)` فعال و localnet روشن)
 
+خروجی `pytest` بلندتر از بافر ترمینال است؛ همه‌چیز را در یک فایل بریزید و همان فایل را بفرستید:
+
 ```powershell
-git pull
-python scripts/build.py
-pytest -q tests/test_00_smoke.py
-pytest -q tests/test_01_create.py
+git stash; git pull --ff-only; git log -1 --oneline > "$HOME\Desktop\run.txt"
+python scripts/build.py *>> "$HOME\Desktop\run.txt"
+pytest -q *>> "$HOME\Desktop\run.txt"
 ```
+
+خط اول `run.txt` باید commit مورد انتظار باشد. تله‌هایی که نتیجه را گمراه می‌کنند: `BUILD.md`، بخش «روال اجرای استاندارد».
 
 ---
 
@@ -380,7 +386,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6f` (`reclaim`) is complete and merged in PR #11; owner run on 2026-12-05: **273 passed, 6 warnings**. Stage `6g` (reputation registry) is implemented in source on `stage-6g-registry-record`; its build and tests are pending owner verification. The earlier build attempt failed when local algod at `localhost:4001` refused the connection, so it did not compile the Factory. The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6g` (reputation registry in Factory boxes) is complete and merged in PR #12; owner report on 2026-12-09: all tests green (last recorded full run: 296 passed, with only the hash-anchor test failing until the Build anchors were recorded in `BUILD.md`). The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -415,11 +421,14 @@ lmarket/
 ├── LICENSE                # Apache-2.0
 ├── .gitignore
 ├── requirements.txt       # puyapy, algorand-python, py-algorand-sdk, pytest
+├── constraints.txt        # pinned tool versions (R-04)
+├── BUILD.md               # build, recorded hashes and the standard run procedure
 ├── pytest.ini             # only tests/ is collected
 ├── config.py              # all settings (no environment variables)
-├── contracts/lmarket.py   # PuyaPy contract (built stage by stage; not final)
+├── contracts/lmarket.py   # deal contract (PuyaPy; built stage by stage; not final)
+├── contracts/factory.py   # admin-less factory, reputation registry and reclaim (6d to 6g)
 ├── scripts/build.py       # compile with puyapy and refresh TEAL and bytecode hash anchors
-├── tests/                 # test_<id>_….py, helpers.py, signing_message.py (on localnet)
+├── tests/                 # test_<id>_….py, helpers.py, registry.py (independent registry reference), signing_message.py (on localnet)
 ├── docs/PROGRESS.md       # source of truth: past, present, next stage, workflow, factory design
 ├── docs/RISKS.md          # independent-review findings and fix status (to strengthen the tests)
 ├── index.html             # demo UI; not yet connected to the chain (stage 9)
@@ -466,7 +475,7 @@ lmarket/
 | `6d` | Factory (admin-less) with exact deal approval/clear bytecode embedded; two-pass build (design: `docs/PROGRESS.md` section 10) | complete; tests passed | 3 |
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | complete; tests passed | 16 cases; full suite 273 passed |
-| `6g` | Registry: per-wallet reputation summary in a `box`, updated from `settle` | implemented in source; owner build and tests pending | 24 + 1 time-travel case |
+| `6g` | Registry: per-wallet and per-pair reputation summary in Factory `box`es, updated by `record_settled` inside the settlement transaction | complete; tests pass (PR #12) | 24 (19 on-chain + 5 pure); 1 time-travel case run separately; full suite 297 |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
@@ -492,7 +501,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6f` is merged in PR #11. Stage `6g` implementation is present on `stage-6g-registry-record`; the owner build and test run are pending. After it is green, proceed to `6h` and adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5.
+**Current path:** stage `6g` is merged in PR #12. Next is `6h` (open deals, unconfirmed declarations and withdrawals in never-locked deleted deals; the registry schema must be final before deployment because the Factory is immutable), then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 
@@ -505,7 +514,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 - **Stray funds (R-20):** any amount sent by a third party to the contract address after settlement returns to the creator on `delete`; the buyer and seller receive nothing (test: `tests/test_06c3_r20_stray_funds_behavior.py`).
 
-- **No box and no asset in the contract account (R-22):** the contract holds no box and no asset (ASA) today, so `close_remainder_to` always closes the account. Any code that adds a box or an asset in `6g`/`6h` must update this rule and the delete test before merging (guard test: `tests/test_06c3_r22_guard.py`).
+- **No box and no asset in the deal account (R-22):** the deal account holds no box and no asset (ASA), so `close_remainder_to` always closes the account. The registry boxes (`6g`) live on the **Factory** account, not on a deal. Any code that adds a box or an asset to a deal account must update this rule and the delete test before merging (guard test: `tests/test_06c3_r22_guard.py`).
 
 - **Distinct keys (R-19):** the buyer and seller keys may not be equal; `register_key` and `rotate_key` reject a key equal to the other party's key with `keys must differ between parties` (test: `tests/test_06c4a_distinct_keys.py`).
 
@@ -521,7 +530,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- The global state currently uses **33 uints and 7 byte slices** after the two stage-6g pre-lock-withdrawal counters; `config.py` allocates `GLOBAL_UINTS = 34` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) checks the allocation, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeded one 2048-byte page in the earlier test log, so the test `deploy` helper calculates `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state currently uses **33 uints and 7 byte slices** after the two stage-6g pre-lock-withdrawal counters; `config.py` allocates `GLOBAL_UINTS = 34` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails) and **must initialize every new `GlobalState` field in `create()`** (reading an unset one asserts). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) checks the allocation, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (about 3242 bytes after `6g`; the two-page cap is 4096 bytes), so the test `deploy` helper calculates `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.
@@ -531,12 +540,15 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Quick check of the current state (Windows, `(.venv)` active, localnet running)
 
+`pytest` output is longer than the terminal buffer; redirect everything to one file and send that file:
+
 ```powershell
-git pull
-python scripts/build.py
-pytest -q tests/test_00_smoke.py
-pytest -q tests/test_01_create.py
+git stash; git pull --ff-only; git log -1 --oneline > "$HOME\Desktop\run.txt"
+python scripts/build.py *>> "$HOME\Desktop\run.txt"
+pytest -q *>> "$HOME\Desktop\run.txt"
 ```
+
+The first line of `run.txt` must be the expected commit. Pitfalls that make a run misleading: `BUILD.md`, «Standard run procedure».
 
 ---
 
