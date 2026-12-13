@@ -1,6 +1,6 @@
 # ریسک‌ها و بک‌لاگ رفع: Lmarket
 
-> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stages 6e, 6f and 6g are implemented, owner-tested and merged (PRs #10, #11 and #12); the owner reported all tests green on 2026-12-09. The registry (6g) has known limits: code timestamps are written by the submitting counterparty, and counterparty diversity can be faked with extra wallets. The opcode-budget risk for the new inner call `record_settled` was hit and closed in 6g (budget top-up before the call; the 80% threshold test stays green). Pooled-fee group cases for `reclaim` and adversarial tests of the registry remain assigned to `7e`; unconfirmed declarations and never-locked withdrawals are assigned to `6h`. See `docs/PROGRESS.md` for evidence.
+> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stages 6e, 6f and 6g are implemented, owner-tested and merged (PRs #10, #11 and #12); the owner reported all tests green on 2026-12-09. The registry (6g) has known limits: code timestamps are written by the submitting counterparty, and counterparty diversity can be faked with extra wallets. The opcode-budget risk for the new inner call `record_settled` was hit and closed in 6g (budget top-up before the call; the 80% threshold test stays green). Pooled-fee group cases for `reclaim` and adversarial tests of the registry remain assigned to `7e`; unconfirmed declarations and never-locked withdrawals are assigned to `6h`. See `docs/PROGRESS.md` for evidence. Stage 6h (open-deal boxes, PR #13) is merged; 4 corrected tests await a re-run. Recording abandoned deals (6h2) is still open and must be decided before deployment.
 
 **نقش این فایل:** ثبت یافته‌های **بررسی‌های مستقل** پروژه، برای بهتر کردن تست‌ها. تست‌هایی که خودمان می‌نویسیم ممکن است کافی نباشند؛ هر یافته باید به یک تست تبدیل شود و رفع باگ بر پایه‌ی همان تست است (بخش «قواعد این بک‌لاگ»). **گزارش پیشرفت، پلن مرحله‌ها و روال کار در `docs/PROGRESS.md` است** و اینجا نیست (بخش‌های ۲ و ۵ آن).
 
@@ -22,7 +22,7 @@
 
 ---
 
-## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۰۹)
+## وضعیت فعلی آیتم‌ها (۲۰۲۶-۱۲-۱۲)
 
 | وضعیت | آیتم‌ها | مرجع |
 |---|---|---|
@@ -30,7 +30,8 @@
 | **تکمیل و ادغام‌شده (`6e`)** | ساخت معامله فقط از Factory، منشأ `creator`/`factory_id`، MBR و box ثبت‌کننده، بازپرداخت مازاد، رد ساخت مستقیم | PR #10؛ merge commit `bb3711e`؛ شواهد Build و تست در `docs/PROGRESS.md` |
 | **تکمیل و ادغام‌شده (`6f`)** | `reclaim`: فقط ثبت‌کننده، فقط پس از حذف معامله، یک‌بار | PR #11؛ شواهد در `docs/PROGRESS.md` |
 | **تکمیل و ادغام‌شده (`6g`)** | boxهای `rep:<wallet>` و `pair:<hash>`، ثبت معیارهای تسویه از برنامه‌ی رسمی در همان تراکنش تسویه؛ بودجه‌ی opcode مسیر `record_settled` | PR #12؛ شواهد و مسیر رسیدن به سبز در `docs/PROGRESS.md` («وضعیت مراحل 6e تا 6g») |
-| **برنامه‌ریزی‌شده (`6h`، `7e`)** | اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ تست خصمانه‌ی رجیستری و کارمزد مشترک `reclaim` | `docs/PROGRESS.md` بخش ۵ |
+| **ادغام‌شده (`6h`)** | boxهای `open:<wallet><app_id>`؛ حذف فقط از برنامه‌ی رسمی همان معامله (`record_settled` یا `close_open`). پیامد تازه: حذف معامله‌ی تسویه‌نشده به فراخوانی کارخانه وابسته است. ۴ تست اصلاح‌شده هنوز دوباره اجرا نشده‌اند | PR #13 |
+| **باز (`6h2`، `7e`)** | ثبت اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده (تصمیم مالک، پیش از استقرار)؛ تست خصمانه‌ی `close_open`، رجیستری و کارمزد مشترک `reclaim` | `docs/PROGRESS.md` بخش ۵ |
 | **رفع‌شده** (در بازبینی مستندات) | R-28 | README |
 | **باز** | سایر آیتم‌ها | ستون «مرحله» در جدول‌های زیر |
 
@@ -92,7 +93,7 @@
 | R-19 | `register_key` | همان کلید برای هر دو طرف مجاز است و «دو تأیید» در خودمعامله فرو می‌ریزد. | **رفع‌شده** (`6c4a`): رد کلید برابر با کلید طرف مقابل (`keys must differ between parties`)؛ تست `tests/test_06c4a_distinct_keys.py`، و تست قدیمی «یک کلید برای هر دو نقش» در `05c` حذف شد. | 6c4a |
 | R-20 | `delete` | وجوه ناشناخته (پیش‌پرداخت، اهدا، باقی‌مانده‌ی close) به سازنده می‌رسد و طرف مقابل راه مطالبه ندارد. | **رفع‌شده**: قاعده در README مستند شد (`tests/test_06c3_r20_stray_funds_doc.py`؛ رفتار در `tests/test_06c3_r20_stray_funds_behavior.py`). | 6c3 |
 | R-21 | `activate` / `deposit` | `close_remainder_to` پرداخت‌های ورودی اعتبارسنجی نمی‌شود. | اعتبارسنجی. | 6c2 **رفع‌شده** |
-| R-22 | حساب قرارداد | اگر حساب قرارداد دارایی یا box بگیرد، `close_remainder_to` بسته نمی‌شود. | **رفع‌شده** در `6c3`: قاعده در README و تست محافظ `tests/test_06c3_r22_guard.py`؛ بازبینی در `6g`/`6h` باقی است. | 6c3 |
+| R-22 | حساب قرارداد | اگر حساب قرارداد دارایی یا box بگیرد، `close_remainder_to` بسته نمی‌شود. | **رفع‌شده** در `6c3`: قاعده در README و تست محافظ `tests/test_06c3_r22_guard.py`؛ در `6g`/`6h` بازبینی شد: همه‌ی boxها روی حساب کارخانه‌اند، نه معامله. | 6c3 |
 | R-23 | فرایند | بدون `SECURITY.md`، بدون تگ/ریلیز، ۲۰ شاخه‌ی کهنه. | پاک‌سازی و سیاست امنیتی. | 12a |
 | R-24 | `GLOBAL_UINTS/BYTES` | بالا بردن دستی؛ تستی که با افزودن فیلد قرمز شود وجود ندارد. شاهد: در بازبینی ۲۰۲۶-۱۱-۳۰ کد ۳۰ uint و ۷ بایت داشت، `config.py` ۳۱ و ۷، و مستندات سه عدد نادرست دیگر. | تست تطابق شمار فیلدهای قرارداد با `config.py`. | 6c2 **رفع‌شده** |
 | R-25 | `tests/helpers.py` | `rejected()` به کامنت assert در TEAL وابسته است؛ با تغییر puyapy شکننده. | تست بر اساس پیام واقعی. | 6c2 **رفع‌شده** |

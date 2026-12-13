@@ -150,7 +150,8 @@ def test_settlement_never_needs_new_factory_funds(factory, alice, bob):
     helpers.activate(app, alice, config.APP_FUND)
     sk_b, sk_s = lock_app(app, alice, bob, AGREED)
     settle(app, bob, alice, sk_b, sk_s)
-    assert snapshot(factory) == before
+    # 6h: تسویه دو box «معامله‌ی باز» را حذف می‌کند؛ موجودی ثابت می‌ماند و فقط حداقل موجودی آزاد می‌شود
+    assert snapshot(factory) == (before[0], before[1] - 2 * helpers.orr.OPEN_MBR)
     assert helpers.read_state(app)["settled"] == 1
 
 

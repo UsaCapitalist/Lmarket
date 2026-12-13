@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6g` (رجیستری اعتبار در boxهای کارخانه) تکمیل و در PR #12 ادغام شد؛ گزارش مالک در ۲۰۲۶-۱۲-۰۹: همه‌ی آزمون‌ها سبز (آخرین اجرای کامل ثبت‌شده با شمار: ۲۹۶ passed و فقط تست لنگر هش، که پس از ثبت لنگر Build در `BUILD.md` رفع شد). فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` قرار دارد؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6h` (`box`های معامله‌ی باز) در PR #13 ادغام شد. آخرین اجرای کامل مالک (commit `d9b9b22`، ۲۰۲۶-۱۲-۱۲): **۳۲۲ passed، ۴ failed، ۱ deselected، ۶ warnings**. هر ۴ شکست انتظار غلط در خود تست بود و در `192a56c` بدون تغییر قرارداد اصلاح شد؛ **اجرای دوباره‌ی آن ۴ تست هنوز ثبت نشده است.** ادغام در PR #13 با تأیید صریح مالک. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` است؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -50,7 +50,7 @@ lmarket/
 ├── pytest.ini             # فقط tests/ جمع‌آوری می‌شود
 ├── config.py              # همه‌ی تنظیمات (بدون متغیر محیطی)
 ├── contracts/lmarket.py   # قرارداد معامله (PuyaPy؛ مرحله‌به‌مرحله؛ هنوز نهایی نیست)
-├── contracts/factory.py   # کارخانه‌ی بی‌مدیر، رجیستری اعتبار و reclaim (6d تا 6g)
+├── contracts/factory.py   # کارخانه‌ی بی‌مدیر، رجیستری اعتبار و reclaim (6d تا 6h)
 ├── scripts/build.py       # کامپایل با puyapy و ثبت خودکار هش TEAL و بایت‌کد
 ├── tests/                 # test_<شناسه>_….py، helpers.py، registry.py (مرجع مستقل رجیستری)، signing_message.py (روی localnet)
 ├── docs/PROGRESS.md       # مرجع وضعیت و پلن: گذشته، الان، مرحله‌ی بعد، روال کار، طرح کارخانه
@@ -64,15 +64,16 @@ lmarket/
 
 ## هزینه‌ی قرارداد (MBR)
 
-- حداقل موجودی قرارداد (MBR) = `1.5395` ALGO برای ساخت معامله، پس از افزودن دو شمارنده‌ی برداشت پیش از قفل در schema (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
+- حداقل موجودی قرارداد (MBR) = `1.5997` ALGO برای ساخت معامله، شامل دو box «معامله‌ی باز» (6h) (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
 - حساب خود قرارداد فقط پایه‌ی `0.1` ALGO دارد؛ مبلغ `APP_FUND` (مقدار در `config.py`) به حساب قرارداد واریز می‌شود.
 - هزینه‌ی رجیستری هر کیف پول تازه = `0.1737` ALGO؛ هر جفت تازه = `0.0237` ALGO. بنابراین معامله‌ی اول بین دو کیف پول تازه، علاوه بر `MBR_DEAL`، `0.3711` ALGO برای سه box رجیستری تأمین می‌کند.
+- **معامله‌ی باز (`6h`):** هنگام ساخت، برای خریدار و فروشنده یک `box open:<wallet><app_id>` روی کارخانه ساخته می‌شود و با تسویه یا پاک‌سازی معامله‌ی هرگز‌قفل‌نشده حذف می‌شود؛ پس معامله‌های باز هر کیف پول از نام boxها قابل شمارش است. MBR آن‌ها (`0.0602` ALGO) داخل `MBR_DEAL` است و با `reclaim` برمی‌گردد. کارمزد `delete` معامله‌ی تسویه‌نشده `0.003` ALGO است.
 - پس از حذف قرارداد (`delete`)، همان کسی که معامله را ساخته با `reclaim(app_id)` روی کارخانه دقیقاً `MBR_DEAL` را پس می‌گیرد (یک‌بار؛ کارمزد با فراخواننده است). boxهای رجیستری حذف نمی‌شوند و سابقه‌ی اعتبار باقی می‌ماند.
 - عددهای MBR با اندازه‌گیری روی localnet بررسی می‌شوند (`tests/test_06c4_mbr_doc.py` و تست‌های مرحله‌ی 6g).
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت تأییدشده:** در ۲۰۲۶-۱۲-۰۹، مالک روی ویندوز و AlgoKit localnet، `python scripts/build.py` را روی commit `05d51a6` موفق اجرا کرد (هش bytecode معامله `48a03f6a…0cd5`، ثبت‌شده در `BUILD.md`) و مجموعه‌ی کامل را سبز گزارش کرد. آخرین اجرای کامل ثبت‌شده با شمار: **۲۹۶ passed، ۱ failed (فقط لنگر هش در BUILD.md؛ پس از ثبت لنگر رفع شد)، ۱ deselected (زمان‌سفر)، ۶ warnings**. شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند.
+**آخرین وضعیت ثبت‌شده:** آخرین اجرای کامل مالک (commit `d9b9b22`، ۲۰۲۶-۱۲-۱۲): **۳۲۲ passed، ۴ failed، ۱ deselected، ۶ warnings**. هر ۴ شکست انتظار غلط در خود تست بود و در `192a56c` بدون تغییر قرارداد اصلاح شد؛ **اجرای دوباره‌ی آن ۴ تست هنوز ثبت نشده است.** ادغام در PR #13 با تأیید صریح مالک. هش bytecode معامله `339bda39…4de6` (ثبت‌شده در `BUILD.md`). شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -108,7 +109,8 @@ lmarket/
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | تکمیل‌شده؛ تست موفق | ۱۶؛ مجموعه‌ی کامل ۲۷۳ passed |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول و هر جفت در کارخانه، به‌روز از `record_settled` در همان تراکنش تسویه | تکمیل‌شده؛ تست موفق (PR #12) | ۲۴ (۱۹ زنجیره‌ای + ۵ خالص)؛ ۱ زمان‌سفر جدا؛ مجموعه‌ی کامل ۲۹۷ |
-| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
+| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | ادغام‌شده (PR #13)؛ ۴ تست اصلاح‌شده منتظر اجرای دوباره | ۲۹؛ مجموعه‌ی کامل ۳۲۶ |
+| `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | منتظر تصمیم مالک؛ پیش از استقرار |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -133,7 +135,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6g` در PR #12 ادغام شد. مرحله‌ی بعد `6h` است (معامله‌ی باز، اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ schema رجیستری باید پیش از استقرار نهایی شود چون کارخانه تغییرناپذیر است)؛ سپس مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** `6h` در PR #13 ادغام شد. قدم‌های بعد: (۱) اجرای دوباره‌ی تست‌های `6h` روی `decentralized`، (۲) تصمیم درباره‌ی `6h2` (اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ schema رجیستری باید پیش از استقرار نهایی شود چون کارخانه تغییرناپذیر است)، (۳) مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -386,7 +388,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6g` (reputation registry in Factory boxes) is complete and merged in PR #12; owner report on 2026-12-09: all tests green (last recorded full run: 296 passed, with only the hash-anchor test failing until the Build anchors were recorded in `BUILD.md`). The full stage list and status report are in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6h` (open-deal boxes) is merged in PR #13. Last full owner run (commit `d9b9b22`, 2026-12-12): **322 passed, 4 failed, 1 deselected, 6 warnings**. All 4 failures were wrong expectations in the tests themselves, fixed in `192a56c` with no contract change; **a re-run of those 4 tests is not recorded yet.** Merged in PR #13 with the owner's explicit approval. The full stage list is in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
@@ -426,7 +428,7 @@ lmarket/
 ├── pytest.ini             # only tests/ is collected
 ├── config.py              # all settings (no environment variables)
 ├── contracts/lmarket.py   # deal contract (PuyaPy; built stage by stage; not final)
-├── contracts/factory.py   # admin-less factory, reputation registry and reclaim (6d to 6g)
+├── contracts/factory.py   # admin-less factory, reputation registry and reclaim (6d to 6h)
 ├── scripts/build.py       # compile with puyapy and refresh TEAL and bytecode hash anchors
 ├── tests/                 # test_<id>_….py, helpers.py, registry.py (independent registry reference), signing_message.py (on localnet)
 ├── docs/PROGRESS.md       # source of truth: past, present, next stage, workflow, factory design
@@ -440,7 +442,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last recorded owner verification:** on 2026-12-05, using Windows and AlgoKit localnet, the owner built successfully on commit `c7d4b6e`, then on commit `4af8fbf` (no contract or build input change) ran `tests/test_06f_reclaim.py` (**16 passed**) and the full suite (**273 passed, 6 warnings**, 1551.98 s). The six warnings are deprecations in `tests/test_06c2_pay_type.py`. After a deal is deleted, the account that created it can call `reclaim(app_id)` on the factory once to get exactly `MBR_DEAL` back. Lmarket's anchors are recorded in `BUILD.md`.
+**Last recorded owner verification:** Last full owner run (commit `d9b9b22`, 2026-12-12): **322 passed, 4 failed, 1 deselected, 6 warnings**. All 4 failures were wrong expectations in the tests themselves, fixed in `192a56c` with no contract change; **a re-run of those 4 tests is not recorded yet.** Merged in PR #13 with the owner's explicit approval. The deal's bytecode hash is `339bda39…4de6` (recorded in `BUILD.md`). The six warnings are deprecations in `tests/test_06c2_pay_type.py`. The deal creator calls `reclaim(app_id)` once after deletion to get exactly `MBR_DEAL` (1.5997 ALGO, including the two open-deal boxes) back.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -476,7 +478,8 @@ lmarket/
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | complete; tests passed | 16 cases; full suite 273 passed |
 | `6g` | Registry: per-wallet and per-pair reputation summary in Factory `box`es, updated by `record_settled` inside the settlement transaction | complete; tests pass (PR #12) | 24 (19 on-chain + 5 pure); 1 time-travel case run separately; full suite 297 |
-| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
+| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | merged (PR #13); 4 fixed tests await a re-run | 29; full suite 326 |
+| `6h2` | Record abandoned deals: unconfirmed declarations and pre-lock withdrawals | awaiting owner decision; must precede deployment |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |
@@ -501,7 +504,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6g` is merged in PR #12. Next is `6h` (open deals, unconfirmed declarations and withdrawals in never-locked deleted deals; the registry schema must be final before deployment because the Factory is immutable), then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
+**Current path:** `6h` is merged in PR #13. Next: (1) re-run the `6h` tests on `decentralized`, (2) decide on `6h2` (unconfirmed declarations and withdrawals in never-locked deals; the registry schema must be final before deployment because the Factory is immutable), (3) adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 

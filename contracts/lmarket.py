@@ -644,7 +644,9 @@ class Lmarket(ARC4Contract):
           * پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (6c)، چه فعال‌شده باشد چه نه، و حتی با burn > 0
             (مقدار سوخته برنمی‌گردد؛ فقط موجودی حساب قرارداد به سازنده برمی‌گردد).
         قرارداد قفل‌شده‌ی تسویه‌نشده هرگز حذف نمی‌شود. کل موجودی حساب قرارداد به سازنده می‌رسد.
-        کارمزد باید دو تراکنش (بیرونی + داخلی) را بپوشاند؛ تراکنش داخلی کارمزد صفر دارد.
+        6h: حذف معامله‌ی تسویه‌نشده boxهای «معامله‌ی باز» را روی کارخانه می‌بندد (close_open)؛ معامله‌ی
+        تسویه‌شده آن‌ها را هنگام تسویه بسته است.
+        کارمزد باید تراکنش بیرونی و تراکنش‌های داخلی (close_open و پرداخت) را بپوشاند؛ کارمزد داخلی‌ها صفر است.
         """
         log("EVENT:delete_attempt")
 
@@ -655,6 +657,15 @@ class Lmarket(ARC4Contract):
                 self.buyer_dep.value == UInt64(0) and self.seller_dep.value == UInt64(0)
             ), "deposits must be withdrawn first"
             log("EVENT:cleanup")
+            itxn.ApplicationCall(
+                app_id=self.factory_id.value,
+                app_args=(
+                    arc4.arc4_signature("close_open(uint64)void"),
+                    op.itob(Global.current_application_id.id),
+                ),
+                apps=(Global.current_application_id,),
+                fee=0,
+            ).submit()
 
         # حساب قرارداد فعال‌نشده روی شبکه هنوز وجود ندارد و `.balance` (acct_params_get + assert) روی آن می‌شکند.
         # opcode «balance» برای حساب ناموجود صفر برمی‌گرداند؛ پس فقط وقتی موجودی هست پرداخت داخلی می‌زنیم.
