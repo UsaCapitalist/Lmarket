@@ -162,7 +162,8 @@ def test_registry_does_not_change_before_the_second_code(factory, alice, bob):
     assert reps(factory, bob, alice) == empty
     helpers.mark_paid(app, bob)
     helpers.submit_code(app, bob, 1, seller_code(app, sk_s))
-    assert reps(factory, bob, alice) == empty
+    declared = [dict(rg.empty_rep(), **{"buyer.declared_all_n": 1}), rg.empty_rep()]   # 6h2: اعلام همان لحظه ثبت می‌شود
+    assert reps(factory, bob, alice) == declared
     assert helpers.read_pair(factory, bob.address, alice.address) == {"settled_n": 0, "volume": 0}
     rec = second_code(app, alice, sk_b)                     # شاهد
     assert_registry_matches_logs(factory, [(rec, NO_WITHDRAWALS)])
