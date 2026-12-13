@@ -260,9 +260,9 @@ def test_open_lists_are_per_wallet_and_follow_the_deal_through_settlement_and_cl
 
 # ---------------------------------------------------------------- پاک‌سازی 6c
 def cleanup_setup(factory, alice, bob, state):
-    app = make(factory, alice, bob, alice)
+    burn = config.MIN_BURN if state == "burn" else 0
+    app = make(factory, alice, bob, alice, burn=burn)        # مقدار سوخت هنگام ساخت تعیین می‌شود
     if state in ("activated", "burn", "withdrawn"):
-        burn = config.MIN_BURN if state == "burn" else 0
         helpers.activate(app, alice, config.APP_FUND + burn, burn=burn)
     if state == "withdrawn":
         helpers.deposit(app, bob, ALGO)
@@ -283,7 +283,9 @@ def test_cleanup_closes_both_boxes_and_pays_the_creator_only(factory, alice, bob
 
     assert not helpers.app_exists(app)
     assert_closed(factory, app, bob, alice)
-    assert f_min0 - f_min1 == 2 * orr.OPEN_MBR
+    # حذف برنامه، MBR خود برنامه را هم روی کارخانه (سازنده‌ی آن) آزاد می‌کند؛ فقط box معامله تا reclaim می‌ماند
+    deal_box_mbr = orr.box_mbr(len(helpers.DEAL_BOX_PREFIX) + 8, 32)
+    assert f_min0 - f_min1 == helpers.expected_mbr_deal() - deal_box_mbr
     refund = f_bal0 - f_bal1
     assert refund in (0, 2 * orr.OPEN_MBR)
     assert a1 - a0 == held - helpers.DELETE_FEE + refund, "creator gets the deal balance plus any registry refund"

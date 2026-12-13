@@ -35,8 +35,8 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `9ee06bf1ac4e60292ba9581a48e611f10e0bf61d6db621508106c9bab18d4b1f` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `48a03f6aa62a13f26356e3fb698a712a703b8c5ad863effd7ff48b2a56be0cd5` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `2bc0bfac91b86a76ee1520dbabd5b76bcd6dbc38a8e89adb756d1f86c4186102` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `339bda393c0e45b8fd285662d47e005300d59110fa562692c9e23f006d244de6` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
 **آخرین Build موفق مالک (۲۰۲۶-۱۲-۰۹):** روی شاخه‌ی `stage-6g-registry-record` و commit `05d51a6`، مالک روی Windows با AlgoKit localnet `python scripts/build.py` را اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند. `scripts/build.py` نوشت `approval TEAL sha256: 9ee06bf1…4b1f` و `approval bytecode sha256: 48a03f6a…0cd5`؛ هر دو مقدار در جدول بالا ثبت شده‌اند. هش متن TEAL با کامپایل مستقل PuyaPy 5.10.1 روی همین سورس (بدون algod) هم دقیقاً همین درآمد؛ هش bytecode فقط از `algod.compile` مالک می‌آید. از `05d51a6` تا ادغام `6g` فقط تست و سند تغییر کرده‌اند (`contracts/` و `config.py` دست‌نخورده).
 
