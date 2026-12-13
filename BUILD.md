@@ -40,7 +40,7 @@ python scripts/build.py
 
 **آخرین Build موفق مالک (۲۰۲۶-۱۲-۱۲):** روی شاخه‌ی `stage-6h-registry-open` و commit `d9b9b22`، مالک روی Windows با AlgoKit localnet `python scripts/build.py` را اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و دو لنگر جدول بالا چاپ شدند. هش bytecode برنامه‌ی clear: `ed90f0d2…0ce7`. هش bytecode تأییدی با خروجی مستقل `puyapy --output-bytecode` (بدون algod) هم یکی است. از `d9b9b22` تا ادغام `6h` فقط تست و سند تغییر کرده‌اند (`contracts/` و `config.py` دست‌نخورده).
 
-**آخرین آزمون مالک:** مرحله‌ی `6h`. آخرین اجرای کامل مالک (commit `d9b9b22`، ۲۰۲۶-۱۲-۱۲): **۳۲۲ passed، ۴ failed، ۱ deselected، ۶ warnings**. هر ۴ شکست انتظار غلط در خود تست بود و در `192a56c` بدون تغییر قرارداد اصلاح شد؛ **اجرای دوباره‌ی آن ۴ تست هنوز ثبت نشده است.** ادغام در PR #13 با تأیید صریح مالک. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
+**آخرین آزمون مالک:** مرحله‌ی `6h`. آخرین اجرای کامل مالک (commit `192a56c`، ۲۰۲۶-۱۲-۱۲): **۳۲۶ passed، ۱ deselected (زمان‌سفر)، ۶ warnings**. ادغام در PR #13 با تأیید صریح مالک. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
 
 ## روال اجرای استاندارد و خطاهای رایج
 
