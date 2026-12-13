@@ -24,7 +24,7 @@ replay() همان جمع‌بندی را فقط از EVENT:settled_v1 و EVENT:w
 فیلدهای افزوده‌ی 6h2 (همه‌ی معامله‌ها، نه فقط تسویه‌شده‌ها):
   declared_all_n                  هر اعلام paid/shipped این نقش در هر معامله، همان لحظه‌ی اعلام نوشته می‌شود؛
                                   اعلام تأییدنشده = declared_all_n − declared_n
-  abandoned_n                     معامله‌ی هرگز قفل‌نشده‌ای که سازنده‌اش حذفش کرد (برای هر دو طرف)
+  abandoned_n                     معامله‌ی هرگز قفل‌نشده‌ای که سازنده‌اش حذفش کرد (برای سازنده، و طرفی که خودش واریز کرده؛ 6h3)
   abandoned_withdraw_n            برداشت‌های این نقش در همان معامله‌های رهاشده
 
 محدودیت صادقانه: زمان کد، زمان «ثبت» آن توسط طرف مقابل است. ثبت‌کننده می‌تواند آن را عقب بیندازد، پس
@@ -112,7 +112,7 @@ def _delay(rep: dict, role: str, name: str, value: int) -> None:
 def replay(deals: list, declared: tuple = (), abandoned: tuple = ()):
     """deals: فهرست (رکورد settled_v1، خروجی prelock_counts) به ترتیب تسویه.
     declared: اعلام‌های معامله‌های تسویه‌نشده، به شکل (آدرس، "buyer"|"seller") (6h2).
-    abandoned: معامله‌های هرگز قفل‌نشده‌ی حذف‌شده، به شکل dict با buyer، seller، buyer_wd_n، seller_wd_n (6h2).
+    abandoned: معامله‌های هرگز قفل‌نشده‌ی حذف‌شده، به شکل dict با buyer، seller، creator، buyer_dep_n، seller_dep_n، buyer_wd_n، seller_wd_n (6h2، 6h3).
     خروجی: (آدرس ← rep، frozenset دو آدرس ← pair)."""
     reps, pairs = {}, {}
     for wallet, role in declared:
@@ -120,7 +120,8 @@ def replay(deals: list, declared: tuple = (), abandoned: tuple = ()):
     for rec in abandoned:
         for role in ROLES:
             rep = reps.setdefault(rec[role], empty_rep())
-            _add(rep, role, "abandoned_n", 1)
+            if rec["creator"] == rec[role] or rec[f"{role}_dep_n"] > 0:          # 6h3 (R-31)
+                _add(rep, role, "abandoned_n", 1)
             _add(rep, role, "abandoned_withdraw_n", rec[f"{role}_wd_n"])
     for rec, prelock in deals:
         locked = rec["locked_at"]
