@@ -370,6 +370,19 @@ class Lmarket(ARC4Contract):
         self.paid.value = UInt64(1)
         self.paid_at.value = Global.latest_timestamp
 
+        # 6h2: اعلام را همان لحظه در رجیستری ثبت می‌کنیم (معامله‌ی قفل‌شده‌ی تسویه‌نشده هرگز به delete نمی‌رسد).
+        # ارجاع‌ها از تراکنش بیرونی به ارث می‌رسند؛ کارمزد تراکنش بیرونی باید دو برابر حداقل باشد.
+        itxn.ApplicationCall(
+            app_id=self.factory_id.value,
+            app_args=(
+                arc4.arc4_signature("record_declared(uint64,uint64)void"),
+                op.itob(Global.current_application_id.id),
+                op.itob(UInt64(1)),
+            ),
+            apps=(Global.current_application_id,),
+            fee=0,
+        ).submit()
+
         log("EVENT:paid")
 
     @arc4.abimethod
@@ -388,6 +401,19 @@ class Lmarket(ARC4Contract):
 
         self.shipped.value = UInt64(1)
         self.shipped_at.value = Global.latest_timestamp
+
+        # 6h2: اعلام را همان لحظه در رجیستری ثبت می‌کنیم (معامله‌ی قفل‌شده‌ی تسویه‌نشده هرگز به delete نمی‌رسد).
+        # ارجاع‌ها از تراکنش بیرونی به ارث می‌رسند؛ کارمزد تراکنش بیرونی باید دو برابر حداقل باشد.
+        itxn.ApplicationCall(
+            app_id=self.factory_id.value,
+            app_args=(
+                arc4.arc4_signature("record_declared(uint64,uint64)void"),
+                op.itob(Global.current_application_id.id),
+                op.itob(UInt64(2)),
+            ),
+            apps=(Global.current_application_id,),
+            fee=0,
+        ).submit()
 
         log("EVENT:shipped")
 

@@ -253,32 +253,49 @@ def deposit(app_id: int, who: Actor, amount: int, receiver: str | None = None,
     atc.execute(c, 4)
 
 
-def mark_paid(app_id: int, who: Actor) -> None:
-    """مرحله‌ی 4a: ثبت پرداخت توسط خریدار (بدون آرگومان)."""
+def _declare(app_id: int, who: Actor, signature: str) -> None:
+    """6h2: اعلام در رجیستری کارخانه هم ثبت می‌شود؛ کارمزد دو برابر حداقل و ارجاع box معامله و rep اعلام‌کننده."""
     c = algod_client()
+    st = read_state(app_id)
+    factory = st["factory_id"]
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = 2 * sp.min_fee
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
-        method=abi.Method.from_signature("mark_paid()void"),
+        method=abi.Method.from_signature(signature),
         sender=who.address,
-        sp=c.suggested_params(),
+        sp=sp,
         signer=who.signer,
+        foreign_apps=[factory],
+        boxes=[(factory, deal_box_name(app_id)), (factory, rep_box_name(who.address))],
     )
     atc.execute(c, 4)
+
+
+def declare_raw(app_id: int, who: Actor, signature: str, fee: int, refs: bool) -> None:
+    """اعلام با کارمزد و ارجاع دلخواه (برای آزمون رد شدن اتمی)."""
+    c = algod_client()
+    factory = read_state(app_id)["factory_id"]
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = fee
+    extra = {"foreign_apps": [factory], "boxes": [(factory, deal_box_name(app_id)), (factory, rep_box_name(who.address))]} if refs else {}
+    atc = AtomicTransactionComposer()
+    atc.add_method_call(app_id=app_id, method=abi.Method.from_signature(signature), sender=who.address, sp=sp,
+                        signer=who.signer, **extra)
+    atc.execute(c, 4)
+
+
+def mark_paid(app_id: int, who: Actor) -> None:
+    """مرحله‌ی 4a: ثبت پرداخت توسط خریدار (بدون آرگومان)."""
+    _declare(app_id, who, "mark_paid()void")
 
 
 def mark_shipped(app_id: int, who: Actor) -> None:
     """مرحله‌ی 4b: ثبت ارسال توسط فروشنده (بدون آرگومان)."""
-    c = algod_client()
-    atc = AtomicTransactionComposer()
-    atc.add_method_call(
-        app_id=app_id,
-        method=abi.Method.from_signature("mark_shipped()void"),
-        sender=who.address,
-        sp=c.suggested_params(),
-        signer=who.signer,
-    )
-    atc.execute(c, 4)
+    _declare(app_id, who, "mark_shipped()void")
 
 
 def register_key(app_id: int, who: Actor, key: bytes) -> None:
@@ -469,7 +486,8 @@ def delete_app(app_id: int, who: Actor) -> list:
     refs = {}
     if st is not None and st["settled"] == 0:          # 6h: پاک‌سازی، boxهای معامله‌ی باز را روی کارخانه می‌بندد
         factory = st["factory_id"]
-        names = (deal_box_name(app_id), *_open_names(app_id, st))
+        names = (deal_box_name(app_id), rep_box_name(st["buyer"]), rep_box_name(st["seller"]),
+                 *_open_names(app_id, st))                  # 6h2: close_open شمارنده‌های رهاسازی را در rep می‌نویسد
         refs = {"foreign_apps": [factory], "boxes": [(factory, n) for n in names]}
     txn = transaction.ApplicationDeleteTxn(who.address, sp, app_id, **refs)
     txid = c.send_transaction(who.signer.sign_transactions([txn], [0])[0])
@@ -820,6 +838,22 @@ def record_settled_direct(factory_id: int, who: Actor, app_id: int) -> None:
     atc.add_method_call(
         app_id=factory_id, method=abi.Method.from_signature(RECORD_SIG), sender=who.address, sp=sp,
         signer=who.signer, method_args=[app_id], foreign_apps=[app_id], boxes=[(0, n) for n in names],
+    )
+    atc.execute(c, 4)
+
+
+def record_declared_direct(factory_id: int, who: Actor, app_id: int, role: int) -> None:
+    """فراخوانی مستقیم record_declared توسط یک کاربر (باید رد شود)."""
+    c = algod_client()
+    st = read_state(app_id)
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = 4 * sp.min_fee
+    names = (deal_box_name(app_id), rep_box_name(st["buyer"]), rep_box_name(st["seller"]))
+    atc = AtomicTransactionComposer()
+    atc.add_method_call(
+        app_id=factory_id, method=abi.Method.from_signature("record_declared(uint64,uint64)void"), sender=who.address,
+        sp=sp, signer=who.signer, method_args=[app_id, role], foreign_apps=[app_id], boxes=[(0, n) for n in names],
     )
     atc.execute(c, 4)
 

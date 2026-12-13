@@ -110,7 +110,7 @@ lmarket/
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | تکمیل‌شده؛ تست موفق | ۱۶؛ مجموعه‌ی کامل ۲۷۳ passed |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول و هر جفت در کارخانه، به‌روز از `record_settled` در همان تراکنش تسویه | تکمیل‌شده؛ تست موفق (PR #12) | ۲۴ (۱۹ زنجیره‌ای + ۵ خالص)؛ ۱ زمان‌سفر جدا؛ مجموعه‌ی کامل ۲۹۷ |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | تکمیل‌شده؛ تست موفق (PR #13) | ۲۹؛ مجموعه‌ی کامل ۳۲۶ |
-| `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | منتظر تصمیم مالک؛ پیش از استقرار |  |
+| `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | نوشته‌شده؛ منتظر Build و تست مالک (شاخه‌ی `stage-6h2-registry-abandoned`) |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -479,7 +479,7 @@ lmarket/
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | complete; tests passed | 16 cases; full suite 273 passed |
 | `6g` | Registry: per-wallet and per-pair reputation summary in Factory `box`es, updated by `record_settled` inside the settlement transaction | complete; tests pass (PR #12) | 24 (19 on-chain + 5 pure); 1 time-travel case run separately; full suite 297 |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | complete; tests pass (PR #13) | 29; full suite 326 |
-| `6h2` | Record abandoned deals: unconfirmed declarations and pre-lock withdrawals | awaiting owner decision; must precede deployment |  |
+| `6h2` | Record abandoned deals: unconfirmed declarations and pre-lock withdrawals | written; awaiting owner build and test (branch `stage-6h2-registry-abandoned`) |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |
