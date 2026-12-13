@@ -1,6 +1,6 @@
 # ریسک‌ها و بک‌لاگ رفع: Lmarket
 
-> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stages 6e, 6f and 6g are implemented, owner-tested and merged (PRs #10, #11 and #12); the owner reported all tests green on 2026-12-09. The registry (6g) has known limits: code timestamps are written by the submitting counterparty, and counterparty diversity can be faked with extra wallets. The opcode-budget risk for the new inner call `record_settled` was hit and closed in 6g (budget top-up before the call; the 80% threshold test stays green). Pooled-fee group cases for `reclaim` and adversarial tests of the registry remain assigned to `7e`; unconfirmed declarations and never-locked withdrawals are assigned to `6h`. See `docs/PROGRESS.md` for evidence. Stage 6h (open-deal boxes, PR #13) is owner-verified (326 passed) and merged. Recording abandoned deals (6h2) is still open and must be decided before deployment.
+> **English summary.** Register of defects and risks for the Lmarket collateral contract, originating in two independent code-only reviews at commit `044ad09` (stage 6c). The register is maintained as implementation progresses. Items marked **before 6d** had to be closed before the factory stage, because the deal program is embedded in the factory and any later contract change requires a new factory. Stages 6e, 6f and 6g are implemented, owner-tested and merged (PRs #10, #11 and #12); the owner reported all tests green on 2026-12-09. The registry (6g) has known limits: code timestamps are written by the submitting counterparty, and counterparty diversity can be faked with extra wallets. The opcode-budget risk for the new inner call `record_settled` was hit and closed in 6g (budget top-up before the call; the 80% threshold test stays green). Pooled-fee group cases for `reclaim` and adversarial tests of the registry remain assigned to `7e`; unconfirmed declarations and never-locked withdrawals are assigned to `6h`. See `docs/PROGRESS.md` for evidence. Stage 6h (open-deal boxes, PR #13) is owner-verified (326 passed) and merged. Stage 6h2 (abandoned deals and declarations) is implemented and owner-tested (350 passed); R-31 (an abandoned deal is recorded against a party that took no action) must be fixed before deployment.
 
 **نقش این فایل:** ثبت یافته‌های **بررسی‌های مستقل** پروژه، برای بهتر کردن تست‌ها. تست‌هایی که خودمان می‌نویسیم ممکن است کافی نباشند؛ هر یافته باید به یک تست تبدیل شود و رفع باگ بر پایه‌ی همان تست است (بخش «قواعد این بک‌لاگ»). **گزارش پیشرفت، پلن مرحله‌ها و روال کار در `docs/PROGRESS.md` است** و اینجا نیست (بخش‌های ۲ و ۵ آن).
 
@@ -31,7 +31,8 @@
 | **تکمیل و ادغام‌شده (`6f`)** | `reclaim`: فقط ثبت‌کننده، فقط پس از حذف معامله، یک‌بار | PR #11؛ شواهد در `docs/PROGRESS.md` |
 | **تکمیل و ادغام‌شده (`6g`)** | boxهای `rep:<wallet>` و `pair:<hash>`، ثبت معیارهای تسویه از برنامه‌ی رسمی در همان تراکنش تسویه؛ بودجه‌ی opcode مسیر `record_settled` | PR #12؛ شواهد و مسیر رسیدن به سبز در `docs/PROGRESS.md` («وضعیت مراحل 6e تا 6g») |
 | **تکمیل و ادغام‌شده (`6h`)** | boxهای `open:<wallet><app_id>`؛ حذف فقط از برنامه‌ی رسمی همان معامله (`record_settled` یا `close_open`). پیامد تازه: حذف معامله‌ی تسویه‌نشده به فراخوانی کارخانه وابسته است. اجرای کامل مالک: ۳۲۶ passed | PR #13 |
-| **باز (`6h2`، `7e`)** | ثبت اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده (تصمیم مالک، پیش از استقرار)؛ تست خصمانه‌ی `close_open`، رجیستری و کارمزد مشترک `reclaim` | `docs/PROGRESS.md` بخش ۵ |
+| **تکمیل (`6h2`)** | `declared_all_n`، `abandoned_n`، `abandoned_withdraw_n`؛ ۳۵۰ تست سبز | `docs/PROGRESS.md` |
+| **باز (R-31، `7e`)** | ثبت «رهاشده» برای طرف بی‌کنش (R-31)؛ تست خصمانه‌ی `close_open`، `record_declared`، رجیستری و کارمزد مشترک `reclaim` | جدول‌های زیر |
 | **رفع‌شده** (در بازبینی مستندات) | R-28 | README |
 | **باز** | سایر آیتم‌ها | ستون «مرحله» در جدول‌های زیر |
 
@@ -102,6 +103,7 @@
 | R-28 | README | «دو طرف مبلغ وثیقه را تعیین می‌کنند» درست نیست؛ فقط سازنده تعیین می‌کند و طرف مقابل با واریز می‌پذیرد. | اصلاح متن. | همین حالا |
 | R-29 | README | «بدون بک‌اند» و «تک فایل HTML» با وضعیت واقعی رابط نمی‌خواند. | اصلاح متن. | 9c |
 | R-30 | `delete` | کلید ناشر در تاریخچه‌ی git (مستند شده، رفع نشده). | بازنشانی کلید. | 9f |
+| R-31 | `close_open` (رجیستری، `6h2`) | **باز؛ پیش از استقرار.** `abandoned_n` برای هر دو طرف بالا می‌رود، حتی طرفی که هیچ تراکنشی نزده است. هر کسی می‌تواند با آدرس دیگری معامله بسازد و حذفش کند و سابقه‌ی او را خراب کند؛ `MBR_DEAL` با `reclaim` برمی‌گردد و هزینه‌ی تکرار عمدتاً کارمزد است. پیشنهاد: فقط برای سازنده و طرفی که خودش واریز کرده شمرده شود. کارخانه تغییرناپذیر است. | پیشنهاد: `6h3` |
 
 ---
 

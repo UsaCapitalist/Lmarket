@@ -35,12 +35,12 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `2bc0bfac91b86a76ee1520dbabd5b76bcd6dbc38a8e89adb756d1f86c4186102` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `339bda393c0e45b8fd285662d47e005300d59110fa562692c9e23f006d244de6` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `9137842d18a2f9c2637842630f75f2b6c7473e167fd6af9760aeec90ae3f7c0e` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `6e8b17f2dd2f712b49831c02c584ccb907a9c924336041923c5f2732d4789ac9` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
-**آخرین Build موفق مالک (۲۰۲۶-۱۲-۱۲):** روی شاخه‌ی `stage-6h-registry-open` و commit `d9b9b22`، مالک روی Windows با AlgoKit localnet `python scripts/build.py` را اجرا کرد؛ Lmarket و Factory هر دو کامپایل شدند و دو لنگر جدول بالا چاپ شدند. هش bytecode برنامه‌ی clear: `ed90f0d2…0ce7`. هش bytecode تأییدی با خروجی مستقل `puyapy --output-bytecode` (بدون algod) هم یکی است. از `d9b9b22` تا ادغام `6h` فقط تست و سند تغییر کرده‌اند (`contracts/` و `config.py` دست‌نخورده).
+**لنگرهای `6h2` (۲۰۲۶-۱۲-۱۳):** دو مقدار جدول بالا با PuyaPy 5.10.1 (`--output-bytecode`، بدون algod) از سورس `e9db327` محاسبه شده‌اند؛ همین روش لنگرهای قبلی مالک را دقیقاً بازتولید کرد. خروجی `scripts/build.py` مالک برای `6h2` هنوز ثبت نشده است.
 
-**آخرین آزمون مالک:** مرحله‌ی `6h`. آخرین اجرای کامل مالک (commit `192a56c`، ۲۰۲۶-۱۲-۱۲): **۳۲۶ passed، ۱ deselected (زمان‌سفر)، ۶ warnings**. ادغام در PR #13 با تأیید صریح مالک. شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
+**آخرین آزمون مالک:** مرحله‌ی `6h2`. اجرای کامل مالک روی `stage-6h2-registry-abandoned` (۲۰۲۶-۱۲-۱۳): **۳۵۰ passed، ۱ deselected (زمان‌سفر)، ۶ warnings** (لاگ هش commit ندارد؛ شمار با `e9db327` می‌خواند). شش هشدار deprecation در `tests/test_06c2_pay_type.py` هستند و شکست نیستند.
 
 ## روال اجرای استاندارد و خطاهای رایج
 

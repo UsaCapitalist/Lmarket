@@ -26,10 +26,13 @@ OPEN_BOX_PREFIX = b"open:"
 OPEN_VERSION = 1
 OPEN_ROLE_BUYER = 1
 OPEN_ROLE_SELLER = 2
-REP_BOX_SIZE = 392
+REP_BOX_SIZE = 440
 PAIR_BOX_SIZE = 16
-REP_MBR = 173_700
+REP_MBR = 192_900
 PAIR_MBR = 23_700
+# 6h2: سه شمارنده‌ی افزوده به ازای هر نقش، پس از دو بلوک ۲۲تایی (u64 شماره‌ی ۴۹ تا ۵۴).
+EXTRA_BUYER = 49
+EXTRA_SELLER = 52   # هر بلوک: declared_all_n، abandoned_n، abandoned_withdraw_n
 
 
 @subroutine
@@ -106,6 +109,14 @@ def _close_open(buyer: Bytes, seller: Bytes, app_id: UInt64) -> None:
     buyer_deleted = op.Box.delete(_open_name(buyer, app_id))
     seller_deleted = op.Box.delete(_open_name(seller, app_id))
     assert buyer_deleted and seller_deleted, "open box missing"
+
+
+@subroutine
+def _load_rep(wallet: Bytes) -> Bytes:
+    rep, exists = op.Box.get(REP_BOX_PREFIX + wallet)
+    assert exists, "registry box missing"
+    assert rep.length == UInt64(REP_BOX_SIZE), "invalid registry box"
+    return rep
 
 
 @subroutine
@@ -374,11 +385,44 @@ class Factory(ARC4Contract):
         assert deal_box_exists, "unknown deal"
         assert _deal_uint(app_id.native, Bytes(b"locked")) == UInt64(0), "deal is locked"
 
-        _close_open(
-            _deal_bytes(app_id.native, Bytes(b"buyer")),
-            _deal_bytes(app_id.native, Bytes(b"seller")),
-            app_id.native,
+        buyer = _deal_bytes(app_id.native, Bytes(b"buyer"))
+        seller = _deal_bytes(app_id.native, Bytes(b"seller"))
+        buyer_rep = _load_rep(buyer)
+        seller_rep = _load_rep(seller)
+        # 6h2: رها کردن معامله (و برداشت‌های وثیقه در آن) برای هر دو طرف ثبت می‌شود.
+        buyer_rep = _add_u64(buyer_rep, UInt64(EXTRA_BUYER + 1), UInt64(1))
+        buyer_rep = _add_u64(
+            buyer_rep, UInt64(EXTRA_BUYER + 2), _deal_uint(app_id.native, Bytes(b"buyer_wd_n"))
         )
+        seller_rep = _add_u64(seller_rep, UInt64(EXTRA_SELLER + 1), UInt64(1))
+        seller_rep = _add_u64(
+            seller_rep, UInt64(EXTRA_SELLER + 2), _deal_uint(app_id.native, Bytes(b"seller_wd_n"))
+        )
+        op.Box.put(REP_BOX_PREFIX + buyer, buyer_rep)
+        op.Box.put(REP_BOX_PREFIX + seller, seller_rep)
+        _close_open(buyer, seller, app_id.native)
+
+    @arc4.abimethod
+    def record_declared(self, app_id: arc4.UInt64, role: arc4.UInt64) -> None:
+        """6h2: ثبت اعلام پرداخت/ارسال (role 1 خریدار، 2 فروشنده) هم‌زمان با خود اعلام."""
+        deal_address, app_exists = op.AppParamsGet.app_address(app_id.native)
+        assert app_exists and Txn.sender == deal_address, "caller must be the deal"
+        factory_id = _deal_uint(app_id.native, Bytes(b"factory_id"))
+        assert factory_id == Global.current_application_id.id, "caller must be the deal"
+        _registrant, deal_box_exists = op.Box.get(DEAL_BOX_PREFIX + op.itob(app_id.native))
+        assert deal_box_exists, "unknown deal"
+
+        if role.native == UInt64(OPEN_ROLE_BUYER):
+            assert _deal_uint(app_id.native, Bytes(b"paid")) == UInt64(1), "not declared"
+            wallet = _deal_bytes(app_id.native, Bytes(b"buyer"))
+            index = UInt64(EXTRA_BUYER)
+        else:
+            assert role.native == UInt64(OPEN_ROLE_SELLER), "invalid role"
+            assert _deal_uint(app_id.native, Bytes(b"shipped")) == UInt64(1), "not declared"
+            wallet = _deal_bytes(app_id.native, Bytes(b"seller"))
+            index = UInt64(EXTRA_SELLER)
+        rep = _add_u64(_load_rep(wallet), index, UInt64(1))
+        op.Box.put(REP_BOX_PREFIX + wallet, rep)
 
     @arc4.abimethod
     def reclaim(self, app_id: arc4.UInt64) -> None:
