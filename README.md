@@ -64,7 +64,7 @@ lmarket/
 
 ## هزینه‌ی قرارداد (MBR)
 
-- حداقل موجودی قرارداد (MBR) = `1.5395` ALGO برای ساخت معامله، پس از افزودن دو شمارنده‌ی برداشت پیش از قفل در schema (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
+- حداقل موجودی قرارداد (MBR) = `1.5997` ALGO برای ساخت معامله، شامل دو box «معامله‌ی باز» (6h) (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
 - حساب خود قرارداد فقط پایه‌ی `0.1` ALGO دارد؛ مبلغ `APP_FUND` (مقدار در `config.py`) به حساب قرارداد واریز می‌شود.
 - هزینه‌ی رجیستری هر کیف پول تازه = `0.1737` ALGO؛ هر جفت تازه = `0.0237` ALGO. بنابراین معامله‌ی اول بین دو کیف پول تازه، علاوه بر `MBR_DEAL`، `0.3711` ALGO برای سه box رجیستری تأمین می‌کند.
 - پس از حذف قرارداد (`delete`)، همان کسی که معامله را ساخته با `reclaim(app_id)` روی کارخانه دقیقاً `MBR_DEAL` را پس می‌گیرد (یک‌بار؛ کارمزد با فراخواننده است). boxهای رجیستری حذف نمی‌شوند و سابقه‌ی اعتبار باقی می‌ماند.
@@ -108,7 +108,7 @@ lmarket/
 | `6e` | `create_deal`: ساخت معامله فقط از طریق کارخانه؛ `create` معامله `creator` و `factory_id` می‌گیرد؛ `helpers.deploy` از کارخانه می‌گذرد (قدم برگشت کنترل‌شده) | تکمیل‌شده؛ Build و مجموعه‌ی تست موفق | ۱۶ مورد؛ مجموعه‌ی کامل ۲۵۷ passed |
 | `6f` | `reclaim`: بازگشت حداقل موجودی ساخت معامله از کارخانه پس از حذف برنامه | تکمیل‌شده؛ تست موفق | ۱۶؛ مجموعه‌ی کامل ۲۷۳ passed |
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول و هر جفت در کارخانه، به‌روز از `record_settled` در همان تراکنش تسویه | تکمیل‌شده؛ تست موفق (PR #12) | ۲۴ (۱۹ زنجیره‌ای + ۵ خالص)؛ ۱ زمان‌سفر جدا؛ مجموعه‌ی کامل ۲۹۷ |
-| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
+| `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | `box` معامله‌ی باز پیاده شد؛ منتظر Build و تست مالک | ۲۹ |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -133,7 +133,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** مرحله‌ی `6g` در PR #12 ادغام شد. مرحله‌ی بعد `6h` است (معامله‌ی باز، اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ schema رجیستری باید پیش از استقرار نهایی شود چون کارخانه تغییرناپذیر است)؛ سپس مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** مرحله‌ی `6g` در PR #12 ادغام شد. `box`های معامله‌ی باز (`6h`) در شاخه‌ی `stage-6h-registry-open` پیاده شده و منتظر Build و تست مالک است. محدوده‌ی کامل `6h`: معامله‌ی باز، اعلام‌های بی‌تأیید و برداشت در معامله‌ی هرگز‌قفل‌نشده؛ schema رجیستری باید پیش از استقرار نهایی شود چون کارخانه تغییرناپذیر است)؛ سپس مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -476,7 +476,7 @@ lmarket/
 | `6e` | `create_deal`: deals are created only through the factory; deal `create` takes `creator` and stores `factory_id`; `helpers.deploy` goes through the factory (controlled step back) | complete; build and full suite passed | 16 focused cases; full suite 257 passed |
 | `6f` | `reclaim`: give the deal's creation minimum balance back from the factory after the app is deleted | complete; tests passed | 16 cases; full suite 273 passed |
 | `6g` | Registry: per-wallet and per-pair reputation summary in Factory `box`es, updated by `record_settled` inside the settlement transaction | complete; tests pass (PR #12) | 24 (19 on-chain + 5 pure); 1 time-travel case run separately; full suite 297 |
-| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | planned; tests not run |  |
+| `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | open-deal boxes implemented; awaiting owner build and tests | 29 |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |
@@ -501,7 +501,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** stage `6g` is merged in PR #12. Next is `6h` (open deals, unconfirmed declarations and withdrawals in never-locked deleted deals; the registry schema must be final before deployment because the Factory is immutable), then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
+**Current path:** stage `6g` is merged in PR #12. The `6h` open-deal boxes are implemented on `stage-6h-registry-open` and await the owner's build and tests. Full `6h` scope: open deals, unconfirmed declarations and withdrawals in never-locked deleted deals; the registry schema must be final before deployment because the Factory is immutable), then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 

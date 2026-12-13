@@ -34,6 +34,6 @@ MAX_DUE_SECS = 31_536_000            # ۳۶۵ روز
 MIN_BURN = 100_000                   # microAlgo؛ سوختن صفر است یا دست‌کم این مقدار
 APP_FUND = 1_200_000                 # microAlgo؛ باید با حداقل موجودی حساب قرارداد (min-balance) بالاتر یا برابر باشد؛ تست stage 2 بررسی می‌کند
 
-# ----- مرحله‌ی 6e: MBR قفل‌شده در کارخانه برای هر معامله (برنامه + schema + box)
+# ----- مرحله‌ی 6e: MBR قفل‌شده در کارخانه برای هر معامله (برنامه + schema + boxها)
 EXTRA_PROGRAM_PAGES = 1
-MBR_DEAL = 1_539_500                 # 0.2 ALGO برنامه + 34 uint + 7 bytes + box deal:<app_id>
+MBR_DEAL = 1_599_700                 # 0.2 ALGO برنامه + 34 uint + 7 bytes + box deal:<app_id> + دو box open: (6h)

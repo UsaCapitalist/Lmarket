@@ -370,11 +370,16 @@ def _submit(app_id: int, who: Actor, role: int, sig: bytes, registry: bool = Tru
         sp=sp,
         signer=who.signer,
         method_args=[role, sig],
-        # تسویه به هر دو طرف پرداخت می‌کند؛ هر دو آدرس باید در فهرست حساب‌های تراکنش باشند
-        accounts=[st["buyer"], st["seller"]],
+        accounts=_counterparty(st, who),
         **(_registry_refs(app_id, st) if registry else {}),
     )
     return atc.execute(c, 4)
+
+
+def _counterparty(state: dict, who: Actor) -> list:
+    """تسویه به هر دو طرف پرداخت می‌کند. فرستنده خودبه‌خود در دسترس است، پس فقط طرف مقابل ارجاع داده می‌شود
+    (6h: سقف ۸ ارجاع در هر تراکنش = ۱ حساب + ۱ برنامه + ۶ box)."""
+    return [a for a in (state["buyer"], state["seller"]) if a != who.address][:1]
 
 
 def simulate_submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> dict:
@@ -395,7 +400,7 @@ def simulate_submit_code(app_id: int, who: Actor, role: int, sig: bytes) -> dict
         sp=sp,
         signer=who.signer,
         method_args=[role, sig],
-        accounts=[st["buyer"], st["seller"]],
+        accounts=_counterparty(st, who),
         **_registry_refs(app_id, st),
     )
     # simulate فقط مسیر اجرا و بودجه را می‌سنجد؛ وضعیت زنجیره را تغییر نمی‌دهد.
@@ -451,7 +456,7 @@ def raw_app_txn(sender: Actor, kind: str, app_id: int) -> None:
     transaction.wait_for_confirmation(c, txid, 4)
 
 
-DELETE_FEE = 2_000   # کارمزد تراکنش بیرونی + پرداخت داخلی بستن حساب، که فراخواننده می‌پردازد
+DELETE_FEE = 3_000   # تراکنش بیرونی + close_open (6h) + پرداخت داخلی بستن حساب، که فراخواننده می‌پردازد
 
 
 def delete_app(app_id: int, who: Actor) -> list:
@@ -460,7 +465,13 @@ def delete_app(app_id: int, who: Actor) -> list:
     sp = c.suggested_params()
     sp.flat_fee = True
     sp.fee = DELETE_FEE
-    txn = transaction.ApplicationDeleteTxn(who.address, sp, app_id)
+    st = read_state(app_id) if app_exists(app_id) else None
+    refs = {}
+    if st is not None and st["settled"] == 0:          # 6h: پاک‌سازی، boxهای معامله‌ی باز را روی کارخانه می‌بندد
+        factory = st["factory_id"]
+        names = (deal_box_name(app_id), *_open_names(app_id, st))
+        refs = {"foreign_apps": [factory], "boxes": [(factory, n) for n in names]}
+    txn = transaction.ApplicationDeleteTxn(who.address, sp, app_id, **refs)
     txid = c.send_transaction(who.signer.sign_transactions([txn], [0])[0])
     info = transaction.wait_for_confirmation(c, txid, 4)
     return [base64.b64decode(x) for x in info.get("logs", [])]
@@ -625,7 +636,7 @@ def expected_mbr_deal() -> int:
     program = 100_000 * (1 + extra_pages_needed(approval, clear))
     schema = 28_500 * config.GLOBAL_UINTS + 50_000 * config.GLOBAL_BYTES
     box = 2_500 + 400 * (len(DEAL_BOX_PREFIX) + 8 + 32)
-    return program + schema + box
+    return program + schema + box + 2 * orr.OPEN_MBR      # 6h: دو box «معامله‌ی باز»
 
 
 def next_app_id() -> int:
@@ -672,7 +683,8 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
         signer=who.signer,
         method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn],
         boxes=[(0, deal_box_name(next_app_id())), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
-               (0, pair_box_name(buyer, seller))],
+               (0, pair_box_name(buyer, seller)),
+               (0, open_box_name(buyer, next_app_id())), (0, open_box_name(seller, next_app_id()))],
     )
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
@@ -783,11 +795,15 @@ def registry_mbr_due(factory_id: int, buyer: str, seller: str) -> int:
     return due
 
 
+def _open_names(app_id: int, state: dict) -> tuple:
+    return open_box_name(state["buyer"], app_id), open_box_name(state["seller"], app_id)
+
+
 def _registry_refs(app_id: int, state: dict) -> dict:
     """ارجاع‌هایی که تسویه برای نوشتن رجیستری لازم دارد: برنامه‌ی کارخانه و ۴ box آن."""
     factory = state["factory_id"]
     names = (deal_box_name(app_id), rep_box_name(state["buyer"]), rep_box_name(state["seller"]),
-             pair_box_name(state["buyer"], state["seller"]))
+             pair_box_name(state["buyer"], state["seller"]), *_open_names(app_id, state))
     return {"foreign_apps": [factory], "boxes": [(factory, n) for n in names]}
 
 

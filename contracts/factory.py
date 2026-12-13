@@ -1,4 +1,4 @@
-"""Immutable, admin-less factory for Lmarket deal applications (stages 6d-6g)."""
+"""Immutable, admin-less factory for Lmarket deal applications (stages 6d-6h)."""
 from algopy import (
     ARC4Contract,
     Bytes,
@@ -22,6 +22,10 @@ CREATE_SIGNATURE = "create(address,address,address,uint64,uint64,uint64)void"
 DEAL_BOX_PREFIX = b"deal:"
 REP_BOX_PREFIX = b"rep:"
 PAIR_BOX_PREFIX = b"pair:"
+OPEN_BOX_PREFIX = b"open:"
+OPEN_VERSION = 1
+OPEN_ROLE_BUYER = 1
+OPEN_ROLE_SELLER = 2
 REP_BOX_SIZE = 392
 PAIR_BOX_SIZE = 16
 REP_MBR = 173_700
@@ -85,6 +89,23 @@ def _deal_bytes(app_id: UInt64, key: Bytes) -> Bytes:
     value, exists = op.AppGlobal.get_ex_bytes(app_id, key)
     assert exists, "caller must be the deal"
     return value
+
+
+@subroutine
+def _open_name(wallet: Bytes, app_id: UInt64) -> Bytes:
+    return OPEN_BOX_PREFIX + wallet + op.itob(app_id)
+
+
+@subroutine
+def _open_value(app_id: UInt64, role: UInt64) -> Bytes:
+    return op.itob(UInt64(OPEN_VERSION)) + op.itob(app_id) + op.itob(role)
+
+
+@subroutine
+def _close_open(buyer: Bytes, seller: Bytes, app_id: UInt64) -> None:
+    buyer_deleted = op.Box.delete(_open_name(buyer, app_id))
+    seller_deleted = op.Box.delete(_open_name(seller, app_id))
+    assert buyer_deleted and seller_deleted, "open box missing"
 
 
 @subroutine
@@ -241,6 +262,8 @@ class Factory(ARC4Contract):
         deal_id = created.created_app.id
         box_name = DEAL_BOX_PREFIX + op.itob(deal_id)
         op.Box.put(box_name, Txn.sender.bytes)
+        op.Box.put(_open_name(buyer.bytes, deal_id), _open_value(deal_id, UInt64(OPEN_ROLE_BUYER)))
+        op.Box.put(_open_name(seller.bytes, deal_id), _open_value(deal_id, UInt64(OPEN_ROLE_SELLER)))
         if not buyer_rep_exists:
             op.Box.put(buyer_rep_name, _empty_rep())
         if not seller_rep_exists:
@@ -339,6 +362,23 @@ class Factory(ARC4Contract):
         op.Box.put(buyer_rep_name, buyer_rep)
         op.Box.put(seller_rep_name, seller_rep)
         op.Box.put(pair_box_name, pair_data)
+        _close_open(buyer, seller, app_id.native)
+
+    @arc4.abimethod
+    def close_open(self, app_id: arc4.UInt64) -> None:
+        """Remove the open-deal boxes of a never-locked deal that is being deleted."""
+        deal_address, app_exists = op.AppParamsGet.app_address(app_id.native)
+        assert app_exists and Txn.sender == deal_address, "caller must be the deal"
+        # The deal:<app_id> box proves this factory created the caller.
+        _registrant, deal_box_exists = op.Box.get(DEAL_BOX_PREFIX + op.itob(app_id.native))
+        assert deal_box_exists, "unknown deal"
+        assert _deal_uint(app_id.native, Bytes(b"locked")) == UInt64(0), "deal is locked"
+
+        _close_open(
+            _deal_bytes(app_id.native, Bytes(b"buyer")),
+            _deal_bytes(app_id.native, Bytes(b"seller")),
+            app_id.native,
+        )
 
     @arc4.abimethod
     def reclaim(self, app_id: arc4.UInt64) -> None:
