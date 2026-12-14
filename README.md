@@ -10,7 +10,7 @@
 
 **ال مارکت** یک پروتکل معامله‌ی شخص به شخص روی Algorand است. دو طرفی که به هم اعتماد شخصی ندارند، هر کدام وثیقه‌ای به **مبلغ برابر** قفل می‌کنند. پرداخت و تحویل کالا بیرون از زنجیره انجام می‌شود و وثیقه‌ها فقط پس از ثبت **هر دو کد تأیید** آزاد می‌شوند.
 
-> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6h2` (ثبت اعلام‌ها و معامله‌ی رهاشده در رجیستری) تکمیل شد. اجرای کامل مالک روی `stage-6h2-registry-abandoned` (۲۰۲۶-۱۲-۱۳): **۳۵۰ passed، ۱ deselected (زمان‌سفر)، ۶ warnings** (لاگ هش commit ندارد؛ شمار با `e9db327` می‌خواند). یک مورد باز پیش از استقرار در `docs/RISKS.md` ثبت شده (R-31). فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` است؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
+> **وضعیت پروژه:** قرارداد هنوز نهایی و حسابرسی نشده است. مرحله‌ی `6h2` (ثبت اعلام‌ها و معامله‌ی رهاشده در رجیستری) تکمیل شد. اجرای کامل مالک روی `stage-6h2-registry-abandoned` (۲۰۲۶-۱۲-۱۳): **۳۵۰ passed، ۱ deselected (زمان‌سفر)، ۶ warnings** (لاگ هش commit ندارد؛ شمار با `e9db327` می‌خواند). چند مورد باز پیش از استقرار در `docs/RISKS.md` ثبت شده است (R-31 تا R-37). برای ادامه‌ی کار: `docs/PROGRESS.md` بخش ۴. فهرست کامل مرحله‌ها و شواهد در `docs/PROGRESS.md` است؛ جدول این فایل خلاصه است. هر شناسه‌ی مرحله با نام شاخه (`stage-<شناسه>-…`)، فایل تست (`test_<شناسه>_….py`) و عنوان commit (`Stage <شناسه>:`) یکی است.
 
 ### ایده‌ی اصلی
 
@@ -111,6 +111,9 @@ lmarket/
 | `6g` | رجیستری: `box` خلاصه‌ی اعتبار هر کیف پول و هر جفت در کارخانه، به‌روز از `record_settled` در همان تراکنش تسویه | تکمیل‌شده؛ تست موفق (PR #12) | ۲۴ (۱۹ زنجیره‌ای + ۵ خالص)؛ ۱ زمان‌سفر جدا؛ مجموعه‌ی کامل ۲۹۷ |
 | `6h` | رجیستری: `box` معامله‌ی باز برای هر طرف؛ حذف در تسویه و پاک‌سازی | تکمیل‌شده؛ تست موفق (PR #13) | ۲۹؛ مجموعه‌ی کامل ۳۲۶ |
 | `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | تکمیل‌شده؛ تست موفق؛ R-31 باز | مجموعه‌ی کامل ۳۵۰ |
+| `6h3` | «رهاشده»: شمارنده‌ی جدای سازنده و طرف مقابل؛ طرف بی‌کنش نشان نمی‌خورد (R-31، R-36) | در انجام |  |
+| `6i` | مهلت قفل به انتخاب سازنده (R-35) | تصویب‌شده؛ شروع‌نشده |  |
+| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | تصویب‌شده؛ شروع‌نشده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -135,7 +138,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** `6h2` تکمیل شد. قدم بعد: رفع R-31 (ثبت «رهاشده» برای طرفی که کاری نکرده) پیش از استقرار، سپس مراحل خصمانه‌ی `7`. ترتیب و شرط هر قدم: `docs/PROGRESS.md` بخش ۵. پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** `6h2` ادغام شد. بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -388,7 +391,7 @@ Apache License 2.0. فایل `LICENSE` را ببینید.
 
 **Lmarket** is a peer-to-peer trade protocol on Algorand. Two parties who do not trust each other each lock an **equal** amount of collateral. Payment and delivery happen off-chain, and collateral is released only after **both confirmation codes** are recorded.
 
-> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6h2` (declarations and abandoned deals in the registry) is complete. Owner's full run on `stage-6h2-registry-abandoned` (2026-12-13): **350 passed, 1 deselected, 6 warnings** (the log has no commit hash; the count matches `e9db327`). One issue to resolve before deployment is recorded in `docs/RISKS.md` (R-31). The full stage list is in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
+> **Project status:** the PuyaPy contracts are built stage by stage; they are **not final and not audited**. Stage `6h2` (declarations and abandoned deals in the registry) is complete. Owner's full run on `stage-6h2-registry-abandoned` (2026-12-13): **350 passed, 1 deselected, 6 warnings** (the log has no commit hash; the count matches `e9db327`). Open items to resolve before deployment are recorded in `docs/RISKS.md` (R-31 to R-37). To resume work, start at `docs/PROGRESS.md` section 4. The full stage list is in `docs/PROGRESS.md` (the source of truth; the table here is a summary). Each stage ID equals the branch name (`stage-<id>-…`), the test file (`test_<id>_….py`) and the commit title (`Stage <id>:`).
 
 ### Core ideas
 
