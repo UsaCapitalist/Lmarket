@@ -18,7 +18,7 @@ import config
 from contracts.embedded_lmarket import APPROVAL_PROGRAM, CLEAR_PROGRAM
 
 
-CREATE_SIGNATURE = "create(address,address,address,uint64,uint64,uint64)void"
+CREATE_SIGNATURE = "create(address,address,address,uint64,uint64,uint64,uint64)void"
 DEAL_BOX_PREFIX = b"deal:"
 REP_BOX_PREFIX = b"rep:"
 PAIR_BOX_PREFIX = b"pair:"
@@ -219,6 +219,7 @@ class Factory(ARC4Contract):
         agreed: arc4.UInt64,
         due_secs: arc4.UInt64,
         burn: arc4.UInt64,
+        lock_secs: arc4.UInt64,
     ) -> arc4.UInt64:
         """Create a deal app atomically, backed by the caller's MBR payment."""
         assert Txn.sender == buyer.native or Txn.sender == seller.native, (
@@ -277,6 +278,7 @@ class Factory(ARC4Contract):
                 op.itob(agreed.native),
                 op.itob(due_secs.native),
                 op.itob(burn.native),
+                op.itob(lock_secs.native),     # 6i: اعتبارسنجی بازه در create خود معامله انجام می‌شود
             ),
             fee=0,
         ).submit()

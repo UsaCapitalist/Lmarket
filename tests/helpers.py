@@ -155,11 +155,12 @@ def shared_factory() -> int:
     return app_id
 
 
-def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
+def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
+           lock_secs: int | None = None) -> int:
     """معامله را از طریق کارخانه می‌سازد (create_deal با پرداخت MBR_DEAL) و app_id را برمی‌گرداند.
     اگر منطق رد کند AlgodHTTPError می‌دهد؛ ردهای کارخانه با program="Factory" سنجیده می‌شوند."""
     log.debug("deploy by=%s buyer=%s seller=%s agreed=%d due=%d", creator.name, buyer[:8], seller[:8], agreed, due_secs)
-    return create_deal(shared_factory(), creator, buyer, seller, agreed, due_secs, burn)
+    return create_deal(shared_factory(), creator, buyer, seller, agreed, due_secs, burn, lock_secs=lock_secs)
 
 
 def app_address(app_id: int) -> str:
@@ -595,16 +596,17 @@ def withdraw_logs(app_id: int, who: Actor, amount: int) -> list:
 FACTORY_NAME = "Factory"
 _FACTORY_APP_IDS: set = set()   # شناسه‌ی کارخانه‌هایی که این نشست ساخته؛ برای انتخاب نقشه‌ی منبع در failure_reason
 FACTORY_FUND = 2 * ALGO          # موجودی اولیه‌ی حساب کارخانه (فقط برای حداقل موجودی خودش؛ مدیری برای برداشت نیست)
-CREATE_DEAL_SIG = "create_deal(pay,address,address,uint64,uint64,uint64)uint64"
+CREATE_DEAL_SIG = "create_deal(pay,address,address,uint64,uint64,uint64,uint64)uint64"   # 6i: آرگومان آخر lock_secs
 CREATE_DEAL_FEE = 3_000          # کارمزد ثابت فراخوانی: تراکنش بیرونی + ساخت داخلی + بازگشت داخلی مازاد (فراخواننده می‌پردازد)
 DEAL_BOX_PREFIX = b"deal:"
 
 
-DIRECT_CREATE_SIG = "create(address,address,address,uint64,uint64,uint64)void"
+DIRECT_CREATE_SIG = "create(address,address,address,uint64,uint64,uint64,uint64)void"   # 6i: آرگومان آخر lock_secs
 
 
-def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
-    """ساخت مستقیم Lmarket بدون کارخانه، با امضای شش‌آرگومانی فعلی. فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
+def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
+                  lock_secs: int | None = None) -> int:
+    """ساخت مستقیم Lmarket بدون کارخانه، با امضای هفت‌آرگومانی فعلی. فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
     c = algod_client()
     approval, clear = compile_teal("approval"), compile_teal("clear")
     atc = AtomicTransactionComposer()
@@ -614,7 +616,8 @@ def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs
         sender=creator.address,
         sp=c.suggested_params(),
         signer=creator.signer,
-        method_args=[creator.address, buyer, seller, agreed, due_secs, burn],
+        method_args=[creator.address, buyer, seller, agreed, due_secs, burn,
+                     config.MAX_DUE_SECS if lock_secs is None else lock_secs],
         on_complete=transaction.OnComplete.NoOpOC,
         approval_program=approval,
         clear_program=clear,
@@ -685,12 +688,13 @@ def create_deal(*args, **kwargs) -> int:
 
 def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
                       pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
-                      close_to: str | None = None) -> int:
+                      close_to: str | None = None, lock_secs: int | None = None) -> int:
     """
     مرحله‌ی 6e: پرداخت به کارخانه + create_deal در یک گروه؛ app_id معامله را برمی‌گرداند.
     pay_amount پیش‌فرض expected_mbr_deal() است؛ receiver، pay_from و close_to برای آزمودن پرداخت نادرست.
     close_to: پرداخت حساب فرستنده را می‌بندد؛ پس کل کارمزد گروه روی خود پرداخت جمع می‌شود (fee pooling) و
     کارمزد فراخوانی صفر است، وگرنه گروه پیش از رسیدن به شرط قرارداد با overspend رد می‌شود.
+    6i: lock_secs (مهلت قفل) پیش‌فرض config.MAX_DUE_SECS است تا رفتار همه‌ی تست‌های پیشین عوض نشود.
     """
     c = algod_client()
     sp = c.suggested_params()
@@ -715,7 +719,8 @@ def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agre
         sender=who.address,
         sp=call_sp,
         signer=who.signer,
-        method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn],
+        method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn,
+                     config.MAX_DUE_SECS if lock_secs is None else lock_secs],
         boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
                (0, pair_box_name(buyer, seller)),
                (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
