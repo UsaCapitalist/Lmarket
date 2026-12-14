@@ -1,23 +1,22 @@
 """
-مرحله‌ی 6h3 (رفع R-31): «رهاشده» فقط برای کسی ثبت می‌شود که خودش در معامله کاری کرده است.
+مرحله‌ی 6h3 (R-31، R-36): «رهاشده» دو شمارنده دارد؛ هر دو فقط هنگام پاک‌سازی معامله‌ی هرگز قفل‌نشده:
+  * abandoned_created_n: کیف پولی که سازنده‌ی معامله است (همیشه)؛
+  * abandoned_joined_n: طرف مقابل سازنده، فقط اگر خودش دست‌کم یک واریز موفق کرده باشد.
+طرف بی‌کنش هیچ‌کدام را نمی‌گیرد (R-31). abandoned_withdraw_n برداشت‌های همان معامله را در هر حال می‌شمارد.
 
-قاعده: هنگام پاک‌سازی معامله‌ی هرگز قفل‌نشده، abandoned_n هر طرف فقط وقتی یک واحد بالا می‌رود که
-آن طرف سازنده‌ی معامله باشد، یا خودش دست‌کم یک واریز موفق کرده باشد (buyer_dep_n / seller_dep_n > 0).
-دلیل: هر کسی می‌تواند با آدرس دیگری معامله بسازد و حذفش کند؛ طرف بی‌کنش نباید سابقه‌ی منفی بگیرد.
-abandoned_withdraw_n تغییری نمی‌کند (برداشت بدون واریز ممکن نیست).
-
-قرمز پیش از پیاده‌سازی: طرف بی‌کنش abandoned_n = 1 می‌گیرد. خطای overspend، import یا اتصال قرمز معتبر نیست.
-تست‌هایی که هر دو طرف در آن‌ها کنش دارند از پیش سبزند و نگهبان رفتار درست هستند.
+روال از ۲۰۲۶-۱۲-۱۳: قرارداد و تست با هم نوشته می‌شوند؛ قرمز/سبز مرحله‌ای نداریم. این فایل رفتار مالی
+و مقاومت را می‌سنجد: اعداد دقیق، جداسازی نقش‌ها، رد شدن واریز نامعتبر، و بازساخت دقیق از replay.
 """
 import pytest
 
 import config
 import helpers
+import registry as rg
 from helpers import ALGO, rejected
 
 DAY = 86_400
 AGREED = 2 * ALGO
-UNTOUCHED = (0, 0)          # (abandoned_n, abandoned_withdraw_n)
+FIELDS = ("abandoned_created_n", "abandoned_joined_n", "abandoned_withdraw_n")
 
 
 @pytest.fixture
@@ -33,9 +32,10 @@ def make(factory, creator, buyer, seller):
     return helpers.create_deal(factory, creator, buyer.address, seller.address, AGREED, 7 * DAY)
 
 
-def abandoned(factory, who, role):
+def triple(factory, who, role):
+    """(ساخته‌شده، پیوسته، برداشت) برای کیف پول در نقش داده‌شده."""
     rep = helpers.read_rep(factory, who.address)
-    return rep[f"{role}.abandoned_n"], rep[f"{role}.abandoned_withdraw_n"]
+    return tuple(rep[f"{role}.{k}"] for k in FIELDS)
 
 
 def parties(creator_role, alice, bob):
@@ -45,50 +45,76 @@ def parties(creator_role, alice, bob):
     return alice, "seller", bob, "buyer"
 
 
+def assert_matches_replay(factory, abandoned):
+    expected, _ = rg.replay([], abandoned=tuple(abandoned))
+    assert expected, "replay must name at least one wallet"
+    for address, exp in expected.items():
+        actual = helpers.read_rep(factory, address)
+        diff = {k: (actual[k], v) for k, v in exp.items() if actual[k] != v}
+        assert not diff, f"rep box differs from replay (box, replay): {diff}"
+
+
+# ---------------------------------------------------------------- سازنده و طرف بی‌کنش
 @pytest.mark.parametrize("creator_role", ["seller", "buyer"])
-def test_a_party_that_never_acted_is_not_marked(factory, alice, bob, creator_role):
+def test_an_idle_counterparty_is_never_marked(factory, alice, bob, creator_role):
     creator, role, other, other_role = parties(creator_role, alice, bob)
-    app = make(factory, creator, bob, alice)          # حتی فعال‌سازی هم لازم نیست
+    app = make(factory, creator, bob, alice)                     # بدون فعال‌سازی و بدون واریز
     before = helpers.read_rep(factory, other.address)
     helpers.delete_app(app, creator)
     assert not helpers.app_exists(app)
-    assert abandoned(factory, creator, role) == (1, 0), "the creator must be marked"
-    assert helpers.read_rep(factory, other.address) == before, "an idle counterparty was marked (R-31)"
+    assert triple(factory, creator, role) == (1, 0, 0), "the creator must be marked as created"
+    assert triple(factory, other, other_role) == (0, 0, 0), "an idle counterparty was marked (R-31)"
+    assert helpers.read_rep(factory, other.address) == before
 
 
 @pytest.mark.parametrize("creator_role", ["seller", "buyer"])
-def test_the_creators_own_deposits_do_not_mark_the_idle_side(factory, alice, bob, creator_role):
+def test_the_creators_deposits_do_not_mark_the_idle_side(factory, alice, bob, creator_role):
     creator, role, other, other_role = parties(creator_role, alice, bob)
     app = make(factory, creator, bob, alice)
     helpers.activate(app, creator, config.APP_FUND)
     helpers.deposit(app, creator, ALGO)
     helpers.withdraw(app, creator, ALGO)
     helpers.delete_app(app, creator)
-    assert abandoned(factory, creator, role) == (1, 1)
-    assert abandoned(factory, other, other_role) == UNTOUCHED, "an idle counterparty was marked (R-31)"
+    assert triple(factory, creator, role) == (1, 0, 1), "a creator who deposited is still only 'created'"
+    assert triple(factory, other, other_role) == (0, 0, 0), "an idle counterparty was marked (R-31)"
 
 
 @pytest.mark.parametrize("creator_role", ["seller", "buyer"])
-def test_a_counterparty_that_deposited_is_marked_even_if_the_creator_did_not(factory, alice, bob, creator_role):
+def test_a_depositing_counterparty_is_joined_even_if_the_creator_never_deposited(factory, alice, bob, creator_role):
     creator, role, other, other_role = parties(creator_role, alice, bob)
     app = make(factory, creator, bob, alice)
     helpers.activate(app, creator, config.APP_FUND)
     helpers.deposit(app, other, ALGO)
     helpers.withdraw(app, other, ALGO)
     helpers.delete_app(app, creator)
-    assert abandoned(factory, creator, role) == (1, 0), "the creator is always marked"
-    assert abandoned(factory, other, other_role) == (1, 1), "a depositor must be marked"
+    assert triple(factory, creator, role) == (1, 0, 0), "the creator is always 'created', never 'joined'"
+    assert triple(factory, other, other_role) == (0, 1, 1), "a depositing counterparty must be 'joined'"
+
+
+@pytest.mark.parametrize("creator_role", ["seller", "buyer"])
+def test_both_parties_deposited_each_gets_its_own_counter(factory, alice, bob, creator_role):
+    creator, role, other, other_role = parties(creator_role, alice, bob)
+    app = make(factory, creator, bob, alice)
+    helpers.activate(app, creator, config.APP_FUND)
+    helpers.deposit(app, creator, ALGO)
+    helpers.deposit(app, other, ALGO)
+    helpers.withdraw(app, other, ALGO)
+    helpers.withdraw(app, creator, ALGO)
+    helpers.delete_app(app, creator)
+    assert triple(factory, creator, role) == (1, 0, 1)
+    assert triple(factory, other, other_role) == (0, 1, 1)
 
 
 def test_a_rejected_deposit_is_not_an_action(factory, alice, bob):
-    app = make(factory, alice, bob, alice)
+    app = make(factory, alice, bob, alice)                       # فعال‌نشده: واریز رد می‌شود
     with rejected("contract not activated"):
         helpers.deposit(app, bob, ALGO)
     helpers.delete_app(app, alice)
-    assert abandoned(factory, alice, "seller") == (1, 0)
-    assert abandoned(factory, bob, "buyer") == UNTOUCHED, "a rejected deposit must not count"
+    assert triple(factory, alice, "seller") == (1, 0, 0)
+    assert triple(factory, bob, "buyer") == (0, 0, 0), "a rejected deposit must not count"
 
 
+# ---------------------------------------------------------------- مقاومت در برابر تکرار
 def test_repeated_create_and_delete_cannot_damage_a_victim(factory):
     attacker, victim = rich("attacker"), rich("victim")
     first = make(factory, attacker, victim, attacker)
@@ -100,7 +126,7 @@ def test_repeated_create_and_delete_cannot_damage_a_victim(factory):
         app = make(factory, attacker, victim, attacker)
         helpers.delete_app(app, attacker)
         helpers.reclaim(factory, attacker, app)
-    assert abandoned(factory, attacker, "seller") == (3, 0), "the attacker only marks itself"
+    assert triple(factory, attacker, "seller") == (3, 0, 0), "the attacker only marks itself"
     assert helpers.read_rep(factory, victim.address) == before, "the victim's record changed (R-31)"
     assert helpers.balance(victim.address) == victim_balance
 
@@ -115,5 +141,24 @@ def test_each_deal_is_judged_on_its_own(factory):
     idle = make(factory, alice, bob, alice)
     helpers.delete_app(acted, alice)
     helpers.delete_app(idle, alice)
-    assert abandoned(factory, alice, "seller") == (2, 0)
-    assert abandoned(factory, bob, "buyer") == (1, 1), "only the deal with a deposit counts for the buyer"
+    assert triple(factory, alice, "seller") == (2, 0, 0)
+    assert triple(factory, bob, "buyer") == (0, 1, 1), "only the deal with a deposit counts for the buyer"
+
+
+def test_the_two_counters_match_an_independent_replay(factory, alice, bob):
+    """بازساخت دقیق: هر عدد box باید همان چیزی باشد که از رویدادهای مستقل به دست می‌آید."""
+    idle = make(factory, alice, bob, alice)                      # سازنده: فروشنده؛ خریدار بی‌کنش
+    helpers.delete_app(idle, alice)
+    joined = make(factory, alice, bob, alice)                    # خریدار واریز می‌کند
+    helpers.activate(joined, alice, config.APP_FUND)
+    helpers.deposit(joined, bob, ALGO)
+    helpers.withdraw(joined, bob, ALGO)
+    helpers.delete_app(joined, alice)
+    assert_matches_replay(factory, abandoned=[
+        dict(buyer=bob.address, seller=alice.address, creator=alice.address,
+             buyer_dep_n=0, seller_dep_n=0, buyer_wd_n=0, seller_wd_n=0),
+        dict(buyer=bob.address, seller=alice.address, creator=alice.address,
+             buyer_dep_n=1, seller_dep_n=0, buyer_wd_n=1, seller_wd_n=0),
+    ])
+    assert triple(factory, alice, "seller") == (2, 0, 0)
+    assert triple(factory, bob, "buyer") == (0, 1, 1)

@@ -4,7 +4,7 @@
 box هر کیف پول: نام `rep:` + آدرس خام ۳۲ بایتی؛ مقدار ۵۵ عدد ۸بایتی big-endian (۴۴۰ بایت):
   سرآیند (۵): version=1، counterparties، top_pair_volume، first_settled_at، last_settled_at
   سپس ۲۲ عدد برای نقش خریدار و همان ۲۲ عدد برای نقش فروشنده (ترتیب: ROLE)،
-  و در انتها (6h2) ۳ عدد برای خریدار و ۳ عدد برای فروشنده (ترتیب: EXTRA، شماره‌ی ۴۹ تا ۵۴).
+  و در انتها (6h2، 6h3) ۴ عدد برای خریدار و ۴ عدد برای فروشنده (ترتیب: EXTRA، شماره‌ی ۴۹ تا ۵۶).
 box هر جفت: نام `pair:` + sha256(آدرس کوچک‌تر || آدرس بزرگ‌تر)؛ مقدار settled_n(8) | volume(8). جهت‌دار نیست.
 
 replay() همان جمع‌بندی را فقط از EVENT:settled_v1 و EVENT:withdrawn_v1 می‌سازد. box خلاصه‌ی logهاست، نه
@@ -24,8 +24,8 @@ replay() همان جمع‌بندی را فقط از EVENT:settled_v1 و EVENT:w
 فیلدهای افزوده‌ی 6h2 (همه‌ی معامله‌ها، نه فقط تسویه‌شده‌ها):
   declared_all_n                  هر اعلام paid/shipped این نقش در هر معامله، همان لحظه‌ی اعلام نوشته می‌شود؛
                                   اعلام تأییدنشده = declared_all_n − declared_n
-  abandoned_n                     معامله‌ی هرگز قفل‌نشده‌ای که سازنده‌اش حذفش کرد (برای سازنده، و طرفی که خودش واریز کرده؛ 6h3)
-  abandoned_withdraw_n            برداشت‌های این نقش در همان معامله‌های رهاشده
+  abandoned_created_n             معامله‌ی هرگز قفل‌نشده‌ای که این کیف پول سازنده‌اش بوده و حذف کرده (6h3، R-36)
+  abandoned_joined_n              معامله‌ی هرگز قفل‌نشده‌ای که این کیف پول در آن واریز کرده و طرف مقابل سازنده بوده (6h3، R-31)
 
 محدودیت صادقانه: زمان کد، زمان «ثبت» آن توسط طرف مقابل است. ثبت‌کننده می‌تواند آن را عقب بیندازد، پس
 code_delay و reply_delay به‌تنهایی تقصیر امضاکننده را ثابت نمی‌کنند.
@@ -43,7 +43,7 @@ ROLE = (
     "lock_completed_n", "lock_wait_sum",
     "key_rotation_n", "withdraw_n", "prelock_withdraw_n",
 )
-EXTRA = ("declared_all_n", "abandoned_n", "abandoned_withdraw_n")
+EXTRA = ("declared_all_n", "abandoned_created_n", "abandoned_joined_n", "abandoned_withdraw_n")
 ROLES = ("buyer", "seller")
 FIELDS = (HEADER + tuple(f"{r}.{f}" for r in ROLES for f in ROLE)
           + tuple(f"{r}.{f}" for r in ROLES for f in EXTRA))
@@ -58,9 +58,9 @@ def box_mbr(name_len: int, size: int) -> int:
     return 2_500 + 400 * (name_len + size)
 
 
-REP_MBR = box_mbr(len(REP_PREFIX) + 32, REP_SIZE)        # 192_900 µALGO
+REP_MBR = box_mbr(len(REP_PREFIX) + 32, REP_SIZE)        # 199_300 µALGO (6h3)
 PAIR_MBR = box_mbr(len(PAIR_PREFIX) + 32, PAIR_SIZE)     # 23_700 µALGO
-NEW_PAIR_MBR = 2 * REP_MBR + PAIR_MBR                    # اولین معامله‌ی دو کیف پول تازه: 409_500
+NEW_PAIR_MBR = 2 * REP_MBR + PAIR_MBR                    # اولین معامله‌ی دو کیف پول تازه: 422_300
 
 
 def rep_name(addr: bytes) -> bytes:
@@ -120,8 +120,10 @@ def replay(deals: list, declared: tuple = (), abandoned: tuple = ()):
     for rec in abandoned:
         for role in ROLES:
             rep = reps.setdefault(rec[role], empty_rep())
-            if rec["creator"] == rec[role] or rec[f"{role}_dep_n"] > 0:          # 6h3 (R-31)
-                _add(rep, role, "abandoned_n", 1)
+            if rec["creator"] == rec[role]:                                      # 6h3 (R-36)
+                _add(rep, role, "abandoned_created_n", 1)
+            elif rec[f"{role}_dep_n"] > 0:                                       # 6h3 (R-31): طرف بی‌کنش نشان نمی‌خورد
+                _add(rep, role, "abandoned_joined_n", 1)
             _add(rep, role, "abandoned_withdraw_n", rec[f"{role}_wd_n"])
     for rec, prelock in deals:
         locked = rec["locked_at"]

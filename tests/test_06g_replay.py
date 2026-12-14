@@ -21,8 +21,8 @@ NONE = {"buyer": 0, "seller": 0}
 
 
 def test_layout_and_box_costs():
-    assert len(rg.ROLE) == 22 and rg.REP_SIZE == 440 and rg.PAIR_SIZE == 16
-    assert (rg.REP_MBR, rg.PAIR_MBR, rg.NEW_PAIR_MBR) == (192_900, 23_700, 409_500)
+    assert len(rg.ROLE) == 22 and rg.REP_SIZE == 456 and rg.PAIR_SIZE == 16
+    assert (rg.REP_MBR, rg.PAIR_MBR, rg.NEW_PAIR_MBR) == (199_300, 23_700, 422_300)
     assert len(set(rg.FIELDS)) == len(rg.FIELDS)
     a, b = bytes([1]) * 32, bytes([2]) * 32
     assert rg.pair_name(a, b) == rg.pair_name(b, a) and len(rg.pair_name(a, b)) == 37   # سقف نام box: ۶۴ بایت

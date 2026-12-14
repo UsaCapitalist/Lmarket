@@ -39,7 +39,7 @@ R_NEEDS_LOCK = "mark paid requires lock"
 R_UNSETTLED = "delete requires settlement"
 R_CREATOR = "only creator may delete"
 NONE = {"buyer": 0, "seller": 0}
-EXTRA_KEYS = ("declared_all_n", "abandoned_n", "abandoned_withdraw_n")
+EXTRA_KEYS = ("declared_all_n", "abandoned_created_n", "abandoned_joined_n", "abandoned_withdraw_n")
 
 
 @pytest.fixture
@@ -90,7 +90,11 @@ def record(buyer, seller, creator, buyer_n=0, seller_n=0):
 
 def extras(factory, who, role):
     rep = helpers.read_rep(factory, who.address)
-    return tuple(rep[f"{role}.{k}"] for k in EXTRA_KEYS)
+    # 6h3: دو شمارنده‌ی «رهاشده» (ساخته‌شده و پیوسته) در این فایل به‌صورت مجموع دیده می‌شوند؛
+    # تفکیک آن‌ها در tests/test_06h3_abandoned_actor.py آزموده می‌شود.
+    return (rep[f"{role}.declared_all_n"],
+            rep[f"{role}.abandoned_created_n"] + rep[f"{role}.abandoned_joined_n"],
+            rep[f"{role}.abandoned_withdraw_n"])
 
 
 def snapshot(factory):
@@ -341,15 +345,15 @@ def test_everything_together_still_matches_the_replay(factory):
         abandoned=[record(bob.address, alice.address, alice.address, 1, 1)],
     )
     rep_a = helpers.read_rep(factory, alice.address)
-    assert (rep_a["seller.declared_all_n"], rep_a["seller.declared_n"], rep_a["seller.abandoned_n"]) == (2, 1, 1)
+    assert (rep_a["seller.declared_all_n"], rep_a["seller.declared_n"], rep_a["seller.abandoned_created_n"]) == (2, 1, 1)
 
 
 # ---------------------------------------------------------------- خالص (بدون زنجیره)
-def test_layout_has_three_extra_counters_per_role_after_the_role_blocks():
+def test_layout_has_four_extra_counters_per_role_after_the_role_blocks():
     assert rg.EXTRA == EXTRA_KEYS
     assert rg.FIELDS[49:] == tuple(f"{r}.{k}" for r in ("buyer", "seller") for k in EXTRA_KEYS)
-    assert rg.FIELDS.index("buyer.declared_all_n") == 49 and rg.FIELDS.index("seller.declared_all_n") == 52
-    assert rg.REP_SIZE == 440 and rg.REP_MBR == 192_900
+    assert rg.FIELDS.index("buyer.declared_all_n") == 49 and rg.FIELDS.index("seller.declared_all_n") == 53
+    assert rg.REP_SIZE == 456 and rg.REP_MBR == 199_300
 
 
 def test_replay_by_hand_for_unsettled_behaviour():
@@ -357,14 +361,15 @@ def test_replay_by_hand_for_unsettled_behaviour():
         [], declared=[("B", "buyer"), ("B", "buyer"), ("S", "seller")],
         abandoned=[dict(buyer="B", seller="S", creator="S", buyer_dep_n=3, seller_dep_n=0, buyer_wd_n=3, seller_wd_n=0)],
     )
-    assert reps["B"]["buyer.declared_all_n"] == 2 and reps["B"]["buyer.abandoned_n"] == 1
-    assert reps["B"]["buyer.abandoned_withdraw_n"] == 3 and reps["S"]["seller.abandoned_withdraw_n"] == 0
-    assert reps["S"]["seller.declared_all_n"] == 1 and reps["S"]["seller.abandoned_n"] == 1
+    assert reps["B"]["buyer.declared_all_n"] == 2 and reps["B"]["buyer.abandoned_joined_n"] == 1
+    assert reps["B"]["buyer.abandoned_created_n"] == 0 and reps["B"]["buyer.abandoned_withdraw_n"] == 3
+    assert reps["S"]["seller.abandoned_created_n"] == 1 and reps["S"]["seller.abandoned_joined_n"] == 0
+    assert reps["S"]["seller.abandoned_withdraw_n"] == 0 and reps["S"]["seller.declared_all_n"] == 1
     assert reps["B"]["buyer.settled_n"] == 0 and pairs == {}
 
 
 def test_replay_by_hand_skips_the_idle_side():
     idle = dict(buyer="B", seller="S", creator="S", buyer_dep_n=0, seller_dep_n=0, buyer_wd_n=0, seller_wd_n=0)
     reps, _ = rg.replay([], abandoned=[idle])
-    assert reps["S"]["seller.abandoned_n"] == 1
-    assert reps["B"]["buyer.abandoned_n"] == 0, "an idle counterparty must not be counted"
+    assert reps["S"]["seller.abandoned_created_n"] == 1
+    assert reps["B"]["buyer.abandoned_created_n"] == 0 and reps["B"]["buyer.abandoned_joined_n"] == 0

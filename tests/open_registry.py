@@ -31,7 +31,7 @@ NAME_LEN = len(OPEN_PREFIX) + 32 + 8
 # نام فیلدهای rep: که 6h (معامله‌ی رهاشده/اعلام بی‌تأیید) به registry.py اضافه می‌کند. تست «پاک‌سازی، آمار
 # معامله‌ی تسویه‌شده را تغییر نمی‌دهد» فقط فیلدهای بیرون از این فهرست را با پیش از پاک‌سازی مقایسه می‌کند.
 OPEN_STAGE_FIELDS: tuple = tuple(
-    f"{role}.{name}" for role in ("buyer", "seller") for name in ("declared_all_n", "abandoned_n", "abandoned_withdraw_n")
+    f"{role}.{name}" for role in ("buyer", "seller") for name in ("declared_all_n", "abandoned_created_n", "abandoned_joined_n", "abandoned_withdraw_n")
 )    # 6h2: این شش فیلد برای معامله‌ی رهاشده یا اعلام‌شده عوض می‌شوند؛ آزمون‌های 6h آن‌ها را نادیده می‌گیرند
 
 
