@@ -26,13 +26,13 @@ OPEN_BOX_PREFIX = b"open:"
 OPEN_VERSION = 1
 OPEN_ROLE_BUYER = 1
 OPEN_ROLE_SELLER = 2
-REP_BOX_SIZE = 440
+REP_BOX_SIZE = 456
 PAIR_BOX_SIZE = 16
-REP_MBR = 192_900
+REP_MBR = 199_300
 PAIR_MBR = 23_700
-# 6h2: سه شمارنده‌ی افزوده به ازای هر نقش، پس از دو بلوک ۲۲تایی (u64 شماره‌ی ۴۹ تا ۵۴).
+# 6h2/6h3: چهار شمارنده‌ی افزوده به ازای هر نقش، پس از دو بلوک ۲۲تایی (u64 شماره‌ی ۴۹ تا ۵۶).
 EXTRA_BUYER = 49
-EXTRA_SELLER = 52   # هر بلوک: declared_all_n، abandoned_n، abandoned_withdraw_n
+EXTRA_SELLER = 53   # هر بلوک ۴تایی: declared_all_n، abandoned_created_n، abandoned_joined_n، abandoned_withdraw_n (6h3، R-36)
 
 
 @subroutine
@@ -109,6 +109,17 @@ def _close_open(buyer: Bytes, seller: Bytes, app_id: UInt64) -> None:
     buyer_deleted = op.Box.delete(_open_name(buyer, app_id))
     seller_deleted = op.Box.delete(_open_name(seller, app_id))
     assert buyer_deleted and seller_deleted, "open box missing"
+
+
+@subroutine
+def _mark_abandoned(rep: Bytes, base: UInt64, is_creator: bool, dep_n: UInt64, wd_n: UInt64) -> Bytes:
+    """6h3 (R-31، R-36): سازنده همیشه «ساخته‌شده» می‌گیرد؛ طرف مقابل فقط اگر خودش واریز کرده باشد «پیوسته».
+    طرف بی‌کنش هیچ‌کدام را نمی‌گیرد. برداشت‌های همان معامله در هر حال ثبت می‌شود."""
+    if is_creator:
+        rep = _add_u64(rep, base + UInt64(1), UInt64(1))
+    elif dep_n > UInt64(0):
+        rep = _add_u64(rep, base + UInt64(2), UInt64(1))
+    return _add_u64(rep, base + UInt64(3), wd_n)
 
 
 @subroutine
@@ -387,16 +398,19 @@ class Factory(ARC4Contract):
 
         buyer = _deal_bytes(app_id.native, Bytes(b"buyer"))
         seller = _deal_bytes(app_id.native, Bytes(b"seller"))
+        creator = _deal_bytes(app_id.native, Bytes(b"creator"))
         buyer_rep = _load_rep(buyer)
         seller_rep = _load_rep(seller)
-        # 6h2: رها کردن معامله (و برداشت‌های وثیقه در آن) برای هر دو طرف ثبت می‌شود.
-        buyer_rep = _add_u64(buyer_rep, UInt64(EXTRA_BUYER + 1), UInt64(1))
-        buyer_rep = _add_u64(
-            buyer_rep, UInt64(EXTRA_BUYER + 2), _deal_uint(app_id.native, Bytes(b"buyer_wd_n"))
+        # 6h2/6h3: رها کردن معامله (و برداشت‌های وثیقه در آن) برای هر دو طرف ثبت می‌شود.
+        buyer_dep_n = _deal_uint(app_id.native, Bytes(b"buyer_dep_n"))
+        seller_dep_n = _deal_uint(app_id.native, Bytes(b"seller_dep_n"))
+        buyer_rep = _mark_abandoned(
+            buyer_rep, UInt64(EXTRA_BUYER), buyer == creator, buyer_dep_n,
+            _deal_uint(app_id.native, Bytes(b"buyer_wd_n")),
         )
-        seller_rep = _add_u64(seller_rep, UInt64(EXTRA_SELLER + 1), UInt64(1))
-        seller_rep = _add_u64(
-            seller_rep, UInt64(EXTRA_SELLER + 2), _deal_uint(app_id.native, Bytes(b"seller_wd_n"))
+        seller_rep = _mark_abandoned(
+            seller_rep, UInt64(EXTRA_SELLER), seller == creator, seller_dep_n,
+            _deal_uint(app_id.native, Bytes(b"seller_wd_n")),
         )
         op.Box.put(REP_BOX_PREFIX + buyer, buyer_rep)
         op.Box.put(REP_BOX_PREFIX + seller, seller_rep)
