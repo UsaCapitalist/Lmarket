@@ -668,9 +668,24 @@ def deal_box_name(app_id: int) -> bytes:
     return DEAL_BOX_PREFIX + app_id.to_bytes(8, "big")
 
 
-def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
-                pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
-                close_to: str | None = None) -> int:
+def create_deal(*args, **kwargs) -> int:
+    """
+    6h4: حدس next_app_id ممکن است با تراکنش‌های هم‌زمان یا بلوک عقب‌مانده غلط شود. فقط برای همین خطا
+    (ارجاع box نامعتبر) تا سه بار دوباره حدس می‌زند؛ هر خطای دیگر، از جمله ردهای مورد انتظار تست‌ها، فوراً
+    بالا می‌رود. منطق قرارداد و مقدارهای مورد انتظار تست‌ها تغییر نمی‌کند.
+    """
+    for attempt in range(3):
+        try:
+            return _create_deal_once(*args, **kwargs)
+        except AlgodHTTPError as err:
+            if "invalid Box reference" not in str(err) or attempt == 2:
+                raise
+            log.debug("create_deal: app id guess was stale, retrying (%d)", attempt + 1)
+
+
+def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
+                      pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
+                      close_to: str | None = None) -> int:
     """
     مرحله‌ی 6e: پرداخت به کارخانه + create_deal در یک گروه؛ app_id معامله را برمی‌گرداند.
     pay_amount پیش‌فرض expected_mbr_deal() است؛ receiver، pay_from و close_to برای آزمودن پرداخت نادرست.
@@ -690,6 +705,7 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
         pay_sp.flat_fee = True
         pay_sp.fee = sp.min_fee + CREATE_DEAL_FEE
         call_sp.fee = 0
+    guess = next_app_id()                                         # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند
     atc = AtomicTransactionComposer()
     pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
                                  close_remainder_to=close_to)
@@ -700,9 +716,9 @@ def create_deal(factory_id: int, who: Actor, buyer: str, seller: str, agreed: in
         sp=call_sp,
         signer=who.signer,
         method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn],
-        boxes=[(0, deal_box_name(next_app_id())), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
+        boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
                (0, pair_box_name(buyer, seller)),
-               (0, open_box_name(buyer, next_app_id())), (0, open_box_name(seller, next_app_id()))],
+               (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
     )
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
