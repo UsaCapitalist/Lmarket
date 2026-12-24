@@ -113,8 +113,8 @@ lmarket/
 | `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | تکمیل‌شده؛ تست موفق؛ R-31 باز | مجموعه‌ی کامل ۳۵۰ |
 | `6h3` | «رهاشده»: شمارنده‌ی جدای سازنده و طرف مقابل؛ طرف بی‌کنش نشان نمی‌خورد (R-31، R-36) | ادغام‌شده |  |
 | `6h4` | پایداری حدس شناسه‌ی برنامه در `create_deal` (فقط helper تست) | ادغام‌شده به دستور مالک (۲۰۲۶-۱۲-۱۴)؛ لاگ کامل localnet مالک منتظر | ۳ (بدون زنجیره) |
-| `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | نوشته شد؛ منتظر لاگ مالک | ۱۹ عادی + ۴ زمان‌سفر |
-| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | نوشته شد؛ منتظر لاگ مالک |  |
+| `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | انجام و ادغام‌شده | ۱۹ عادی + ۴ زمان‌سفر |
+| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | انجام و ادغام‌شده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -139,7 +139,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** `6h3` و `6h4` ادغام شدند و `6i` نوشته شده و منتظر لاگ مالک است؛ سپس `6j`. بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** استیج ۶ تا `6j` کامل و ادغام شد (۴۰۰ آزمون سبز). بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -486,8 +486,8 @@ lmarket/
 | `6h2` | Record abandoned deals: unconfirmed declarations and pre-lock withdrawals | complete; tests pass; R-31 open | full suite 350 |
 | `6h3` | Abandoned deals: separate creator and joined-counterparty counters; an idle counterparty is not marked (R-31, R-36) | merged | 76 passed on the related files |
 | `6h4` | Test debt: `create_deal` helper guesses the app id once and retries only on `invalid Box reference` (test helper only) | merged on the owner's instruction; full localnet log pending | 3 (no chain) |
-| `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | written; waits for the owner's log | 19 normal + 4 time-travel |
-| `6j` | Proof of key ownership at registration and rotation (R-33) | written; awaiting owner log |  |
+| `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | done and merged; owner's log | 19 normal + 4 time-travel |
+| `6j` | Proof of key ownership at registration and rotation (R-33) | done and merged |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |
@@ -512,7 +512,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** `6h3` and `6h4` are merged; `6i` (lock deadline) is written and waits for the owner's log, then `6j`, then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
+**Current path:** Stage 6 is complete and merged through `6j` (400 tests green); next are the adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 
