@@ -35,8 +35,8 @@ python scripts/build.py
 
 | آیتم | مقدار | نسخه‌ها |
 |---|---|---|
-| approval TEAL (متن) sha256 | `9137842d18a2f9c2637842630f75f2b6c7473e167fd6af9760aeec90ae3f7c0e` | همه‌ی جدول بالا |
-| approval bytecode sha256 (لنگر اعتماد، R-03) | `6e8b17f2dd2f712b49831c02c584ccb907a9c924336041923c5f2732d4789ac9` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
+| approval TEAL (متن) sha256 | `c404e309bd48c94dd3710bc9d9880a97e454550ca889da69644814ba6359dbe5` | همه‌ی جدول بالا |
+| approval bytecode sha256 (لنگر اعتماد، R-03) | `c3989685696af83a35495dac6b9c01888bda795b4a568bdc1686ffa9c2d820af` | همه‌ی جدول بالا؛ از `algod.compile` روی localnet مالک |
 
 **لنگرهای `6h2` (۲۰۲۶-۱۲-۱۳):** دو مقدار جدول بالا با PuyaPy 5.10.1 (`--output-bytecode`، بدون algod) از سورس `e9db327` محاسبه شده‌اند؛ همین روش لنگرهای قبلی مالک را دقیقاً بازتولید کرد. خروجی `scripts/build.py` مالک برای `6h2` هنوز ثبت نشده است.
 

@@ -70,6 +70,12 @@ update و opt-in همچنان وجود ندارند.
 حساب قرارداد به سازنده برمی‌گردد. قرارداد قفل‌شده‌ی تسویه‌نشده هرگز حذف نمی‌شود (رد با «delete requires settlement»).
 قرارداد پاک‌شده رکورد نهایی ندارد (هرگز قفل نشد).
 
+===== مرحله‌ی 6i (R-35): مهلت قفل =====
+سازنده هنگام ساخت lock_secs را می‌دهد (در همان بازه‌ی due_secs: یک ساعت تا ۳۶۵ روز) و lock_by = created_at + lock_secs
+ثبت می‌شود. قراردادِ هنوز قفل‌نشده پس از lock_by واریز و ثبت کلید را با «lock window closed» رد می‌کند؛ پس طرفی که
+فقط واریز کرده نمی‌تواند ماه‌ها بعد با ثبت کلیدش معامله را با شرایط قدیمی قفل کند. برداشت و پاک‌سازی سازنده باز
+می‌مانند و قراردادِ از پیش قفل‌شده تأثیری نمی‌پذیرد. پیام امضا و EVENT:settled_v1 تغییر نمی‌کنند.
+
 قاعده‌ها (از توافق پروژه):
   * بدون مدیر و بدون امکان به‌روزرسانی.
   * فقط خریدار یا فروشنده می‌تواند قرارداد بسازد.
@@ -167,6 +173,9 @@ class Lmarket(ARC4Contract):
         self.first_dep_at = GlobalState(UInt64)
         # فرستنده‌ی کد دوم (کسی که تسویه را رقم زد)؛ تا پیش از تسویه در حافظه نیست
         self.settled_by = GlobalState(Account)
+        # 6i (R-35): آخرین لحظه‌ای که قفل ممکن است = created_at + lock_secs (انتخاب سازنده). پس از آن، قراردادِ
+        # قفل‌نشده دیگر واریز و ثبت کلید نمی‌پذیرد؛ برداشت و پاک‌سازی سازنده باز می‌مانند. فقط در create نوشته می‌شود.
+        self.lock_by = GlobalState(UInt64)
 
     @arc4.abimethod(create="require")
     def create(
@@ -177,6 +186,7 @@ class Lmarket(ARC4Contract):
         agreed: arc4.UInt64,
         due_secs: arc4.UInt64,
         burn: arc4.UInt64,
+        lock_secs: arc4.UInt64,
     ) -> None:
         log("EVENT:create_attempt")
 
@@ -192,6 +202,9 @@ class Lmarket(ARC4Contract):
         assert agreed.native >= MIN_AGREED, "agreed below minimum"
         assert due_secs.native >= MIN_DUE_SECS, "due_secs below minimum"
         assert due_secs.native <= MAX_DUE_SECS, "due_secs above maximum"
+        # 6i: مهلت قفل هم‌بازه‌ی due_secs است (حداقل یک ساعت، حداکثر ۳۶۵ روز)
+        assert lock_secs.native >= MIN_DUE_SECS, "lock_secs below minimum"
+        assert lock_secs.native <= MAX_DUE_SECS, "lock_secs above maximum"
         assert burn.native == UInt64(0) or burn.native >= MIN_BURN, "burn below minimum"
 
         self.creator.value = creator.native
@@ -202,6 +215,7 @@ class Lmarket(ARC4Contract):
         self.due_secs.value = due_secs.native
         self.burn.value = burn.native
         self.created_at.value = Global.latest_timestamp
+        self.lock_by.value = Global.latest_timestamp + lock_secs.native    # سرریز ممکن نیست: lock_secs ≤ ۳۶۵ روز
         self.activated.value = UInt64(0)
         # N-01: همه‌ی فیلدهای بایتی همین لحظه مقداردهی می‌شوند تا schema کم در create رد شود
         self.buyer_key.value = Bytes()
@@ -418,10 +432,11 @@ class Lmarket(ARC4Contract):
         log("EVENT:shipped")
 
     @arc4.abimethod
-    def register_key(self, key: arc4.DynamicBytes) -> None:
+    def register_key(self, key: arc4.DynamicBytes, proof: arc4.DynamicBytes) -> None:
         """
         ثبت کلید عمومی Ed25519: هر طرف فقط برای خودش، فقط پس از فعال‌سازی و فقط یک‌بار.
-        صرفاً ثبت است؛ هیچ پولی جابه‌جا نمی‌شود و هیچ امضایی بررسی نمی‌شود.
+        6j (R-33): کلید فقط با امضای اثبات مالکیت پذیرفته می‌شود (_check_key_proof)؛ هیچ پولی جابه‌جا نمی‌شود.
+        کارمزد باید بودجه‌ی اضافی را بپوشاند (مثل verify_code).
         """
         log("EVENT:register_key_attempt")
 
@@ -431,6 +446,7 @@ class Lmarket(ARC4Contract):
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may register key"
         assert key.native.length == UInt64(32), "key must be 32 bytes"
+        assert proof.native.length == UInt64(64), "proof must be 64 bytes"
 
         if Txn.sender == self.buyer.value:
             assert self.buyer_key_at.value == UInt64(0), "key already registered"
@@ -443,12 +459,13 @@ class Lmarket(ARC4Contract):
             self.seller_key.value = key.native
             self.seller_key_at.value = Global.latest_timestamp
 
+        self._check_key_proof(key.native, proof.native)    # 6j (R-33): ناموفق باشد، کل تراکنش برمی‌گردد
         self._try_lock()
 
         log("EVENT:key_registered")
 
     @arc4.abimethod
-    def rotate_key(self, key: arc4.DynamicBytes) -> None:
+    def rotate_key(self, key: arc4.DynamicBytes, proof: arc4.DynamicBytes) -> None:
         """
         تعویض کلید: هر طرف فقط کلید خودش را، فقط پس از ثبت اول، و فقط با کلیدی متفاوت از کلید فعلی.
         کلید قبلی منسوخ می‌شود؛ زمان کلید فعلی به‌روز و شمارنده‌ی تعویض یکی زیاد می‌شود.
@@ -461,6 +478,7 @@ class Lmarket(ARC4Contract):
         ), "only buyer or seller may rotate key"
         assert self.locked.value == UInt64(0), "key rotation closed after lock"
         assert key.native.length == UInt64(32), "key must be 32 bytes"
+        assert proof.native.length == UInt64(64), "proof must be 64 bytes"
 
         if Txn.sender == self.buyer.value:
             assert self.buyer_key_at.value != UInt64(0), "key not registered"
@@ -479,6 +497,7 @@ class Lmarket(ARC4Contract):
             self.seller_key_at.value = Global.latest_timestamp
             self.seller_key_n.value += UInt64(1)
 
+        self._check_key_proof(key.native, proof.native)    # 6j (R-33)
         log("EVENT:key_rotated")
 
     @arc4.abimethod(readonly=True)
@@ -498,6 +517,12 @@ class Lmarket(ARC4Contract):
         # R-02: قفل فقط وقتی هر دو واریزی به مبلغ توافقی رسیده و هر دو کلید ثبت شده باشد؛
         # از deposit و register_key صدا زده می‌شود، پس ترتیب رسیدن شرط‌ها مهم نیست.
         # مازاد آزاد می‌ماند (قفل یک پرچم است، نه جابه‌جایی پول)
+        # 6i (R-35): قراردادِ هنوز قفل‌نشده پس از lock_by دیگر قفل نمی‌شود؛ چون deposit و register_key این تابع را
+        # صدا می‌زنند، همان دو با «lock window closed» رد می‌شوند و کل تراکنش برمی‌گردد (واریز ثبت نمی‌شود).
+        # قراردادِ از پیش قفل‌شده تحت تأثیر نیست: بسته‌شدن پنجره تسویه‌ی آن را متوقف نمی‌کند.
+        assert (
+            self.locked.value == UInt64(1) or Global.latest_timestamp <= self.lock_by.value
+        ), "lock window closed"
         if (
             self.locked.value == UInt64(0)
             and self.buyer_dep.value >= self.agreed.value
@@ -509,6 +534,21 @@ class Lmarket(ARC4Contract):
             self.locked_at.value = Global.latest_timestamp
             self.locked_by.value = Txn.sender
             log("EVENT:locked")
+
+    @subroutine
+    def _check_key_proof(self, key: Bytes, proof: Bytes) -> None:
+        """6j (R-33): اثبات داشتن کلید خصوصی. پیام: "LMARKET-KEY-V1" | genesis_hash | app_id | فرستنده | کلید
+        (قالب در tests/signing_message.py). پیام به معامله و فرستنده بسته است، پس در معامله‌ای دیگر یا از طرف
+        دیگری قابل استفاده نیست و با پیام کد تأیید ("LMARKET-V1") هم‌دامنه نیست."""
+        ensure_budget(UInt64(2500), OpUpFeeSource.GroupCredit)
+        msg = (
+            Bytes(b"LMARKET-KEY-V1")
+            + Global.genesis_hash
+            + op.itob(Global.current_application_id.id)
+            + Txn.sender.bytes
+            + key
+        )
+        assert op.ed25519verify_bare(msg, proof, key), "invalid key proof"
 
     @subroutine
     def _build_message(self, role: UInt64) -> Bytes:

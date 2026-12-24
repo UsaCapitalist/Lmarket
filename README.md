@@ -64,7 +64,7 @@ lmarket/
 
 ## هزینه‌ی قرارداد (MBR)
 
-- حداقل موجودی قرارداد (MBR) = `1.5997` ALGO برای ساخت معامله، شامل دو box «معامله‌ی باز» (6h) (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
+- حداقل موجودی قرارداد (MBR) = `1.6282` ALGO برای ساخت معامله، شامل دو box «معامله‌ی باز» (6h) (روی حساب کارخانه؛ پرداخت‌کننده همراه `create_deal` می‌پردازد و مازاد برمی‌گردد).
 - حساب خود قرارداد فقط پایه‌ی `0.1` ALGO دارد؛ مبلغ `APP_FUND` (مقدار در `config.py`) به حساب قرارداد واریز می‌شود.
 - هزینه‌ی رجیستری هر کیف پول تازه = `0.1993` ALGO؛ هر جفت تازه = `0.0237` ALGO. بنابراین معامله‌ی اول بین دو کیف پول تازه، علاوه بر `MBR_DEAL`، `0.4223` ALGO برای سه box رجیستری تأمین می‌کند.
 - **معامله‌ی باز (`6h`):** هنگام ساخت، برای خریدار و فروشنده یک `box open:<wallet><app_id>` روی کارخانه ساخته می‌شود و با تسویه یا پاک‌سازی معامله‌ی هرگز‌قفل‌نشده حذف می‌شود؛ پس معامله‌های باز هر کیف پول از نام boxها قابل شمارش است. MBR آن‌ها (`0.0602` ALGO) داخل `MBR_DEAL` است و با `reclaim` برمی‌گردد. کارمزد `delete` معامله‌ی تسویه‌نشده `0.003` ALGO است.
@@ -113,8 +113,8 @@ lmarket/
 | `6h2` | ثبت سابقه‌ی معامله‌ی رهاشده: اعلام بی‌تأیید و برداشت پیش از قفل | تکمیل‌شده؛ تست موفق؛ R-31 باز | مجموعه‌ی کامل ۳۵۰ |
 | `6h3` | «رهاشده»: شمارنده‌ی جدای سازنده و طرف مقابل؛ طرف بی‌کنش نشان نمی‌خورد (R-31، R-36) | ادغام‌شده |  |
 | `6h4` | پایداری حدس شناسه‌ی برنامه در `create_deal` (فقط helper تست) | ادغام‌شده به دستور مالک (۲۰۲۶-۱۲-۱۴)؛ لاگ کامل localnet مالک منتظر | ۳ (بدون زنجیره) |
-| `6i` | مهلت قفل به انتخاب سازنده (R-35) | تصویب‌شده؛ شروع‌نشده |  |
-| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | تصویب‌شده؛ شروع‌نشده |  |
+| `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | انجام و ادغام‌شده | ۱۹ عادی + ۴ زمان‌سفر |
+| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | انجام و ادغام‌شده |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -139,7 +139,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** `6h2` ادغام شد. بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** استیج ۶ تا `6j` کامل و ادغام شد (۴۰۰ آزمون سبز). بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -168,7 +168,7 @@ lmarket/
 
 ### مشکلات شناخته‌شده و کارهای باز
 
-- حافظه‌ی سراسری اکنون **۳۳ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`؛ دو شمارنده‌ی برداشت پیش از قفل در `6g` اضافه شدند) و `config.py` برای یک اسلات حاشیه `GLOBAL_UINTS = 34` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد و **هر فیلد تازه‌ی `GlobalState` را در `create()` مقداردهی کند** (وگرنه خواندنش assert می‌شکند)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) اعداد را می‌سنجد، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (حدود ۳۲۴۲ بایت پس از `6g`؛ سقف دو صفحه ۴۰۹۶ بایت است) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
+- حافظه‌ی سراسری اکنون **۳۴ uint و ۷ بایت** دارد (شمارش از `contracts/lmarket.py`؛ دو شمارنده‌ی برداشت پیش از قفل در `6g` و فیلد `lock_by` در `6i` اضافه شدند) و `config.py` برای یک اسلات حاشیه `GLOBAL_UINTS = 35` و `GLOBAL_BYTES = 7` می‌گوید. هر مرحله‌ای که فیلد اضافه کند باید این دو عدد را بالا ببرد و **هر فیلد تازه‌ی `GlobalState` را در `create()` مقداردهی کند** (وگرنه خواندنش assert می‌شکند)؛ تست تطابق `tests/test_06c2_global_schema.py` (R-24، بسته‌شده در `6c2`) اعداد را می‌سنجد، و در `8a` اعداد دقیق جایگزین می‌شوند، چون هر اسلات اضافه موجودی حداقلِ سازنده را بالا می‌برد. برنامه‌ی تأییدی بزرگ‌تر از یک صفحه‌ی ۲۰۴۸ بایتی است (حدود ۳۴۱۶ بایت پس از `6i`، اندازه‌گیری با puyapy؛ سقف دو صفحه ۴۰۹۶ بایت است) و `deploy` در تست‌ها صفحه‌ی اضافه (`extra_pages`) می‌گیرد؛ هر صفحه‌ی اضافه ۰٫۱ ALGO به حداقل موجودی سازنده می‌افزاید.
 - یافته‌های بررسی‌های مستقل و وضعیت رفع آن‌ها: `docs/RISKS.md`. آیتم‌های برچسب «قبل از 6d» پیش از ساخت کارخانه بسته می‌شوند.
 - هنوز **تست پیش‌پرداخت به آدرس قرارداد** (قبل از ساخته شدن) و تست رقابت در یک بلوک وجود ندارد؛ در مرحله‌ی ۷ می‌آیند.
 - `index.html` هنوز به زنجیره وصل نیست و به `release.json` و `algosim` قدیمی وابسته است. باید بازنویسی شود و هش TEAL را از زنجیره بخواند.
@@ -484,6 +484,10 @@ lmarket/
 | `6g` | Registry: per-wallet and per-pair reputation summary in Factory `box`es, updated by `record_settled` inside the settlement transaction | complete; tests pass (PR #12) | 24 (19 on-chain + 5 pure); 1 time-travel case run separately; full suite 297 |
 | `6h` | Registry: open-deal `box` per party; removed on settle and clean-up | complete; tests pass (PR #13) | 29; full suite 326 |
 | `6h2` | Record abandoned deals: unconfirmed declarations and pre-lock withdrawals | complete; tests pass; R-31 open | full suite 350 |
+| `6h3` | Abandoned deals: separate creator and joined-counterparty counters; an idle counterparty is not marked (R-31, R-36) | merged | 76 passed on the related files |
+| `6h4` | Test debt: `create_deal` helper guesses the app id once and retries only on `invalid Box reference` (test helper only) | merged on the owner's instruction; full localnet log pending | 3 (no chain) |
+| `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | done and merged; owner's log | 19 normal + 4 time-travel |
+| `6j` | Proof of key ownership at registration and rotation (R-33) | done and merged |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |
@@ -508,7 +512,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** `6h2` is complete. Next: fix R-31 (an abandoned deal is recorded against a party that took no action) before deployment, then adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
+**Current path:** Stage 6 is complete and merged through `6j` (400 tests green); next are the adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 
@@ -537,7 +541,7 @@ Each stage adds a few lines to the contract and its own tests. The next stage st
 
 ### Known issues and open work
 
-- The global state currently uses **33 uints and 7 byte slices** after the two stage-6g pre-lock-withdrawal counters; `config.py` allocates `GLOBAL_UINTS = 34` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails) and **must initialize every new `GlobalState` field in `create()`** (reading an unset one asserts). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) checks the allocation, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (about 3242 bytes after `6g`; the two-page cap is 4096 bytes), so the test `deploy` helper calculates `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
+- The global state currently uses **34 uints and 7 byte slices** after the two stage-6g pre-lock-withdrawal counters and the stage-6i `lock_by` field; `config.py` allocates `GLOBAL_UINTS = 35` and `GLOBAL_BYTES = 7` (one spare uint). Every stage that adds fields must raise these numbers (if too small, contract creation fails) and **must initialize every new `GlobalState` field in `create()`** (reading an unset one asserts). The match test `tests/test_06c2_global_schema.py` (R-24, closed in `6c2`) checks the allocation, and stage 8a replaces the numbers with exact values, because every extra slot raises the creator's minimum balance. The approval program exceeds one 2048-byte page (about 3416 bytes after `6i`, measured with puyapy; the two-page cap is 4096 bytes), so the test `deploy` helper calculates `extra_pages`; each extra page adds 0.1 ALGO to the creator's minimum balance.
 - Findings of independent reviews and their fix status: `docs/RISKS.md`. Items labelled "before 6d" are closed before the factory is built.
 - There is still **no test for pre-funding the contract address** (before it exists) and no same-block race test; both arrive in stage 7.
 - `index.html` is not connected to the chain and still depends on the old `release.json` and `algosim`. It must be rewritten to read the TEAL hash from the chain.

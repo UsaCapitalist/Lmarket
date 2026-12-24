@@ -30,7 +30,7 @@ def test_methods_work_before_settlement(alice, bob):
     _, buyer_key = keypair()
     _, seller_key = keypair()
     helpers.register_key(app, bob, buyer_key)
-    helpers.rotate_key(app, bob, os.urandom(32))
+    helpers.rotate_key(app, bob, keypair()[1])                   # 6j: کلید واقعی؛ ساختگی دیگر پذیرفته نمی‌شود
     assert helpers.read_state(app)["buyer_key_n"] == 1
     helpers.register_key(app, alice, seller_key)
     helpers.deposit(app, bob, AGREED)

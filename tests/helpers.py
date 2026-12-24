@@ -8,6 +8,7 @@
 import base64
 import contextlib
 import copy
+import os
 import urllib.request
 import logging
 import pathlib
@@ -30,6 +31,7 @@ sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 import pytest  # noqa: E402
 import registry as rg  # noqa: E402
+import signing_message as sm  # noqa: E402
 import open_registry as orr  # noqa: E402
 
 log = logging.getLogger("lmarket.test")
@@ -155,11 +157,12 @@ def shared_factory() -> int:
     return app_id
 
 
-def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
+def deploy(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
+           lock_secs: int | None = None) -> int:
     """معامله را از طریق کارخانه می‌سازد (create_deal با پرداخت MBR_DEAL) و app_id را برمی‌گرداند.
     اگر منطق رد کند AlgodHTTPError می‌دهد؛ ردهای کارخانه با program="Factory" سنجیده می‌شوند."""
     log.debug("deploy by=%s buyer=%s seller=%s agreed=%d due=%d", creator.name, buyer[:8], seller[:8], agreed, due_secs)
-    return create_deal(shared_factory(), creator, buyer, seller, agreed, due_secs, burn)
+    return create_deal(shared_factory(), creator, buyer, seller, agreed, due_secs, burn, lock_secs=lock_secs)
 
 
 def app_address(app_id: int) -> str:
@@ -298,34 +301,54 @@ def mark_shipped(app_id: int, who: Actor) -> None:
     _declare(app_id, who, "mark_shipped()void")
 
 
-def register_key(app_id: int, who: Actor, key: bytes) -> None:
-    """مرحله‌ی 5a: ثبت کلید عمومی Ed25519 (آرگومان: byte[])."""
+KEY_FEE = 5_000     # 6j: اثبات مالکیت کلید بودجه‌ی اضافی می‌خواهد (مثل VERIFY_FEE)
+KEY_SECRETS: dict = {}   # کلید عمومی -> کلید خصوصی؛ هر تولیدکننده‌ی کلید در تست‌ها باید remember_key صدا بزند
+
+
+def remember_key(signing_key) -> bytes:
+    """کلید خصوصی nacl را نگه می‌دارد تا register_key و rotate_key خودشان اثبات مالکیت را امضا کنند؛ کلید عمومی را برمی‌گرداند."""
+    pk = bytes(signing_key.verify_key)
+    KEY_SECRETS[pk] = signing_key
+    return pk
+
+
+def key_proof(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> bytes:
+    """امضای اثبات مالکیت (6j). برای کلیدی که کلید خصوصی‌اش شناخته نیست، ۶۴ بایت صفر می‌فرستد
+    (برای تست‌های ردشدنی که پیش از بررسی امضا رد می‌شوند)؛ ثبت واقعی چنین کلیدی با «invalid key proof» رد می‌شود."""
+    if proof is not None:
+        return proof
+    sk = KEY_SECRETS.get(bytes(key))
+    if sk is None:
+        return bytes(64)
+    msg = sm.build_key_proof_message(genesis_hash(), app_id, encoding.decode_address(who.address), bytes(key))
+    return sk.sign(msg).signature
+
+
+def _key_call(method: str, app_id: int, who: Actor, key: bytes, proof: bytes | None) -> None:
     c = algod_client()
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = KEY_FEE
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
-        method=abi.Method.from_signature("register_key(byte[])void"),
+        method=abi.Method.from_signature(method),
         sender=who.address,
-        sp=c.suggested_params(),
+        sp=sp,
         signer=who.signer,
-        method_args=[key],
+        method_args=[key, key_proof(app_id, who, key, proof)],
     )
     atc.execute(c, 4)
 
 
-def rotate_key(app_id: int, who: Actor, key: bytes) -> None:
-    """مرحله‌ی 5a2: تعویض کلید عمومی Ed25519 (آرگومان: byte[])."""
-    c = algod_client()
-    atc = AtomicTransactionComposer()
-    atc.add_method_call(
-        app_id=app_id,
-        method=abi.Method.from_signature("rotate_key(byte[])void"),
-        sender=who.address,
-        sp=c.suggested_params(),
-        signer=who.signer,
-        method_args=[key],
-    )
-    atc.execute(c, 4)
+def register_key(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> None:
+    """مرحله‌ی 5a/6j: ثبت کلید عمومی Ed25519 با اثبات مالکیت (آرگومان‌ها: byte[]، byte[])."""
+    _key_call("register_key(byte[],byte[])void", app_id, who, key, proof)
+
+
+def rotate_key(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> None:
+    """مرحله‌ی 5a2/6j: تعویض کلید عمومی Ed25519 با اثبات مالکیت (آرگومان‌ها: byte[]، byte[])."""
+    _key_call("rotate_key(byte[],byte[])void", app_id, who, key, proof)
 
 
 def genesis_hash() -> bytes:
@@ -595,16 +618,17 @@ def withdraw_logs(app_id: int, who: Actor, amount: int) -> list:
 FACTORY_NAME = "Factory"
 _FACTORY_APP_IDS: set = set()   # شناسه‌ی کارخانه‌هایی که این نشست ساخته؛ برای انتخاب نقشه‌ی منبع در failure_reason
 FACTORY_FUND = 2 * ALGO          # موجودی اولیه‌ی حساب کارخانه (فقط برای حداقل موجودی خودش؛ مدیری برای برداشت نیست)
-CREATE_DEAL_SIG = "create_deal(pay,address,address,uint64,uint64,uint64)uint64"
+CREATE_DEAL_SIG = "create_deal(pay,address,address,uint64,uint64,uint64,uint64)uint64"   # 6i: آرگومان آخر lock_secs
 CREATE_DEAL_FEE = 3_000          # کارمزد ثابت فراخوانی: تراکنش بیرونی + ساخت داخلی + بازگشت داخلی مازاد (فراخواننده می‌پردازد)
 DEAL_BOX_PREFIX = b"deal:"
 
 
-DIRECT_CREATE_SIG = "create(address,address,address,uint64,uint64,uint64)void"
+DIRECT_CREATE_SIG = "create(address,address,address,uint64,uint64,uint64,uint64)void"   # 6i: آرگومان آخر lock_secs
 
 
-def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0) -> int:
-    """ساخت مستقیم Lmarket بدون کارخانه، با امضای شش‌آرگومانی فعلی. فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
+def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
+                  lock_secs: int | None = None) -> int:
+    """ساخت مستقیم Lmarket بدون کارخانه، با امضای هفت‌آرگومانی فعلی. فقط برای آزمودن این‌که ساخت مستقیم رد می‌شود."""
     c = algod_client()
     approval, clear = compile_teal("approval"), compile_teal("clear")
     atc = AtomicTransactionComposer()
@@ -614,7 +638,8 @@ def deploy_direct(creator: Actor, buyer: str, seller: str, agreed: int, due_secs
         sender=creator.address,
         sp=c.suggested_params(),
         signer=creator.signer,
-        method_args=[creator.address, buyer, seller, agreed, due_secs, burn],
+        method_args=[creator.address, buyer, seller, agreed, due_secs, burn,
+                     config.MAX_DUE_SECS if lock_secs is None else lock_secs],
         on_complete=transaction.OnComplete.NoOpOC,
         approval_program=approval,
         clear_program=clear,
@@ -668,29 +693,38 @@ def deal_box_name(app_id: int) -> bytes:
     return DEAL_BOX_PREFIX + app_id.to_bytes(8, "big")
 
 
+_BOX_REF_RE = re.compile(r"invalid Box reference 0x6465616c3a([0-9a-f]{16})")
+
+
 def create_deal(*args, **kwargs) -> int:
     """
-    6h4: حدس next_app_id ممکن است با تراکنش‌های هم‌زمان یا بلوک عقب‌مانده غلط شود. فقط برای همین خطا
-    (ارجاع box نامعتبر) تا سه بار دوباره حدس می‌زند؛ هر خطای دیگر، از جمله ردهای مورد انتظار تست‌ها، فوراً
-    بالا می‌رود. منطق قرارداد و مقدارهای مورد انتظار تست‌ها تغییر نمی‌کند.
+    6h4/6k: حدس next_app_id (شمارنده‌ی بلوک + ۳) در چند تست ثابت غلط است (لاگ مالک ۲۰۲۶-۱۲-۲۴). پیام خطای AVM
+    خودِ شناسه‌ی واقعی را در نام box ‏`deal:<id>` دارد؛ پس فقط برای این خطا همان شناسه را می‌خوانیم و
+    دوباره می‌فرستیم (ارسال ردشده بلوک نمی‌سازد، پس شناسه عوض نمی‌شود). هر خطای دیگر، از جمله ردهای مورد
+    انتظار تست‌ها، فوراً بالا می‌رود. منطق قرارداد و مقدارهای مورد انتظار تست‌ها تغییر نمی‌کند.
     """
     for attempt in range(3):
         try:
             return _create_deal_once(*args, **kwargs)
         except AlgodHTTPError as err:
-            if "invalid Box reference" not in str(err) or attempt == 2:
+            m = _BOX_REF_RE.search(str(err))
+            if m is None or attempt == 2:
                 raise
-            log.debug("create_deal: app id guess was stale, retrying (%d)", attempt + 1)
+            kwargs["app_id_hint"] = int(m.group(1), 16)
+            log.debug("create_deal: app id guess was wrong, retrying with id from the error (%d)",
+                      kwargs["app_id_hint"])
 
 
 def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
                       pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
-                      close_to: str | None = None) -> int:
+                      close_to: str | None = None, lock_secs: int | None = None,
+                      app_id_hint: int | None = None) -> int:
     """
     مرحله‌ی 6e: پرداخت به کارخانه + create_deal در یک گروه؛ app_id معامله را برمی‌گرداند.
     pay_amount پیش‌فرض expected_mbr_deal() است؛ receiver، pay_from و close_to برای آزمودن پرداخت نادرست.
     close_to: پرداخت حساب فرستنده را می‌بندد؛ پس کل کارمزد گروه روی خود پرداخت جمع می‌شود (fee pooling) و
     کارمزد فراخوانی صفر است، وگرنه گروه پیش از رسیدن به شرط قرارداد با overspend رد می‌شود.
+    6i: lock_secs (مهلت قفل) پیش‌فرض config.MAX_DUE_SECS است تا رفتار همه‌ی تست‌های پیشین عوض نشود.
     """
     c = algod_client()
     sp = c.suggested_params()
@@ -705,21 +739,27 @@ def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agre
         pay_sp.flat_fee = True
         pay_sp.fee = sp.min_fee + CREATE_DEAL_FEE
         call_sp.fee = 0
-    guess = next_app_id()                                         # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند
-    atc = AtomicTransactionComposer()
-    pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
-                                 close_remainder_to=close_to)
-    atc.add_method_call(
-        app_id=factory_id,
-        method=abi.Method.from_signature(CREATE_DEAL_SIG),
-        sender=who.address,
-        sp=call_sp,
-        signer=who.signer,
-        method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn],
-        boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
-               (0, pair_box_name(buyer, seller)),
-               (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
-    )
+    def build(guess: int) -> AtomicTransactionComposer:
+        atc = AtomicTransactionComposer()
+        pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
+                                     close_remainder_to=close_to)
+        atc.add_method_call(
+            app_id=factory_id,
+            method=abi.Method.from_signature(CREATE_DEAL_SIG),
+            sender=who.address,
+            sp=call_sp,
+            signer=who.signer,
+            method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn,
+                         config.MAX_DUE_SECS if lock_secs is None else lock_secs],
+            boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
+                   (0, pair_box_name(buyer, seller)),
+                   (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
+        )
+        return atc
+
+    # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند. app_id_hint (6k) از پیام خطای تلاش پیشین می‌آید.
+    guess = app_id_hint if app_id_hint is not None else next_app_id()
+    atc = build(guess)
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
     log.debug("create_deal by=%s factory=%d app_id=%d", who.name, factory_id, app_id)
@@ -945,6 +985,14 @@ def set_timestamp_offset(seconds: int) -> None:
         headers={"X-Algo-API-Token": config.ALGOD_TOKEN})
     with urllib.request.urlopen(req, timeout=30) as res:
         assert res.status == 200, f"could not set timestamp offset: HTTP {res.status}"
+    if seconds:
+        # 6k: Global.latest_timestamp زمان بلوک «پیشین» است؛ پس یک بلوک خالی با زمان تازه می‌سازیم تا
+        # فراخوانی بعدی همان زمان را ببیند (بدون آن، اثر offset یک بلوک دیرتر دیده می‌شد).
+        d = dispenser()
+        c = algod_client()
+        txn = transaction.PaymentTxn(d.address, c.suggested_params(), d.address, 0, note=os.urandom(8))
+        txid = c.send_transaction(d.signer.sign_transactions([txn], [0])[0])
+        transaction.wait_for_confirmation(c, txid, 4)
 
 
 # ------------------------------------------------------------------ مرحله‌ی 6h: معامله‌ی باز (فقط خواندن)

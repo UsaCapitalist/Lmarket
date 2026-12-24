@@ -53,7 +53,8 @@ def test_teal_keeps_assert_messages():
                 "withdraw exceeds deposit", "only buyer or seller may withdraw", "withdraw exceeds free balance",
                 "only buyer may mark paid", "mark paid requires lock", "already marked paid",
                 "only seller may mark shipped", "mark shipped requires lock", "already marked shipped",
-                "already settled", "deposit below agreed", "payment may not close remainder"):
+                "already settled", "deposit below agreed", "payment may not close remainder",
+                "lock_secs below minimum", "lock_secs above maximum", "lock window closed"):   # 6i (R-35)
         assert msg in teal, f"assert message {msg!r} missing from approval TEAL"
 
 

@@ -14,7 +14,7 @@ DAY = 86_400
 
 def keypair():
     sk = SigningKey.generate()
-    return sk, bytes(sk.verify_key)
+    return sk, helpers.remember_key(sk)
 
 
 def sign(sk, msg: bytes) -> bytes:
