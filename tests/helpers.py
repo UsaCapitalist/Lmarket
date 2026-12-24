@@ -25,7 +25,6 @@ from algosdk.atomic_transaction_composer import (
 from algosdk.error import AlgodHTTPError
 from algosdk.source_map import SourceMap
 from algosdk.v2client import algod
-from algosdk.v2client.models import SimulateRequest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -694,41 +693,32 @@ def deal_box_name(app_id: int) -> bytes:
     return DEAL_BOX_PREFIX + app_id.to_bytes(8, "big")
 
 
-def _simulated_app_id(atc: AtomicTransactionComposer) -> int | None:
-    """
-    شناسه‌ی برنامه‌ای که گروه می‌سازد، از simulate با allow_unnamed_resources (ارجاع box حدسی مهم نیست).
-    هر شکست (از جمله رد شدن مورد انتظار تست) None می‌دهد تا ارسال واقعی همان خطای همیشگی را بدهد.
-    """
-    try:
-        req = SimulateRequest(txn_groups=[], allow_unnamed_resources=True)
-        res = atc.simulate(algod_client(), req).simulate_response
-        for item in res["txn-groups"][0]["txn-results"]:
-            for inner in item["txn-result"].get("inner-txns", []):
-                if inner.get("application-index"):
-                    return int(inner["application-index"])
-    except Exception as err:  # noqa: BLE001 - فقط برای بازگشت به حدس
-        log.debug("create_deal: simulate could not tell the app id (%s)", type(err).__name__)
-    return None
+_BOX_REF_RE = re.compile(r"invalid Box reference 0x6465616c3a([0-9a-f]{16})")
 
 
 def create_deal(*args, **kwargs) -> int:
     """
-    6h4: حدس next_app_id ممکن است با تراکنش‌های هم‌زمان یا بلوک عقب‌مانده غلط شود. فقط برای همین خطا
-    (ارجاع box نامعتبر) تا سه بار دوباره حدس می‌زند؛ هر خطای دیگر، از جمله ردهای مورد انتظار تست‌ها، فوراً
-    بالا می‌رود. منطق قرارداد و مقدارهای مورد انتظار تست‌ها تغییر نمی‌کند.
+    6h4/6k: حدس next_app_id (شمارنده‌ی بلوک + ۳) در چند تست ثابت غلط است (لاگ مالک ۲۰۲۶-۱۲-۲۴). پیام خطای AVM
+    خودِ شناسه‌ی واقعی را در نام box ‏`deal:<id>` دارد؛ پس فقط برای این خطا همان شناسه را می‌خوانیم و
+    دوباره می‌فرستیم (ارسال ردشده بلوک نمی‌سازد، پس شناسه عوض نمی‌شود). هر خطای دیگر، از جمله ردهای مورد
+    انتظار تست‌ها، فوراً بالا می‌رود. منطق قرارداد و مقدارهای مورد انتظار تست‌ها تغییر نمی‌کند.
     """
     for attempt in range(3):
         try:
             return _create_deal_once(*args, **kwargs)
         except AlgodHTTPError as err:
-            if "invalid Box reference" not in str(err) or attempt == 2:
+            m = _BOX_REF_RE.search(str(err))
+            if m is None or attempt == 2:
                 raise
-            log.debug("create_deal: app id guess was stale, retrying (%d)", attempt + 1)
+            kwargs["app_id_hint"] = int(m.group(1), 16)
+            log.debug("create_deal: app id guess was wrong, retrying with id from the error (%d)",
+                      kwargs["app_id_hint"])
 
 
 def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agreed: int, due_secs: int, burn: int = 0,
                       pay_amount: int | None = None, receiver: str | None = None, pay_from: Actor | None = None,
-                      close_to: str | None = None, lock_secs: int | None = None) -> int:
+                      close_to: str | None = None, lock_secs: int | None = None,
+                      app_id_hint: int | None = None) -> int:
     """
     مرحله‌ی 6e: پرداخت به کارخانه + create_deal در یک گروه؛ app_id معامله را برمی‌گرداند.
     pay_amount پیش‌فرض expected_mbr_deal() است؛ receiver، pay_from و close_to برای آزمودن پرداخت نادرست.
@@ -767,9 +757,9 @@ def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agre
         )
         return atc
 
-    guess = next_app_id()                                         # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند
-    discovered = _simulated_app_id(build(guess))                  # 6k: شناسه‌ی واقعی از simulate؛ شکست ⇒ همان حدس
-    atc = build(discovered if discovered is not None else guess)
+    # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند. app_id_hint (6k) از پیام خطای تلاش پیشین می‌آید.
+    guess = app_id_hint if app_id_hint is not None else next_app_id()
+    atc = build(guess)
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
     log.debug("create_deal by=%s factory=%d app_id=%d", who.name, factory_id, app_id)
