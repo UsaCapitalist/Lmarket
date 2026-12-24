@@ -432,10 +432,11 @@ class Lmarket(ARC4Contract):
         log("EVENT:shipped")
 
     @arc4.abimethod
-    def register_key(self, key: arc4.DynamicBytes) -> None:
+    def register_key(self, key: arc4.DynamicBytes, proof: arc4.DynamicBytes) -> None:
         """
         ثبت کلید عمومی Ed25519: هر طرف فقط برای خودش، فقط پس از فعال‌سازی و فقط یک‌بار.
-        صرفاً ثبت است؛ هیچ پولی جابه‌جا نمی‌شود و هیچ امضایی بررسی نمی‌شود.
+        6j (R-33): کلید فقط با امضای اثبات مالکیت پذیرفته می‌شود (_check_key_proof)؛ هیچ پولی جابه‌جا نمی‌شود.
+        کارمزد باید بودجه‌ی اضافی را بپوشاند (مثل verify_code).
         """
         log("EVENT:register_key_attempt")
 
@@ -445,6 +446,7 @@ class Lmarket(ARC4Contract):
             Txn.sender == self.buyer.value or Txn.sender == self.seller.value
         ), "only buyer or seller may register key"
         assert key.native.length == UInt64(32), "key must be 32 bytes"
+        assert proof.native.length == UInt64(64), "proof must be 64 bytes"
 
         if Txn.sender == self.buyer.value:
             assert self.buyer_key_at.value == UInt64(0), "key already registered"
@@ -457,12 +459,13 @@ class Lmarket(ARC4Contract):
             self.seller_key.value = key.native
             self.seller_key_at.value = Global.latest_timestamp
 
+        self._check_key_proof(key.native, proof.native)    # 6j (R-33): ناموفق باشد، کل تراکنش برمی‌گردد
         self._try_lock()
 
         log("EVENT:key_registered")
 
     @arc4.abimethod
-    def rotate_key(self, key: arc4.DynamicBytes) -> None:
+    def rotate_key(self, key: arc4.DynamicBytes, proof: arc4.DynamicBytes) -> None:
         """
         تعویض کلید: هر طرف فقط کلید خودش را، فقط پس از ثبت اول، و فقط با کلیدی متفاوت از کلید فعلی.
         کلید قبلی منسوخ می‌شود؛ زمان کلید فعلی به‌روز و شمارنده‌ی تعویض یکی زیاد می‌شود.
@@ -475,6 +478,7 @@ class Lmarket(ARC4Contract):
         ), "only buyer or seller may rotate key"
         assert self.locked.value == UInt64(0), "key rotation closed after lock"
         assert key.native.length == UInt64(32), "key must be 32 bytes"
+        assert proof.native.length == UInt64(64), "proof must be 64 bytes"
 
         if Txn.sender == self.buyer.value:
             assert self.buyer_key_at.value != UInt64(0), "key not registered"
@@ -493,6 +497,7 @@ class Lmarket(ARC4Contract):
             self.seller_key_at.value = Global.latest_timestamp
             self.seller_key_n.value += UInt64(1)
 
+        self._check_key_proof(key.native, proof.native)    # 6j (R-33)
         log("EVENT:key_rotated")
 
     @arc4.abimethod(readonly=True)
@@ -529,6 +534,21 @@ class Lmarket(ARC4Contract):
             self.locked_at.value = Global.latest_timestamp
             self.locked_by.value = Txn.sender
             log("EVENT:locked")
+
+    @subroutine
+    def _check_key_proof(self, key: Bytes, proof: Bytes) -> None:
+        """6j (R-33): اثبات داشتن کلید خصوصی. پیام: "LMARKET-KEY-V1" | genesis_hash | app_id | فرستنده | کلید
+        (قالب در tests/signing_message.py). پیام به معامله و فرستنده بسته است، پس در معامله‌ای دیگر یا از طرف
+        دیگری قابل استفاده نیست و با پیام کد تأیید ("LMARKET-V1") هم‌دامنه نیست."""
+        ensure_budget(UInt64(2500), OpUpFeeSource.GroupCredit)
+        msg = (
+            Bytes(b"LMARKET-KEY-V1")
+            + Global.genesis_hash
+            + op.itob(Global.current_application_id.id)
+            + Txn.sender.bytes
+            + key
+        )
+        assert op.ed25519verify_bare(msg, proof, key), "invalid key proof"
 
     @subroutine
     def _build_message(self, role: UInt64) -> Bytes:

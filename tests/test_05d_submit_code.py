@@ -29,7 +29,7 @@ R_FROZEN = "key frozen after code"
 
 def keypair():
     sk = SigningKey.generate()
-    return sk, bytes(sk.verify_key)
+    return sk, helpers.remember_key(sk)
 
 
 def sign(sk, msg: bytes) -> bytes:

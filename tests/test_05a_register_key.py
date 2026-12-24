@@ -3,7 +3,7 @@
 هر رد‌شدن پیام assert مورد انتظار را می‌سنجد، یک شاهد موفق دارد، و ثابت می‌کند حالت دست‌نخورده ماند.
 کلید پیش از ثبت در حافظه وجود ندارد؛ read_state کلید ۳۲بایتی را به صورت آدرس برمی‌گرداند.
 """
-from algosdk import account, encoding
+from nacl.signing import SigningKey
 
 import config
 import helpers
@@ -20,8 +20,7 @@ R_TWICE = "key already registered"
 
 def new_key() -> bytes:
     """یک کلید عمومی ۳۲بایتی تازه (مقدار دقیق مهم نیست؛ فقط ثبت می‌شود)."""
-    _, addr = account.generate_account()
-    return encoding.decode_address(addr)
+    return helpers.remember_key(SigningKey.generate())   # 6j: کلید خصوصی برای اثبات مالکیت نگه داشته می‌شود
 
 
 def as_state(key: bytes) -> bytes:
@@ -99,7 +98,7 @@ def test_key_must_be_exactly_32_bytes(alice, bob):
         with rejected(R_LEN):
             helpers.register_key(app, bob, bad)
     assert helpers.read_state(app)["buyer_key_at"] == 0
-    helpers.register_key(app, bob, b"\x01" * 32)                  # شاهد: دقیقاً ۳۲ بایت
+    helpers.register_key(app, bob, new_key())                     # شاهد: دقیقاً ۳۲ بایت (6j: کلید واقعی)
     assert helpers.read_state(app)["buyer_key_at"] > 0
 
 

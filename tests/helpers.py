@@ -30,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 import config  # noqa: E402
 import pytest  # noqa: E402
 import registry as rg  # noqa: E402
+import signing_message as sm  # noqa: E402
 import open_registry as orr  # noqa: E402
 
 log = logging.getLogger("lmarket.test")
@@ -299,34 +300,54 @@ def mark_shipped(app_id: int, who: Actor) -> None:
     _declare(app_id, who, "mark_shipped()void")
 
 
-def register_key(app_id: int, who: Actor, key: bytes) -> None:
-    """مرحله‌ی 5a: ثبت کلید عمومی Ed25519 (آرگومان: byte[])."""
+KEY_FEE = 5_000     # 6j: اثبات مالکیت کلید بودجه‌ی اضافی می‌خواهد (مثل VERIFY_FEE)
+KEY_SECRETS: dict = {}   # کلید عمومی -> کلید خصوصی؛ هر تولیدکننده‌ی کلید در تست‌ها باید remember_key صدا بزند
+
+
+def remember_key(signing_key) -> bytes:
+    """کلید خصوصی nacl را نگه می‌دارد تا register_key و rotate_key خودشان اثبات مالکیت را امضا کنند؛ کلید عمومی را برمی‌گرداند."""
+    pk = bytes(signing_key.verify_key)
+    KEY_SECRETS[pk] = signing_key
+    return pk
+
+
+def key_proof(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> bytes:
+    """امضای اثبات مالکیت (6j). برای کلیدی که کلید خصوصی‌اش شناخته نیست، ۶۴ بایت صفر می‌فرستد
+    (برای تست‌های ردشدنی که پیش از بررسی امضا رد می‌شوند)؛ ثبت واقعی چنین کلیدی با «invalid key proof» رد می‌شود."""
+    if proof is not None:
+        return proof
+    sk = KEY_SECRETS.get(bytes(key))
+    if sk is None:
+        return bytes(64)
+    msg = sm.build_key_proof_message(genesis_hash(), app_id, encoding.decode_address(who.address), bytes(key))
+    return sk.sign(msg).signature
+
+
+def _key_call(method: str, app_id: int, who: Actor, key: bytes, proof: bytes | None) -> None:
     c = algod_client()
+    sp = c.suggested_params()
+    sp.flat_fee = True
+    sp.fee = KEY_FEE
     atc = AtomicTransactionComposer()
     atc.add_method_call(
         app_id=app_id,
-        method=abi.Method.from_signature("register_key(byte[])void"),
+        method=abi.Method.from_signature(method),
         sender=who.address,
-        sp=c.suggested_params(),
+        sp=sp,
         signer=who.signer,
-        method_args=[key],
+        method_args=[key, key_proof(app_id, who, key, proof)],
     )
     atc.execute(c, 4)
 
 
-def rotate_key(app_id: int, who: Actor, key: bytes) -> None:
-    """مرحله‌ی 5a2: تعویض کلید عمومی Ed25519 (آرگومان: byte[])."""
-    c = algod_client()
-    atc = AtomicTransactionComposer()
-    atc.add_method_call(
-        app_id=app_id,
-        method=abi.Method.from_signature("rotate_key(byte[])void"),
-        sender=who.address,
-        sp=c.suggested_params(),
-        signer=who.signer,
-        method_args=[key],
-    )
-    atc.execute(c, 4)
+def register_key(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> None:
+    """مرحله‌ی 5a/6j: ثبت کلید عمومی Ed25519 با اثبات مالکیت (آرگومان‌ها: byte[]، byte[])."""
+    _key_call("register_key(byte[],byte[])void", app_id, who, key, proof)
+
+
+def rotate_key(app_id: int, who: Actor, key: bytes, proof: bytes | None = None) -> None:
+    """مرحله‌ی 5a2/6j: تعویض کلید عمومی Ed25519 با اثبات مالکیت (آرگومان‌ها: byte[]، byte[])."""
+    _key_call("rotate_key(byte[],byte[])void", app_id, who, key, proof)
 
 
 def genesis_hash() -> bytes:

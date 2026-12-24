@@ -114,7 +114,7 @@ lmarket/
 | `6h3` | «رهاشده»: شمارنده‌ی جدای سازنده و طرف مقابل؛ طرف بی‌کنش نشان نمی‌خورد (R-31، R-36) | ادغام‌شده |  |
 | `6h4` | پایداری حدس شناسه‌ی برنامه در `create_deal` (فقط helper تست) | ادغام‌شده به دستور مالک (۲۰۲۶-۱۲-۱۴)؛ لاگ کامل localnet مالک منتظر | ۳ (بدون زنجیره) |
 | `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | نوشته شد؛ منتظر لاگ مالک | ۱۹ عادی + ۴ زمان‌سفر |
-| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | تصویب‌شده؛ شروع‌نشده |  |
+| `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | نوشته شد؛ منتظر لاگ مالک |  |
 | `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -487,7 +487,7 @@ lmarket/
 | `6h3` | Abandoned deals: separate creator and joined-counterparty counters; an idle counterparty is not marked (R-31, R-36) | merged | 76 passed on the related files |
 | `6h4` | Test debt: `create_deal` helper guesses the app id once and retries only on `invalid Box reference` (test helper only) | merged on the owner's instruction; full localnet log pending | 3 (no chain) |
 | `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | written; waits for the owner's log | 19 normal + 4 time-travel |
-| `6j` | Proof of key ownership at registration and rotation (R-33) | approved; not started |  |
+| `6j` | Proof of key ownership at registration and rotation (R-33) | written; awaiting owner log |  |
 | `7a` | Adversarial: forged code and code from another contract, end to end | planned; tests not run |  |
 | `7b` | Adversarial: pre-funding the contract address | planned; tests not run |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | planned; tests not run |  |

@@ -3,7 +3,7 @@
 هر رد‌شدن پیام assert مورد انتظار را می‌سنجد، یک شاهد موفق دارد، و ثابت می‌کند حالت دست‌نخورده ماند.
 read_state کلید ۳۲بایتی را به صورت آدرس برمی‌گرداند. شمارنده‌ی *_key_n پیش از تعویض اول ۰ است.
 """
-from algosdk import account, encoding
+from nacl.signing import SigningKey
 
 import config
 import helpers
@@ -19,8 +19,7 @@ R_SAME = "new key must differ"
 
 
 def new_key() -> bytes:
-    _, addr = account.generate_account()
-    return encoding.decode_address(addr)
+    return helpers.remember_key(SigningKey.generate())   # 6j: کلید خصوصی برای اثبات مالکیت نگه داشته می‌شود
 
 
 def as_state(key: bytes) -> bytes:
@@ -116,7 +115,7 @@ def test_rotated_key_must_be_exactly_32_bytes(alice, bob):
             helpers.rotate_key(app, bob, bad)
     s = helpers.read_state(app)
     assert s["buyer_key"] == as_state(k) and s["buyer_key_n"] == 0
-    helpers.rotate_key(app, bob, b"\x02" * 32)                    # شاهد
+    helpers.rotate_key(app, bob, new_key())                       # شاهد (6j: کلید ۳۲بایتیِ واقعی؛ مقدار ساختگی اکنون رد می‌شود)
 
 
 def test_new_key_must_differ_from_current(alice, bob):
