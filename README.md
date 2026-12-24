@@ -119,7 +119,7 @@ lmarket/
 | `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | نوشته شد؛ منتظر لاگ مالک |  |
 | `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | نوشته شد؛ منتظر لاگ مالک |  |
 | `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | پوشش پیشین در `06b` |  |
-| `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
+| `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | پوشش پیشین در `06d`..`06g`؛ یک تست هدیه در `7b` |  |
 | `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | پوشش پیشین در `06c2` |  |
 | `7g` | تست خصمانه: رفتار پس از تسویه | نوشته شد؛ منتظر لاگ مالک |  |
 | `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -491,9 +491,9 @@ lmarket/
 | `7a` | Adversarial: forged code and code from another contract, end to end | written; awaiting owner log |  |
 | `7b` | Adversarial: pre-funding the contract address | written; awaiting owner log |  |
 | `7c` | Adversarial: two transactions racing in one block (group) | written; awaiting owner log |  |
-| `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | written; awaiting owner log |  |
-| `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | planned; tests not run |  |
-| `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | written; awaiting owner log |  |
+| `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | covered by earlier tests |  |
+| `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | covered by earlier tests; one new donation test in 7b |  |
+| `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | covered by earlier tests |  |
 | `7g` | Adversarial: behaviour after settlement | written; awaiting owner log |  |
 | `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned; tests not run |  |
 | `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned; tests not run |  |
