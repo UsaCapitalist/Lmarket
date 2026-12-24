@@ -8,6 +8,7 @@
 import base64
 import contextlib
 import copy
+import os
 import urllib.request
 import logging
 import pathlib
@@ -24,6 +25,7 @@ from algosdk.atomic_transaction_composer import (
 from algosdk.error import AlgodHTTPError
 from algosdk.source_map import SourceMap
 from algosdk.v2client import algod
+from algosdk.v2client.models import SimulateRequest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -692,6 +694,23 @@ def deal_box_name(app_id: int) -> bytes:
     return DEAL_BOX_PREFIX + app_id.to_bytes(8, "big")
 
 
+def _simulated_app_id(atc: AtomicTransactionComposer) -> int | None:
+    """
+    شناسه‌ی برنامه‌ای که گروه می‌سازد، از simulate با allow_unnamed_resources (ارجاع box حدسی مهم نیست).
+    هر شکست (از جمله رد شدن مورد انتظار تست) None می‌دهد تا ارسال واقعی همان خطای همیشگی را بدهد.
+    """
+    try:
+        req = SimulateRequest(txn_groups=[], allow_unnamed_resources=True)
+        res = atc.simulate(algod_client(), req).simulate_response
+        for item in res["txn-groups"][0]["txn-results"]:
+            for inner in item["txn-result"].get("inner-txns", []):
+                if inner.get("application-index"):
+                    return int(inner["application-index"])
+    except Exception as err:  # noqa: BLE001 - فقط برای بازگشت به حدس
+        log.debug("create_deal: simulate could not tell the app id (%s)", type(err).__name__)
+    return None
+
+
 def create_deal(*args, **kwargs) -> int:
     """
     6h4: حدس next_app_id ممکن است با تراکنش‌های هم‌زمان یا بلوک عقب‌مانده غلط شود. فقط برای همین خطا
@@ -730,22 +749,27 @@ def _create_deal_once(factory_id: int, who: Actor, buyer: str, seller: str, agre
         pay_sp.flat_fee = True
         pay_sp.fee = sp.min_fee + CREATE_DEAL_FEE
         call_sp.fee = 0
+    def build(guess: int) -> AtomicTransactionComposer:
+        atc = AtomicTransactionComposer()
+        pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
+                                     close_remainder_to=close_to)
+        atc.add_method_call(
+            app_id=factory_id,
+            method=abi.Method.from_signature(CREATE_DEAL_SIG),
+            sender=who.address,
+            sp=call_sp,
+            signer=who.signer,
+            method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn,
+                         config.MAX_DUE_SECS if lock_secs is None else lock_secs],
+            boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
+                   (0, pair_box_name(buyer, seller)),
+                   (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
+        )
+        return atc
+
     guess = next_app_id()                                         # یک بار؛ هر سه ارجاع box باید یک شناسه داشته باشند
-    atc = AtomicTransactionComposer()
-    pay = transaction.PaymentTxn(payer.address, pay_sp, receiver or app_address(factory_id), amount,
-                                 close_remainder_to=close_to)
-    atc.add_method_call(
-        app_id=factory_id,
-        method=abi.Method.from_signature(CREATE_DEAL_SIG),
-        sender=who.address,
-        sp=call_sp,
-        signer=who.signer,
-        method_args=[TransactionWithSigner(pay, payer.signer), buyer, seller, agreed, due_secs, burn,
-                     config.MAX_DUE_SECS if lock_secs is None else lock_secs],
-        boxes=[(0, deal_box_name(guess)), (0, rep_box_name(buyer)), (0, rep_box_name(seller)),
-               (0, pair_box_name(buyer, seller)),
-               (0, open_box_name(buyer, guess)), (0, open_box_name(seller, guess))],
-    )
+    discovered = _simulated_app_id(build(guess))                  # 6k: شناسه‌ی واقعی از simulate؛ شکست ⇒ همان حدس
+    atc = build(discovered if discovered is not None else guess)
     result = atc.execute(c, 4)
     app_id = result.abi_results[0].return_value
     log.debug("create_deal by=%s factory=%d app_id=%d", who.name, factory_id, app_id)
@@ -971,6 +995,14 @@ def set_timestamp_offset(seconds: int) -> None:
         headers={"X-Algo-API-Token": config.ALGOD_TOKEN})
     with urllib.request.urlopen(req, timeout=30) as res:
         assert res.status == 200, f"could not set timestamp offset: HTTP {res.status}"
+    if seconds:
+        # 6k: Global.latest_timestamp زمان بلوک «پیشین» است؛ پس یک بلوک خالی با زمان تازه می‌سازیم تا
+        # فراخوانی بعدی همان زمان را ببیند (بدون آن، اثر offset یک بلوک دیرتر دیده می‌شد).
+        d = dispenser()
+        c = algod_client()
+        txn = transaction.PaymentTxn(d.address, c.suggested_params(), d.address, 0, note=os.urandom(8))
+        txid = c.send_transaction(d.signer.sign_transactions([txn], [0])[0])
+        transaction.wait_for_confirmation(c, txid, 4)
 
 
 # ------------------------------------------------------------------ مرحله‌ی 6h: معامله‌ی باز (فقط خواندن)
