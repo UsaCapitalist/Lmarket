@@ -9,7 +9,7 @@ import helpers
 
 
 def box_error():
-    return AlgodHTTPError("logic eval error: invalid Box reference 0x64", 400)
+    return AlgodHTTPError("logic eval error: invalid Box reference 0x6465616c3a0000000000000a85", 400)
 
 
 def patch(monkeypatch, outcomes):
@@ -43,3 +43,17 @@ def test_any_other_rejection_is_never_retried(monkeypatch):
     with pytest.raises(AlgodHTTPError, match="bad payment"):
         helpers.create_deal()
     assert len(calls) == 1, "an expected contract rejection must surface immediately"
+
+
+def test_the_retry_uses_the_app_id_named_in_the_error(monkeypatch):
+    seen = []
+
+    def fake(*a, **k):
+        seen.append(k.get("app_id_hint"))
+        if len(seen) == 1:
+            raise box_error()
+        return 5
+
+    monkeypatch.setattr(helpers, "_create_deal_once", fake)
+    assert helpers.create_deal() == 5
+    assert seen == [None, 0x0a85], "the second attempt must use the id from the error (2693)"
