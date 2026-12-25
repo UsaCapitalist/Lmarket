@@ -499,19 +499,27 @@ def raw_app_txn(sender: Actor, kind: str, app_id: int) -> None:
 DELETE_FEE = 3_000   # تراکنش بیرونی + close_open (6h) + پرداخت داخلی بستن حساب، که فراخواننده می‌پردازد
 
 
-def delete_app(app_id: int, who: Actor) -> list:
-    """مرحله‌ی 6b: حذف برنامه (DeleteApplication) با کارمزد کافی برای پرداخت داخلی؛ logها را (bytes) برمی‌گرداند."""
+DELETE_STALE_FEE = 5_000   # 6k: بیرونی + close_open + تا دو بازپرداخت + پرداخت بستن حساب
+
+
+def delete_app(app_id: int, who: Actor, fee: int | None = None) -> list:
+    """
+    مرحله‌ی 6b: حذف برنامه (DeleteApplication) با کارمزد کافی برای پرداخت داخلی؛ logها را (bytes) برمی‌گرداند.
+    6k: fee=DELETE_STALE_FEE برای بستن معامله‌ی قفل‌نشده‌ی دارای واریزی پس از lock_by؛ بازپرداخت‌ها به خریدار و
+    فروشنده می‌روند، پس آن دو در accounts ارجاع داده می‌شوند.
+    """
     c = algod_client()
     sp = c.suggested_params()
     sp.flat_fee = True
-    sp.fee = DELETE_FEE
+    sp.fee = DELETE_FEE if fee is None else fee
     st = read_state(app_id) if app_exists(app_id) else None
     refs = {}
     if st is not None and st["settled"] == 0:          # 6h: پاک‌سازی، boxهای معامله‌ی باز را روی کارخانه می‌بندد
         factory = st["factory_id"]
         names = (deal_box_name(app_id), rep_box_name(st["buyer"]), rep_box_name(st["seller"]),
                  *_open_names(app_id, st))                  # 6h2: close_open شمارنده‌های رهاسازی را در rep می‌نویسد
-        refs = {"foreign_apps": [factory], "boxes": [(factory, n) for n in names]}
+        refs = {"foreign_apps": [factory], "boxes": [(factory, n) for n in names],
+                "accounts": [a for a in (st["buyer"], st["seller"]) if a != who.address]}
     txn = transaction.ApplicationDeleteTxn(who.address, sp, app_id, **refs)
     txid = c.send_transaction(who.signer.sign_transactions([txn], [0])[0])
     info = transaction.wait_for_confirmation(c, txid, 4)

@@ -34,7 +34,7 @@
 
 ترتیب ثبت کلیدها و واریز وثیقه‌ها اجباری نیست؛ هرکدام از این دو رویداد که آخرین شرط لازم را کامل کند، قفل را فعال می‌کند.
 
-- اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **مهلت خودکار وجود ندارد و این عمدی است.**
+- اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **پس از قفل مهلت خودکار وجود ندارد و این عمدی است.** معامله‌ی هرگز قفل‌نشده پس از `lock_by` را سازنده می‌بندد و هر واریزی به صاحبش برمی‌گردد (`6k`).
 - مهلت اعلام‌شده فقط نشانه‌ی اعتبار است؛ هیچ وجهی را آزاد نمی‌کند.
 
 ### ساختار مخزن
@@ -73,7 +73,7 @@ lmarket/
 
 ## وضعیت پروژه (برای ادامه‌ی کار، حتی با مدل یا توسعه‌دهنده‌ی دیگر)
 
-**آخرین وضعیت ثبت‌شده:** اجرای کامل مالک روی `stage-6h2-registry-abandoned` (۲۰۲۶-۱۲-۱۳): **۳۵۰ passed، ۱ deselected (زمان‌سفر)، ۶ warnings** (لاگ هش commit ندارد؛ شمار با `e9db327` می‌خواند). هش bytecode معامله `6e8b17f2…9ac9` (ثبت‌شده در `BUILD.md`). شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند.
+**آخرین وضعیت ثبت‌شده:** اجرای کامل مالک روی `stage-6k-stale-cleanup` (۲۰۲۶-۱۲-۲۴، commit `1a8f1b5`): **۴۱۳ passed، ۹ deselected (زمان‌سفر)، ۶ warnings**؛ ۹ تست زمان‌سفر جداگانه **۹ passed** و سپس localnet ریست شد. هش bytecode معامله `7d256650…06dc` (ثبت‌شده در `BUILD.md`). شش هشدار از نوع `DeprecationWarning` در `tests/test_06c2_pay_type.py` هستند.
 
 **نسخه‌هایی که با آن‌ها کار کرده است:** AlgoKit 2.10.2، puyapy 5.10.1، algorand-python 4.0.0، py-algorand-sdk 2.12.0، pytest 9.2.0، Python **3.12** داخل venv (پایتون سراسری ۳٫۱۵ است و نباید برای پروژه استفاده شود)، algod 5.1.1 روی localnet.
 
@@ -115,13 +115,14 @@ lmarket/
 | `6h4` | پایداری حدس شناسه‌ی برنامه در `create_deal` (فقط helper تست) | ادغام‌شده به دستور مالک (۲۰۲۶-۱۲-۱۴)؛ لاگ کامل localnet مالک منتظر | ۳ (بدون زنجیره) |
 | `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | انجام و ادغام‌شده | ۱۹ عادی + ۴ زمان‌سفر |
 | `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | انجام و ادغام‌شده |  |
-| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | نوشته شد؛ منتظر لاگ مالک |  |
-| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | نوشته شد؛ منتظر لاگ مالک |  |
-| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | نوشته شد؛ منتظر لاگ مالک |  |
+| `6k` | بستن معامله‌ی قفل‌نشده‌ی دارای واریزی پس از `lock_by` با بازپرداخت به صاحبان (R-38) | انجام و ادغام‌شده (۴۱۳ passed) |  |
+| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | انجام و ادغام‌شده (۴۱۲ passed) |  |
+| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | انجام و ادغام‌شده (۴۱۲ passed) |  |
+| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | انجام و ادغام‌شده (۴۱۲ passed) |  |
 | `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | پوشش پیشین در `06b` |  |
 | `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | پوشش پیشین در `06d`..`06g`؛ یک تست هدیه در `7b` |  |
 | `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | پوشش پیشین در `06c2` |  |
-| `7g` | تست خصمانه: رفتار پس از تسویه | نوشته شد؛ منتظر لاگ مالک |  |
+| `7g` | تست خصمانه: رفتار پس از تسویه | انجام و ادغام‌شده (۴۱۲ passed) |  |
 | `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -139,7 +140,7 @@ lmarket/
 
 هر مرحله فقط چند خط به قرارداد اضافه می‌کند و تست خودش را دارد. مرحله‌ی بعد فقط وقتی شروع می‌شود که تست‌های قبلی سبز باشند.
 
-**مسیر جاری:** استیج ۶ تا `6j` کامل و ادغام شد (۴۰۰ آزمون سبز). بازبینی ۲۰۲۶-۱۲-۱۳ سه مرحله‌ی قرارداد پیش از `7` افزود: `6h3`، `6i`، `6j`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
+**مسیر جاری:** استیج‌های ۶ (تا `6k`) و ۷ کامل و ادغام شدند (۴۱۳ آزمون عادی و ۹ آزمون زمان‌سفر سبز). مرحله‌ی بعد `8` (اعداد دقیق، README نهایی، استقرار، بازتولید) و سپس `9`. برای ادامه‌ی کار از وسط: `docs/PROGRESS.md` بخش ۴، «از همین‌جا ادامه دهید». پیش از هر اجرا «روال اجرای استاندارد» در `BUILD.md` را ببینید.
 
 ### قواعد طراحی (از توافق پروژه)
 
@@ -446,7 +447,7 @@ lmarket/
 
 ## Project status (for continuing with another model or developer)
 
-**Last recorded owner verification:** Owner's full run on `stage-6h2-registry-abandoned` (2026-12-13): **350 passed, 1 deselected, 6 warnings** (the log has no commit hash; the count matches `e9db327`). The deal's bytecode hash is `6e8b17f2…9ac9` (recorded in `BUILD.md`). The six warnings are deprecations in `tests/test_06c2_pay_type.py`.
+**Last recorded owner verification:** Owner's full run on `stage-6k-stale-cleanup` (2026-12-24, commit `1a8f1b5`): **413 passed, 9 deselected (time travel), 6 warnings**; the 9 time-travel tests run separately: **9 passed**, then localnet was reset. The deal's bytecode hash is `7d256650…06dc` (recorded in `BUILD.md`). The six warnings are deprecations in `tests/test_06c2_pay_type.py`.
 
 **Versions it worked with:** AlgoKit 2.10.2, puyapy 5.10.1, algorand-python 4.0.0, py-algorand-sdk 2.12.0, pytest 9.2.0, Python **3.12** inside the venv (the global Python is 3.15 and must not be used for this project), algod 5.1.1 on localnet.
 
@@ -488,13 +489,14 @@ lmarket/
 | `6h4` | Test debt: `create_deal` helper guesses the app id once and retries only on `invalid Box reference` (test helper only) | merged on the owner's instruction; full localnet log pending | 3 (no chain) |
 | `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | done and merged; owner's log | 19 normal + 4 time-travel |
 | `6j` | Proof of key ownership at registration and rotation (R-33) | done and merged |  |
-| `7a` | Adversarial: forged code and code from another contract, end to end | written; awaiting owner log |  |
-| `7b` | Adversarial: pre-funding the contract address | written; awaiting owner log |  |
-| `7c` | Adversarial: two transactions racing in one block (group) | written; awaiting owner log |  |
+| `6k` | Closing a never-locked deal that holds deposits after `lock_by`, refunding each owner (R-38) | done and merged (413 passed) |  |
+| `7a` | Adversarial: forged code and code from another contract, end to end | done and merged (412 passed) |  |
+| `7b` | Adversarial: pre-funding the contract address | done and merged (412 passed) |  |
+| `7c` | Adversarial: two transactions racing in one block (group) | done and merged (412 passed) |  |
 | `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | covered by earlier tests |  |
 | `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | covered by earlier tests; one new donation test in 7b |  |
 | `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | covered by earlier tests |  |
-| `7g` | Adversarial: behaviour after settlement | written; awaiting owner log |  |
+| `7g` | Adversarial: behaviour after settlement | done and merged (412 passed) |  |
 | `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned; tests not run |  |
 | `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned; tests not run |  |
 | `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned; tests not run |  |
@@ -512,7 +514,7 @@ lmarket/
 
 Each stage adds a few lines to the contract and its own tests. The next stage starts only when the previous tests are green.
 
-**Current path:** Stage 6 is complete and merged through `6j` (400 tests green); next are the adversarial stages `7`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
+**Current path:** Stages 6 (through `6k`) and 7 are complete and merged (413 regular and 9 time-travel tests green). Next is `8` (exact numbers, final README, deployment, reproduction), then `9`. Order and gate of each step: `docs/PROGRESS.md` section 5. Before any run, read «Standard run procedure» in `BUILD.md`.
 
 ### Design rules (from the project agreement)
 
