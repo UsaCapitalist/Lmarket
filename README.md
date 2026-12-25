@@ -34,7 +34,7 @@
 
 ترتیب ثبت کلیدها و واریز وثیقه‌ها اجباری نیست؛ هرکدام از این دو رویداد که آخرین شرط لازم را کامل کند، قفل را فعال می‌کند.
 
-- اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **مهلت خودکار وجود ندارد و این عمدی است.**
+- اگر یک طرف تأیید نکند، وثیقه‌ی هر دو طرف قفل می‌ماند. **پس از قفل مهلت خودکار وجود ندارد و این عمدی است.** معامله‌ی هرگز قفل‌نشده پس از `lock_by` را سازنده می‌بندد و هر واریزی به صاحبش برمی‌گردد (`6k`).
 - مهلت اعلام‌شده فقط نشانه‌ی اعتبار است؛ هیچ وجهی را آزاد نمی‌کند.
 
 ### ساختار مخزن
@@ -115,13 +115,14 @@ lmarket/
 | `6h4` | پایداری حدس شناسه‌ی برنامه در `create_deal` (فقط helper تست) | ادغام‌شده به دستور مالک (۲۰۲۶-۱۲-۱۴)؛ لاگ کامل localnet مالک منتظر | ۳ (بدون زنجیره) |
 | `6i` | مهلت قفل به انتخاب سازنده: آرگومان آخر `lock_secs`، `lock_by` در state؛ پس از مهلت قراردادِ قفل‌نشده واریز و ثبت کلید را رد می‌کند (R-35) | انجام و ادغام‌شده | ۱۹ عادی + ۴ زمان‌سفر |
 | `6j` | اثبات مالکیت کلید هنگام ثبت (R-33) | انجام و ادغام‌شده |  |
-| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | نوشته شد؛ منتظر لاگ مالک |  |
-| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | نوشته شد؛ منتظر لاگ مالک |  |
-| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | نوشته شد؛ منتظر لاگ مالک |  |
+| `6k` | بستن معامله‌ی قفل‌نشده‌ی دارای واریزی پس از `lock_by` با بازپرداخت به صاحبان (R-38) | نوشته شد؛ منتظر لاگ مالک |  |
+| `7a` | تست خصمانه: کد جعلی و کد قرارداد دیگر، سرتاسری | انجام و ادغام‌شده (۴۱۲ passed) |  |
+| `7b` | تست خصمانه: پیش‌پرداخت به آدرس قرارداد | انجام و ادغام‌شده (۴۱۲ passed) |  |
+| `7c` | تست خصمانه: رقابت دو تراکنش در یک بلوک (گروه) | انجام و ادغام‌شده (۴۱۲ passed) |  |
 | `7d` | تست خصمانه: سوءاستفاده از `settle` و `delete` (زودهنگام، تکراری، بیگانه) | پوشش پیشین در `06b` |  |
 | `7e` | تست خصمانه: حمله به کارخانه و رجیستری (فراخوان بیگانه، `reclaim` زودهنگام یا تکراری، پرداخت اشتباه) | پوشش پیشین در `06d`..`06g`؛ یک تست هدیه در `7b` |  |
 | `7f` | تست خصمانه: پرداخت‌های خصمانه، از جمله `axfer` به‌جای `pay` (R-07 کامل) | پوشش پیشین در `06c2` |  |
-| `7g` | تست خصمانه: رفتار پس از تسویه | نوشته شد؛ منتظر لاگ مالک |  |
+| `7g` | تست خصمانه: رفتار پس از تسویه | انجام و ادغام‌شده (۴۱۲ passed) |  |
 | `8a` | عدد دقیق `GLOBAL_UINTS` و `GLOBAL_BYTES` (و اندازه‌ی کارخانه) در `config.py` | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `8b` | README نهایی: هش TEAL، هشدار «حسابرسی‌نشده»، تکلیف کلید ناشر قدیمی | برنامه‌ریزی‌شده؛ تست‌نشده |  |
 | `8c` | استقرار روی TestNet (اول کارخانه، بعد معامله‌ها از طریق آن) و ثبت شناسه‌ی رسمی (بدون ذخیره‌ی کلید در فایل) | برنامه‌ریزی‌شده؛ تست‌نشده |  |
@@ -488,13 +489,14 @@ lmarket/
 | `6h4` | Test debt: `create_deal` helper guesses the app id once and retries only on `invalid Box reference` (test helper only) | merged on the owner's instruction; full localnet log pending | 3 (no chain) |
 | `6i` | Lock deadline chosen by the creator: last argument `lock_secs`, `lock_by` in state; after it an unlocked deal rejects deposits and key registration (R-35) | done and merged; owner's log | 19 normal + 4 time-travel |
 | `6j` | Proof of key ownership at registration and rotation (R-33) | done and merged |  |
-| `7a` | Adversarial: forged code and code from another contract, end to end | written; awaiting owner log |  |
-| `7b` | Adversarial: pre-funding the contract address | written; awaiting owner log |  |
-| `7c` | Adversarial: two transactions racing in one block (group) | written; awaiting owner log |  |
+| `6k` | Closing a never-locked deal that holds deposits after `lock_by`, refunding each owner (R-38) | written; awaiting owner log |  |
+| `7a` | Adversarial: forged code and code from another contract, end to end | done and merged (412 passed) |  |
+| `7b` | Adversarial: pre-funding the contract address | done and merged (412 passed) |  |
+| `7c` | Adversarial: two transactions racing in one block (group) | done and merged (412 passed) |  |
 | `7d` | Adversarial: abusing `settle` and `delete` (early, repeated, outsider) | covered by earlier tests |  |
 | `7e` | Adversarial: attacks on factory and registry (foreign caller, early or repeated `reclaim`, wrong payment) | covered by earlier tests; one new donation test in 7b |  |
 | `7f` | Adversarial: hostile payments, including `axfer` instead of `pay` (R-07 in full) | covered by earlier tests |  |
-| `7g` | Adversarial: behaviour after settlement | written; awaiting owner log |  |
+| `7g` | Adversarial: behaviour after settlement | done and merged (412 passed) |  |
 | `8a` | Exact `GLOBAL_UINTS` and `GLOBAL_BYTES` (and factory size) in `config.py` | planned; tests not run |  |
 | `8b` | Final README: TEAL hash, "unaudited" warning, old publisher key | planned; tests not run |  |
 | `8c` | TestNet deployment (factory first, then deals through it) and recording the official id (no key stored in files) | planned; tests not run |  |

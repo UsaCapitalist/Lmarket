@@ -707,7 +707,8 @@ class Lmarket(ARC4Contract):
         """
         حذف (6b و 6c): فقط سازنده. دو حالت مجاز است:
           * پس از تسویه (6b)؛
-          * پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (6c)، چه فعال‌شده باشد چه نه، و حتی با burn > 0
+          * پاک‌سازی قراردادِ هرگز قفل‌نشده و بدون واریزی (6c)، یا (6k) با واریزی پس از گذشتن lock_by؛
+            در این حالت هر واریزی با تراکنش داخلی به صاحبش برمی‌گردد، چه فعال‌شده باشد چه نه، و حتی با burn > 0
             (مقدار سوخته برنمی‌گردد؛ فقط موجودی حساب قرارداد به سازنده برمی‌گردد).
         قرارداد قفل‌شده‌ی تسویه‌نشده هرگز حذف نمی‌شود. کل موجودی حساب قرارداد به سازنده می‌رسد.
         6h: حذف معامله‌ی تسویه‌نشده boxهای «معامله‌ی باز» را روی کارخانه می‌بندد (close_open)؛ معامله‌ی
@@ -719,9 +720,15 @@ class Lmarket(ARC4Contract):
         assert Txn.sender == self.creator.value, "only creator may delete"
         if self.settled.value == UInt64(0):
             assert self.locked.value == UInt64(0), "delete requires settlement"
-            assert (
-                self.buyer_dep.value == UInt64(0) and self.seller_dep.value == UInt64(0)
-            ), "deposits must be withdrawn first"
+            if self.buyer_dep.value > UInt64(0) or self.seller_dep.value > UInt64(0):
+                # 6k (R-38): معامله‌ی قفل‌نشده پس از lock_by دیگر هرگز قفل نمی‌شود (واریز و ثبت کلید بسته است)؛
+                # پس سازنده می‌تواند آن را ببندد و هر واریزی به صاحبش برگردد. پیش از lock_by همان قاعده‌ی پیشین.
+                assert Global.latest_timestamp > self.lock_by.value, "deposits must be withdrawn first"
+                if self.buyer_dep.value > UInt64(0):
+                    itxn.Payment(receiver=self.buyer.value, amount=self.buyer_dep.value, fee=0).submit()
+                if self.seller_dep.value > UInt64(0):
+                    itxn.Payment(receiver=self.seller.value, amount=self.seller_dep.value, fee=0).submit()
+                log("EVENT:stale_refund")
             log("EVENT:cleanup")
             itxn.ApplicationCall(
                 app_id=self.factory_id.value,
